@@ -112,7 +112,7 @@ export const portfolioData: PortfolioData = {
       title: "E-Commerce Platform",
       category: "Full-Stack",
       impact:
-        "A full-stack storefront pairing a NestJS commerce API (68 REST endpoints, JWT auth, S3 image uploads, 11 Mongoose schemas spanning products, carts, orders, and coupons) with a Next.js 15 frontend handling checkout, wishlists, and order history.",
+        "A complete online store where customers can browse products, save favorites, apply discount coupons, and check out securely—complete with order tracking and easy product management.",
       stack: [
         "Next.js",
         "NestJS",
@@ -123,12 +123,13 @@ export const portfolioData: PortfolioData = {
         "NextAuth",
         "AWS S3",
       ],
-      image: "/projects/e-commerce/landing-page.webp",
+      image: "/projects/e-commerce/hero.webp",
       imageLabel: "E-Commerce storefront and checkout preview",
       gallery: [
-        "/projects/e-commerce/landing-page.webp",
-        "/projects/e-commerce/products-page.webp",
-        "/projects/e-commerce/orders-page.webp",
+        "/projects/e-commerce/hero.webp",
+        "/projects/e-commerce/products.webp",
+        "/projects/e-commerce/categories.webp",
+        "/projects/e-commerce/orders.webp",
       ],
       liveUrl: "https://e-commerce-green-ten-54.vercel.app",
       githubUrl: "https://github.com/yousifamr-webdev/E-Commerce-NestJS-",
@@ -138,7 +139,7 @@ export const portfolioData: PortfolioData = {
       title: "Social App",
       category: "Backend",
       impact:
-        "A Backend system designed for a social network platform with 29 REST endpoints plus a GraphQL layer for post reactions, real-time chat over Socket.io, Firebase push notifications, and S3-backed media uploads.",
+        "The behind-the-scenes engine for a social networking app, powering user posts, photo uploads, live real-time chat, reactions, and instant notifications.",
       stack: [
         "Node.js",
         "Express",
@@ -159,7 +160,7 @@ export const portfolioData: PortfolioData = {
       title: "Sara7a App",
       category: "Backend",
       impact:
-        "An anonymous messaging API (Sarahah-style) with 24 RESTful endpoints, Google OAuth + two-step OTP verification, JWT access/refresh tokens, and Redis-backed session/rate control.",
+        "An anonymous messaging platform where users receive honest feedback through a private link, backed by one-click Google sign-in, two-step account verification, and built-in spam protection.",
       stack: [
         "Node.js",
         "Express",
@@ -178,7 +179,7 @@ export const portfolioData: PortfolioData = {
       title: "Forthmark",
       category: "Full-Stack",
       impact:
-        "A Laravel 13 idea-tracking app where each user manages private ideas with a three-state status, a toggleable step checklist, reference links, Markdown descriptions, and an S3-compatible image upload (14 routes, 3 Eloquent models, 5 migrations). Server-rendered Blade with Alpine.js modals and Tailwind CSS 4, with policy-based ownership checks and Pest browser tests.",
+        "A private workspace for organizing and tracking ideas—letting users break concepts into step-by-step checklists, attach notes, links, and reference images, and track progress from start to finish.",
       stack: [
         "Laravel",
         "PHP",
@@ -208,7 +209,7 @@ export const portfolioData: PortfolioData = {
       category: "Frontend",
       caseStudySlug: "portfolio",
       impact:
-        "A persona-driven portfolio that reshapes its hero, copy, and navigation for clients, recruiters, and curious visitors, built on a typed data layer, a CSS-variable design-token system with light and dark themes, and Framer Motion shared-element transitions.",
+        "An interactive portfolio website that adapts its layout, messaging, and navigation to match who is viewing it—giving clients, recruiters, and visitors a tailored experience with smooth animations and light/dark themes.",
       stack: ["React", "TypeScript", "Vite", "Tailwind CSS", "Framer Motion"],
       image: "/projects/personal-portfolio/logo_purple.avif",
       imageLabel: "Portfolio persona selector and project showcase preview",
