@@ -5,6 +5,7 @@
 :root {
   color-scheme: light;
   --bg-canvas: #F8FAFC;
+  --bg-canvas-backdrop: rgba(248, 250, 252, 0.78);
   --bg-surface: #FFFFFF;
   --bg-surface-elevated: #F1F5F9;
   --text-primary: #0F172A;
@@ -19,6 +20,7 @@
 .dark {
   color-scheme: dark;
   --bg-canvas: #0D0D0D;
+  --bg-canvas-backdrop: rgba(13, 13, 13, 0.8);
   --bg-surface: #171717;
   --bg-surface-elevated: #222222;
   --text-primary: #F3F4F6;
@@ -113,4 +115,44 @@ body {
     linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
     linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
   background-size: 80px 80px;
+}
+
+/* Gallery Zoom Range Slider */
+.gallery-zoom-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 9999px;
+  outline: none;
+  cursor: pointer;
+}
+
+.gallery-zoom-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: var(--accent);
+  border: 2px solid var(--bg-surface);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  transition: transform 0.15s ease;
+}
+
+.gallery-zoom-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+.gallery-zoom-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: var(--accent);
+  border: 2px solid var(--bg-surface);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  transition: transform 0.15s ease;
+}
+
+.gallery-zoom-slider::-moz-range-thumb:hover {
+  transform: scale(1.15);
 }
