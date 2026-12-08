@@ -108,8 +108,8 @@ export const portfolioData: PortfolioData = {
   },
   projects: [
     {
-      id: "freshcart-ecommerce",
-      title: "Freshcart",
+      id: "grabit-marketplace",
+      title: "Grabit",
       category: "Full-Stack",
       impact:
         "A complete online store where customers can browse products, save favorites, apply discount coupons, and check out securely—complete with order tracking and easy product management.",
@@ -123,15 +123,16 @@ export const portfolioData: PortfolioData = {
         "NextAuth",
         "AWS S3",
       ],
-      image: "/projects/e-commerce/hero.webp",
-      imageLabel: "E-Commerce storefront and checkout preview",
+      image: "/projects/grabit/cover.avif",
+      imageLabel: "grabit storefront and checkout preview",
       gallery: [
-        "/projects/e-commerce/hero.webp",
-        "/projects/e-commerce/products.webp",
-        "/projects/e-commerce/categories.webp",
-        "/projects/e-commerce/orders.webp",
+        "/projects/grabit/hero.avif",
+        "/projects/grabit/login.avif",
+        "/projects/grabit/products.avif",
+        "/projects/grabit/categories.avif",
+        "/projects/grabit/orders.avif",
       ],
-      liveUrl: "https://e-commerce-green-ten-54.vercel.app",
+      liveUrl: "https://grabit-marketplace.vercel.app",
       githubUrl: "https://github.com/yousifamr-webdev/E-Commerce-NestJS-",
     },
 {
@@ -152,7 +153,7 @@ export const portfolioData: PortfolioData = {
     "Zod",
     "Route Posts API",
   ],
-  image: "/projects/rivu/login.webp",
+  image: "/projects/rivu/rivu-cover.webp",
   imageLabel: "Rivu social platform feed and auth preview",
   gallery: [
     "/projects/rivu/login.webp",
@@ -200,7 +201,7 @@ export const portfolioData: PortfolioData = {
       impact:
         "An interactive portfolio website that adapts its layout, messaging, and navigation to match who is viewing it—giving clients, recruiters, and visitors a tailored experience with smooth animations and light/dark themes.",
       stack: ["React", "TypeScript", "Vite", "Tailwind CSS", "Framer Motion"],
-      image: "/projects/personal-portfolio/logo_purple.avif",
+      image: "/projects/personal-portfolio/cover-light.webp",
       imageLabel: "Portfolio persona selector and project showcase preview",
       githubUrl: "https://github.com/yousifamr-webdev/portfolio",
     },
