@@ -43,4 +43,8 @@ renderRoute(
   "/case-study/portfolio",
   resolve(root, "dist/case-study/portfolio/index.html"),
 );
+renderRoute(
+  "/links",
+  resolve(root, "dist/links/index.html"),
+);
 rmSync(resolve(root, "dist-ssr"), { recursive: true, force: true });

@@ -35,6 +35,17 @@ export function getHomeSeo(): RouteSeo {
   };
 }
 
+export function getLinksSeo(): RouteSeo {
+  return {
+    title: "Yousif Amr | Links",
+    description:
+      "Your digital partner — from idea to launch. View Yousif Amr's portfolio, promotional reel, and direct contact links.",
+    path: "/links",
+    robots: "index, follow",
+    ogType: "profile",
+  };
+}
+
 export function getCaseStudySeo(slug: string): RouteSeo {
   const path = `/case-study/${encodeURIComponent(slug)}`;
   const caseStudy = getCaseStudy(slug);

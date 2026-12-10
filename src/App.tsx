@@ -7,6 +7,7 @@ import Navbar from "./components/navigation/Navbar";
 import ScrollToTop from "./components/ScrollToTop";
 import { usePersona } from "./context/PersonaContext";
 import CaseStudyPage from "./pages/CaseStudyPage";
+import LinksPage from "./pages/LinksPage";
 import PortfolioHome from "./pages/PortfolioHome";
 import { Analytics } from "@vercel/analytics/react";
 
@@ -23,8 +24,9 @@ function SiteShell() {
   const { isIntroComplete, persona } = usePersona();
   const { pathname } = useLocation();
   const isCaseStudy = pathname.startsWith("/case-study/");
-  const showIntro = !isIntroComplete && !isCaseStudy;
-  const showChrome = persona !== null || isCaseStudy;
+  const isLinks = pathname === "/links" || pathname === "/links/";
+  const showIntro = !isIntroComplete && !isCaseStudy && !isLinks;
+  const showChrome = (persona !== null || isCaseStudy) && !isLinks;
 
   return (
     <>
@@ -32,10 +34,11 @@ function SiteShell() {
       <div inert={showIntro}>
         {showChrome && <Navbar />}
         <Routes>
+          <Route path="/links" element={<LinksPage />} />
           <Route path="/case-study/:slug" element={<CaseStudyContent />} />
           <Route path="*" element={<PortfolioHome />} />
         </Routes>
-        <Footer />
+        {!isLinks && <Footer />}
       </div>
       <AnimatePresence>
         {showIntro && <IntroOverlay key="intro" />}

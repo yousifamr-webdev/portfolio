@@ -6,6 +6,7 @@ import { ThemeProvider } from "./context/ThemeContext";
 import {
   getCaseStudySeo,
   getHomeSeo,
+  getLinksSeo,
   renderHeadTags,
   SITE_URL,
 } from "./utils/seo";
@@ -13,9 +14,12 @@ import {
 export function render(url: string): { html: string; head: string } {
   const pathname = new URL(url, SITE_URL).pathname;
   const caseStudyMatch = pathname.match(/^\/case-study\/([^/]+)\/?$/);
-  const seo = caseStudyMatch
-    ? getCaseStudySeo(decodeURIComponent(caseStudyMatch[1]))
-    : getHomeSeo();
+  const isLinks = pathname === "/links" || pathname === "/links/";
+  const seo = isLinks
+    ? getLinksSeo()
+    : caseStudyMatch
+      ? getCaseStudySeo(decodeURIComponent(caseStudyMatch[1]))
+      : getHomeSeo();
 
   const html = renderToString(
     <StaticRouter location={url}>
