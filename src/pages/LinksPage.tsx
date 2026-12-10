@@ -2,16 +2,47 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Mail, Phone, Play, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  FacebookIcon,
-  GitHubIcon,
-  InstagramIcon,
-  LinkedInIcon,
-  WhatsAppIcon,
-} from "../components/ui/SocialIcons";
+import { WhatsAppIcon } from "../components/ui/SocialIcons";
 import { usePersona } from "../context/PersonaContext";
 import { portfolioData } from "../data/portfolioData";
 import { getLinksSeo, updatePageSeo } from "../utils/seo";
+
+function LinkedInOutlineIcon({ className = "h-5 w-5" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+      <rect width="4" height="12" x="2" y="9" />
+      <circle cx="4" cy="4" r="2" />
+    </svg>
+  );
+}
+
+function GitHubOutlineIcon({ className = "h-5 w-5" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
+      <path d="M9 18c-4.51 2-5-2-7-2" />
+    </svg>
+  );
+}
+
+function InstagramOutlineIcon({ className = "h-5 w-5" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+    </svg>
+  );
+}
+
+function FacebookOutlineIcon({ className = "h-5 w-5" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+    </svg>
+  );
+}
 
 function LinksPage() {
   const { selectPersona } = usePersona();
@@ -50,10 +81,10 @@ function LinksPage() {
   }, [isReelOpen]);
 
   const socialLinks = [
-    { label: "LinkedIn", href: identity.linkedin, Icon: LinkedInIcon },
-    { label: "GitHub", href: identity.github, Icon: GitHubIcon },
-    { label: "Instagram", href: identity.instagram, Icon: InstagramIcon },
-    { label: "Facebook", href: identity.facebook, Icon: FacebookIcon },
+    { label: "LinkedIn", href: identity.linkedin, Icon: LinkedInOutlineIcon },
+    { label: "GitHub", href: identity.github, Icon: GitHubOutlineIcon },
+    { label: "Instagram", href: identity.instagram, Icon: InstagramOutlineIcon },
+    { label: "Facebook", href: identity.facebook, Icon: FacebookOutlineIcon },
   ];
 
   return (
@@ -151,13 +182,13 @@ function LinksPage() {
             </svg>
           </Link>
 
-          {/* Direct Contact row */}
+          {/* Direct Contact row — pure ghost buttons */}
           <nav aria-label="Direct contact" className="flex gap-2">
             <a
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#2A2A2E] bg-white/[0.045] text-[13px] font-medium text-[#F2F2F2] transition duration-150 hover:border-[#D9B8FF]/50 hover:bg-white/[0.09] active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D9B8FF]"
+              className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-transparent text-[13px] font-medium text-[#F2F2F2] transition duration-150 hover:bg-white/[0.08] active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D9B8FF]"
             >
               <WhatsAppIcon className="h-4 w-4 text-[#D9B8FF]" />
               WhatsApp
@@ -165,7 +196,7 @@ function LinksPage() {
 
             <a
               href={`mailto:${identity.email}`}
-              className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#2A2A2E] bg-white/[0.045] text-[13px] font-medium text-[#F2F2F2] transition duration-150 hover:border-[#D9B8FF]/50 hover:bg-white/[0.09] active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D9B8FF]"
+              className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-transparent text-[13px] font-medium text-[#F2F2F2] transition duration-150 hover:bg-white/[0.08] active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D9B8FF]"
             >
               <Mail className="h-4 w-4 text-[#D9B8FF]" strokeWidth={1.8} aria-hidden="true" />
               Email
@@ -173,7 +204,7 @@ function LinksPage() {
 
             <a
               href={telUrl}
-              className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#2A2A2E] bg-white/[0.045] text-[13px] font-medium text-[#F2F2F2] transition duration-150 hover:border-[#D9B8FF]/50 hover:bg-white/[0.09] active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D9B8FF]"
+              className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-transparent text-[13px] font-medium text-[#F2F2F2] transition duration-150 hover:bg-white/[0.08] active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D9B8FF]"
             >
               <Phone className="h-4 w-4 text-[#D9B8FF]" strokeWidth={1.8} aria-hidden="true" />
               Call
