@@ -58,7 +58,7 @@ export default function ContactSection() {
     formData.append("topic", selectedIntent);
 
     // Submit using the configured Web3Forms access key (contact@yousifamr.com).
-    formData.append("access_key", "fe042883-f253-445f-b0ab-f47abc60e64e");
+    formData.append("access_key", "052945b6-0721-41f4-a6b9-7b5668b2b47c");
 
     try {
       const response = await fetch("https://api.web3forms.com/submit", {
