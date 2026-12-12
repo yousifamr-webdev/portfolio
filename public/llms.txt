@@ -27,7 +27,7 @@ NestJS, Node.js, Express.js, TypeScript, React, Next.js, Laravel, PHP, MongoDB, 
 
 ## Contact and social links
 
-- Email: [yousifamr811@gmail.com](mailto:yousifamr811@gmail.com)
+- Email: [contact@yousifamr.com](mailto:contact@yousifamr.com)
 - Phone: +20 109 400 5690
 - GitHub: https://github.com/yousifamr-webdev
 - LinkedIn: https://www.linkedin.com/in/yousif-amr/

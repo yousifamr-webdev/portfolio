@@ -62,7 +62,7 @@ export interface PortfolioData {
 export const portfolioData: PortfolioData = {
   identity: {
     name: "Yousif Amr",
-    email: "yousifamr811@gmail.com",
+    email: "contact@yousifamr.com",
     phone: "+20 109 400 5690",
     github: "https://github.com/yousifamr-webdev",
     linkedin: "https://www.linkedin.com/in/yousif-amr/",
