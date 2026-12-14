@@ -1,6 +1,6 @@
 # TA004: Remove Commented-Out Legacy Hero & Timeline Code
 
-- **Status**: `Ready`
+- **Status**: `Done`
 - **Last Groomed**: `Not groomed`
 - **Database Impact**: `None (static site — no database)`
 - **Dependencies**: [TA001](./TA001-add-strict-typescript-typechecking.md)
@@ -34,6 +34,6 @@ Those verbose sections were intentionally hidden to preserve scannability and br
 - Do **not** alter visible layout, copy, or styling in either component.
 
 ### Verification
-- [ ] Zero commented-out legacy JSX blocks or dead icon imports remain in `RecruiterHero.tsx` and `ExperienceTimeline.tsx`.
-- [ ] Rendered UI on `/` matches before the cleanup identically in Dark and Light modes.
-- [ ] `npm run typecheck`, `npm run lint`, and `npm run build` pass cleanly.
+- [x] Zero commented-out legacy JSX blocks or dead icon imports remain in `RecruiterHero.tsx` and `ExperienceTimeline.tsx`.
+- [x] Rendered UI on `/` matches before the cleanup identically in Dark and Light modes.
+- [x] `npm run typecheck`, `npm run lint`, and `npm run build` pass cleanly.

@@ -1,6 +1,6 @@
 # TA001: Add Strict TypeScript Type-Checking to the Build Pipeline
 
-- **Status**: `Ready`
+- **Status**: `Done`
 - **Last Groomed**: `Not groomed`
 - **Database Impact**: `None (static site — no database)`
 - **Dependencies**: None
@@ -39,8 +39,8 @@ The codebase is written in `.ts` and `.tsx` with `@types/react` and `@typescript
 - Do **not** bundle unrelated copy, styling, or data schema refactors beyond what is strictly needed for `tsc --noEmit` to pass.
 
 ### Verification
-- [ ] `tsconfig.json` exists at the repository root with `"strict": true` and `"noEmit": true`.
-- [ ] `npm run typecheck` exits with code `0`.
-- [ ] `npm run lint` exits with zero errors.
-- [ ] `npm run build` runs type-checking, client build, SSR build, and static prerendering with zero errors.
-- [ ] Introducing a temporary intentional type error in `src/` causes both `npm run typecheck` and `npm run build` to fail.
+- [x] `tsconfig.json` exists at the repository root with `"strict": true` and `"noEmit": true`.
+- [x] `npm run typecheck` exits with code `0`.
+- [x] `npm run lint` exits with zero errors.
+- [x] `npm run build` runs type-checking, client build, SSR build, and static prerendering with zero errors.
+- [x] Introducing a temporary intentional type error in `src/` causes both `npm run typecheck` and `npm run build` to fail.

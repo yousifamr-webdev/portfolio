@@ -36,9 +36,9 @@ Projects are the centerpiece of the portfolio. Visitors need to quickly scan sel
 
 - **Implemented in**: `src/components/sections/ProjectsSection.tsx`, `src/components/ui/ProjectGalleryModal.tsx`, `src/data/portfolioData.ts`.
 - **Observed bugs / drift (do not edit yet)**:
-  - **Broken Featured Project ID**: `portfolioData.showcase.featuredProject.projectId` is set to `"ecommerce-nestjs"`, while the actual project ID in `portfolioData.projects` is `"grabit-marketplace"`. As a result, `ClientHero` falls back to `projects[0]` with a dev warning, and `ProjectsSection` never marks any card as Featured.
-  - **Backend-only projects (`social-app`, `sara7a-app`)**: Have `image: ""` in `portfolioData.ts` (even though `public/projects/sara7a-app/framework.webp` and `public/projects/social-app/framework.webp` exist in `public/`).
-  - **Unused duplicate image formats in `public/projects/`**: Both `.png` and `.avif`/`.webp` versions exist side-by-side for `forthmark`, `grabit`, and `rivu`.
+  - ~~**Broken Featured Project ID**~~ — **Resolved by `TA002`**: `portfolioData.showcase.featuredProject.projectId` is now `"grabit-marketplace"`, so `ClientHero` links to `Grabit` without the fallback warning and `ProjectsSection` renders it as the full-width `Featured Project` card in the `All` view. Projects are ordered with visual Full-Stack projects first (`Grabit`, `Forthmark`, then `Rivu`).
+  - **Backend-only projects (`social-app`, `sara7a-app`)**: Have `image: ""` in `portfolioData.ts`; `public/projects/sara7a-app/framework.webp` and `public/projects/social-app/framework.webp` are intentionally retained in `public/` (do not delete unused media unless they actively hurt the project).
+  - ~~**Unused duplicate image formats in `public/projects/`**~~ — **Intentionally kept (Owner Decision)**: `.png` originals alongside `.avif`/`.webp` in `forthmark/`, `grabit/`, and `rivu/` are kept as high-quality backups while `.avif`/`.webp` are served for performance (`TA005` cancelled).
 
 ---
 

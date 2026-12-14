@@ -1,6 +1,6 @@
 # TA003: Centralize Editable UI Copy in `portfolioData.ts`
 
-- **Status**: `Ready`
+- **Status**: `Done`
 - **Last Groomed**: `Not groomed`
 - **Database Impact**: `None (static site — no database)`
 - **Dependencies**: [TA001](./TA001-add-strict-typescript-typechecking.md)
@@ -26,7 +26,8 @@ Editable copy is currently hardcoded inside presentational components while stal
    - `Footer`: brand tagline, colophon ("Built With") copy, location string, and portfolio repository URL.
    - `/links`: tagline (`"Your digital partner — from idea to launch."`), also consumable by `getLinksSeo()`.
 3. Update `ClientHero.tsx`, `RecruiterHero.tsx`, and `Footer.tsx` to read this copy from `portfolioData.ts` without changing the rendered copy.
-4. Update the resolved drift notes in `docs/TDRs/T003-static-typed-data-layer-and-client-state.md` and `docs/engineering/architecture.md`.
+4. Normalize the indentation of the `rivu-social` project entry in `src/data/portfolioData.ts` to match the rest of the `projects` array.
+5. Update the resolved drift notes in `docs/TDRs/T003-static-typed-data-layer-and-client-state.md` and `docs/engineering/architecture.md`.
 
 ### Likely Affected Files
 - `src/data/portfolioData.ts`
@@ -42,6 +43,6 @@ Editable copy is currently hardcoded inside presentational components while stal
 - Keep `/links` visual refactor in [TA012](./TA012-align-links-page-with-design-system.md) and persona-specific `ProjectsSection`/`ContactSection` copy expansion in [TA006](./TA006-persona-aware-projects-section.md) and [TA007](./TA007-persona-aware-contact-section.md).
 
 ### Verification
-- [ ] Zero unused fields remain in `PortfolioData` interfaces (`showcase.title`, `showcase.description`, `recruiter.metrics`, `experience[].achievements` removed).
-- [ ] `ClientHero.tsx`, `RecruiterHero.tsx`, and `Footer.tsx` render identical visible copy sourced from `src/data/portfolioData.ts`.
-- [ ] `npm run typecheck`, `npm run lint`, and `npm run build` pass cleanly.
+- [x] Zero unused fields remain in `PortfolioData` interfaces (`showcase.title`, `showcase.description`, `recruiter.metrics`, `experience[].achievements` removed).
+- [x] `ClientHero.tsx`, `RecruiterHero.tsx`, and `Footer.tsx` render identical visible copy sourced from `src/data/portfolioData.ts`.
+- [x] `npm run typecheck`, `npm run lint`, and `npm run build` pass cleanly.

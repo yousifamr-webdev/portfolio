@@ -41,7 +41,7 @@ Visitors arriving from social media bios (Instagram, Facebook, TikTok, etc.) are
 - **Observed drift (do not edit yet)**:
   - **Hardcoded Hex Colors**: `LinksPage.tsx` uses hardcoded hex values (`#070709`, `#0D0D0D`, `#D9B8FF`, `#F2F2F2`, `#BDBDC6`) instead of semantic design tokens (`bg-canvas`, `bg-accent`, `text-text-base`, etc.).
   - **Duplicate Inline SVGs**: Defines local `LinkedInOutlineIcon`, `GitHubOutlineIcon`, `InstagramOutlineIcon`, `FacebookOutlineIcon`, and an inline `YA` SVG instead of reusing `PersonalLogo` and `SocialIcons.tsx`.
-  - **Tagline Copy**: Uses `"Your digital partner — from idea to launch."` hardcoded inside `LinksPage.tsx` rather than in `portfolioData.ts`.
+  - ~~**Tagline Copy**~~ — **Resolved by `TA003`**: `"Your digital partner — from idea to launch."` is now sourced from `portfolioData.links.tagline` in `LinksPage.tsx` and `getLinksSeo()`.
 
 ---
 

@@ -74,6 +74,6 @@ Before editing any code in this repository, an AI agent MUST:
 ## 5. Verification & Git Workflow Expectations (When Editing Code)
 
 When code changes are authorized:
-- Run `npm run lint` and `npm run build` (which includes client build, SSR bundle, and static prerendering) to verify zero regressions.
+- Run `npm run typecheck`, `npm run lint`, and `npm run build` (which includes type-checking, client build, SSR bundle, and static prerendering) to verify zero regressions.
 - Never silently delete or alter routes (`/`, `/links`, `/case-study/:slug`) without checking `scripts/prerender.mjs`, `public/sitemap.xml`, and `src/utils/seo.ts`.
-- Do not commit or push automatically after edits; use `.agents/skills/commit-push/SKILL.md` (`/commit-push`) only when explicitly requested to stage, author Conventional Commits, verify, and push changes safely.
+- Do not commit or push automatically after edits; use `.agents/skills/commit-push/SKILL.md` (`/commit-push`) only when explicitly requested to screen secrets, verify documentation freshness, stage, author Conventional Commits, verify, and push changes safely.

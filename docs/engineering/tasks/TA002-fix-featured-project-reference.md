@@ -1,6 +1,6 @@
 # TA002: Fix Broken Featured Project Reference
 
-- **Status**: `Draft`
+- **Status**: `Done`
 - **Last Groomed**: `Not groomed`
 - **Database Impact**: `None (static site — no database)`
 - **Dependencies**: None
@@ -10,7 +10,7 @@
 
 ## What
 
-Fix the broken `portfolioData.showcase.featuredProject.projectId` reference in `src/data/portfolioData.ts` from `"ecommerce-nestjs"` to `"grabit-marketplace"` so `Grabit` is properly recognized as the featured project across `ClientHero` and `ProjectsSection`.
+Fix the broken `portfolioData.showcase.featuredProject.projectId` reference in `src/data/portfolioData.ts` from `"ecommerce-nestjs"` to `"grabit-marketplace"` so `Grabit` is properly recognized as the featured project across `ClientHero` and `ProjectsSection`, and reorder `portfolioData.projects` so all visual Full-Stack projects come first: `Grabit`, `Forthmark`, then `Rivu`.
 
 ## Why
 
@@ -20,7 +20,7 @@ The flagship project was renamed to `"grabit-marketplace"`, leaving `"ecommerce-
 
 ### Approach
 1. Update `portfolioData.showcase.featuredProject.projectId` in `src/data/portfolioData.ts` from `"ecommerce-nestjs"` to `"grabit-marketplace"`.
-2. Apply any owner-confirmed adjustment to the project display order in `portfolioData.projects` once the open question below is resolved.
+2. Move the `forthmark-laravel` entry ahead of `rivu-social` in `portfolioData.projects` (owner-confirmed order: `Grabit`, `Forthmark`, `Rivu`, per `P004` Confirmed Decision #6). Leave all remaining entries in their existing relative order.
 3. Update the resolved drift note in `docs/PRDs/P004-projects-showcase-and-interactive-gallery.md`, `docs/TDRs/T003-static-typed-data-layer-and-client-state.md`, and `docs/engineering/architecture.md`.
 
 ### Likely Affected Files
@@ -34,10 +34,7 @@ The flagship project was renamed to `"grabit-marketplace"`, leaving `"ecommerce-
 - Do **not** add cover images to backend-only project cards (`social-app`, `sara7a-app`) (`P004`).
 
 ### Verification
-- [ ] Clicking the Featured Delivery badge in `ClientHero` scrolls to and highlights `Grabit` with zero dev console warnings.
-- [ ] In `ProjectsSection` (`All` filter), `Grabit` renders as the horizontal 12-column card with the `Featured Project` pill.
-- [ ] `npm run lint` and `npm run build` pass cleanly (plus `npm run typecheck` once `TA001` is `Done`).
-
-## Open Questions
-
-- `P004` Confirmed Decision #6 states that visual Full-Stack projects should be ordered first, while `src/data/portfolioData.ts` currently orders `Grabit` (Full-Stack) first, `Rivu` (Frontend) second, and `Forthmark` (Full-Stack) third. Should `Forthmark` move ahead of `Rivu`, or should the current order (`Grabit`, `Rivu`, `Forthmark`) stay as-is?
+- [x] Clicking the Featured Delivery badge in `ClientHero` scrolls to and highlights `Grabit` with zero dev console warnings.
+- [x] In `ProjectsSection` (`All` filter), `Grabit` renders as the horizontal 12-column card with the `Featured Project` pill.
+- [x] Projects render in the order `Grabit`, `Forthmark`, `Rivu`, followed by the remaining projects in their existing order.
+- [x] `npm run typecheck`, `npm run lint`, and `npm run build` pass cleanly.

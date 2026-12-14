@@ -36,7 +36,7 @@
 - **DO** respect `prefers-reduced-motion` for all new animations.
 
 ### 1.6 Media & Performance
-- **DO** serve modern image formats (`.avif` or `.webp`) for project covers, galleries, and portraits — do not commit duplicate `.png` originals alongside converted assets.
+- **DO** serve modern image formats (`.avif` or `.webp`) on the site for project covers, galleries, and portraits to keep load speeds fast. Original higher-quality `.png` files and external-use assets (such as `public/ya-logo-watermark-xl-2x.png` for email signatures) are intentionally retained in `public/` as backups — do **not** delete unused media files unless they actively harm the project.
 - **DO** set `loading="lazy"` and `decoding="async"` on below-the-fold images, and `fetchPriority="high"` only on the above-the-fold hero portrait.
 
 ---

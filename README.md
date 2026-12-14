@@ -10,5 +10,6 @@ Vite, React 19, TypeScript, Tailwind CSS, and Framer Motion.
 
 - `npm install` — install dependencies
 - `npm run dev` — start the development server
-- `npm run build` — create a production build
+- `npm run typecheck` — run strict TypeScript type-checking (`tsc --noEmit`)
+- `npm run build` — run type-checking, production client & SSR builds, and static prerendering
 - `npm run lint` — run ESLint

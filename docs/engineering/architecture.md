@@ -12,10 +12,11 @@ The portfolio is a **static, build-time prerendered React 19 Single-Page Applica
 ```mermaid
 flowchart TD
     subgraph Build["Build Pipeline (npm run build)"]
+        TC["npm run typecheck (tsc --noEmit, strict)"]
         V1["vite build (Client Bundle -> dist/)"]
         V2["vite build --ssr (src/entry-server.tsx -> dist-ssr/)"]
         PR["scripts/prerender.mjs (Renders /, /links, /case-study/portfolio)"]
-        V1 --> V2 --> PR
+        TC --> V1 --> V2 --> PR
     end
 
     subgraph Hosting["Vercel Static Hosting"]
@@ -122,17 +123,17 @@ Managed inside `SiteShell` (`src/App.tsx`):
 
 ## 5. Known Technical Debt Inventory (To Address in Cleanup Phase)
 
-> Recorded here from codebase audit; **no code has been modified yet**.
+> Tracked here from the codebase audit; items resolved by completed `TAXXX` tasks are struck through below.
 
-1. **Missing TypeScript Compiler Setup** (`T001`): No `tsconfig.json` and no `typescript` devDependency; type errors are not checked at build time.
-2. **Broken Featured Project Reference** (`P004`, `T003`): `portfolioData.showcase.featuredProject.projectId` is `"ecommerce-nestjs"` instead of `"grabit-marketplace"`.
+1. ~~**Missing TypeScript Compiler Setup**~~ (`T001`) — **Resolved by `TA001`**: `typescript` is a devDependency, a strict root `tsconfig.json` covers `src/`, and `npm run build` runs `npm run typecheck` (`tsc --noEmit`) before bundling.
+2. ~~**Broken Featured Project Reference**~~ (`P004`, `T003`) — **Resolved by `TA002`**: `featuredProject.projectId` is now `"grabit-marketplace"`.
 3. **SEO/GEO Single Source of Truth Drift** (`T005`): `index.html` JSON-LD and `public/llms.txt` contain stale project names/URLs and omit `Rivu`.
 4. **Outdated Case Study Content** (`P007`): `src/data/caseStudies.ts` (`portfolio`) is outdated and does not reflect current architecture/decisions.
 5. **Hardcoded Prerender Routes** (`T001`, `P007`): `scripts/prerender.mjs` and `public/sitemap.xml` hardcode `/case-study/portfolio`.
-6. **Commented-Out Legacy Code** (`P001`): `flagshipBenchmarks` in `RecruiterHero.tsx` and `achievements` in `ExperienceTimeline.tsx`.
+6. ~~**Commented-Out Legacy Code** (`P001`)~~ — **Resolved by `TA004`**: Removed `flagshipBenchmarks` and dead icon imports from `RecruiterHero.tsx` and the commented `achievements` block + `ArrowRight` import from `ExperienceTimeline.tsx`.
 7. **Unused Fields & Assets**:
-   - Unused `showcase.title`, `showcase.description`, `recruiter.metrics` in `portfolioData.ts`.
-   - Duplicate `.png` alongside `.avif`/`.webp` in `public/projects/` (`forthmark`, `grabit`, `rivu`).
-   - Potentially unused `public/ya-logo-watermark-xl-2x.png`, `public/projects/place_holder.webp`, and `framework.webp` files.
+   - ~~Unused `showcase.title`, `showcase.description`, `recruiter.metrics` in `portfolioData.ts`~~ — **Resolved by `TA003`** (along with `experience[].achievements`, and Hero/Footer/`/links` copy centralized in `portfolioData.ts`).
+   - ~~Duplicate `.png` alongside `.avif`/`.webp` in `public/projects/` (`forthmark`, `grabit`, `rivu`)~~ — **Intentionally kept (Owner Decision)**: `.png` files serve as high-quality original backups (`TA005` cancelled).
+   - ~~Potentially unused `public/ya-logo-watermark-xl-2x.png`, `public/projects/place_holder.webp`, and `framework.webp` files~~ — **Intentionally kept (Owner Decision)**: `ya-logo-watermark-xl-2x.png` is used for email signatures, and unused media assets are not deleted unless they actively harm the project (`TA005` cancelled).
 8. **Token & Icon Duplication in `/links`** (`P006`, `T002`): `LinksPage.tsx` hardcodes hex colors and inline SVGs instead of using design tokens and shared UI components.
 9. **Contact Form Error Handling & Hardcoded Key** (`P005`, `T004`): `ContactSection.tsx` hardcodes Web3Forms `access_key`, silently falls back to `mailto:` while showing `"Message Dispatched!"`, and contains unused `errorMessage` state and `LinkedInIcon` import.

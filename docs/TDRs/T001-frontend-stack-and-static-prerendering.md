@@ -15,23 +15,25 @@ This technical stack was originally selected and configured by AI during early d
 ## 2. Current Implementation
 
 - **UI Runtime**: React `19.3.0` + `react-dom` `19.3.0`
-- **Build Tool**: Vite `8.2.2` with `@vitejs/plugin-react`
+- **Build Tool**: Vite `8.2.2` with `@vitejs/plugin-react` and client-only Rolldown vendor chunk splitting (`vendor-react`, `vendor-motion` in `vite.config.js`, added by `TA019`).
 - **Routing**: `react-router-dom` `7.18.5` (`BrowserRouter` on client, `StaticRouter` during prerender)
 - **Hosting**: Vercel (`vercel.json` with `trailingSlash: false` and SPA fallback rewrite `/(.*) -> /index.html`)
 - **Custom Build-Time Prerendering**:
   - `npm run build` executes:
-    1. `vite build` (client bundle into `dist/`)
-    2. `vite build --ssr src/entry-server.tsx --outDir dist-ssr` (SSR bundle)
-    3. `node scripts/prerender.mjs` (renders `/`, `/case-study/portfolio`, `/links` to static HTML with injected route SEO tags, then removes `dist-ssr`)
+    1. `npm run typecheck` (`tsc --noEmit` against the strict root `tsconfig.json`; fails the build on any type error)
+    2. `vite build` (client bundle into `dist/`)
+    3. `vite build --ssr src/entry-server.tsx --outDir dist-ssr` (SSR bundle)
+    4. `node scripts/prerender.mjs` (renders `/`, `/case-study/portfolio`, `/links` to static HTML with injected route SEO tags, then removes `dist-ssr`)
   - `src/main.tsx` hydrates prerendered HTML via `hydrateRoot` when `#root` has child nodes, falling back to `createRoot`.
+- **Type-Checking**: TypeScript `6` (`typescript` devDependency) with a strict root `tsconfig.json` (`strict`, `noEmit`, `moduleResolution: "bundler"`, `jsx: "react-jsx"`, `vite/client` types) scoped to `src/`.
 - **Linting**: ESLint `9` flat config (`eslint.config.js`) with `@typescript-eslint/parser`, `eslint-plugin-react-hooks`, and `eslint-plugin-react-refresh`.
 
 ---
 
 ## 3. Observed Technical Gaps & Risks
 
-1. **No Real TypeScript Type-Checking**:
-   - The repo uses `.ts` / `.tsx` files, `@types/react`, and `@typescript-eslint/parser`, **but has no `tsconfig.json` and no `typescript` package installed**. Vite transpiles TS syntax without running `tsc` type checks, so type errors can silently ship to production.
+1. ~~**No Real TypeScript Type-Checking**~~ — **Resolved by `TA001`**:
+   - Previously, Vite transpiled `.ts` / `.tsx` without type checks and no `tsconfig.json` or `typescript` package existed. `tsc --noEmit` now runs via `npm run typecheck` and as the first step of `npm run build`.
 2. **Hardcoded Prerender Route List**:
    - `scripts/prerender.mjs` manually lists `/`, `/case-study/portfolio`, and `/links`. Adding a new case study slug in `src/data/caseStudies.ts` will NOT automatically prerender it unless `prerender.mjs` is updated.
 3. **No Automated Test Suite**:

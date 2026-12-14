@@ -1,6 +1,6 @@
 # TA005: Clean Up Duplicate & Unused Static Media Assets
 
-- **Status**: `Ready`
+- **Status**: `Cancelled`
 - **Last Groomed**: `Not groomed`
 - **Database Impact**: `None (static site — no database)`
 - **Dependencies**: None
@@ -14,7 +14,9 @@ Audit and remove duplicate `.png` originals alongside converted `.avif`/`.webp` 
 
 ## Why
 
-Duplicate `.png` counterparts and unreferenced static assets bloat the repository and production `dist/` output and violate the modern media guideline (`P001` Observed Drift, `P004` Observed Drift, `design-system/usage.md` Section 1.6).
+**Cancelled (Owner Decision)**: The duplicate `.png` files alongside `.avif`/`.webp` assets are intentionally kept as higher-quality original backups (while `.avif`/`.webp` are served on the site for performance), and `public/ya-logo-watermark-xl-2x.png` is used for email signatures. Unused media files under `public/` must not be deleted unless they are actively hurting the project.
+
+*(Original rationale before cancellation: Duplicate `.png` counterparts and unreferenced static assets bloat the repository and production `dist/` output and violate the modern media guideline (`P001` Observed Drift, `P004` Observed Drift, `design-system/usage.md` Section 1.6).)*
 
 ## How
 

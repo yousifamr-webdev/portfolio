@@ -41,8 +41,8 @@ Offering a dual-view experience is a signature differentiator that gives each au
 
 - **Implemented in**: `src/context/PersonaContext.tsx`, `src/pages/PortfolioHome.tsx`, `src/components/hero/ClientHero.tsx`, `src/components/hero/RecruiterHero.tsx`, `src/data/navigation.ts`.
 - **Observed drift (do not edit yet)**:
-  - `portfolioData.ts` defines `showcase.title` and `showcase.description` with technical language (*"Architecting Scalable Backend Systems..."*), which `ClientHero.tsx` ignores in favor of hardcoded client-friendly copy.
-  - `portfolioData.ts` defines `recruiter.metrics[]`, which is currently unused in `RecruiterHero.tsx`.
+  - ~~`portfolioData.ts` defines `showcase.title` and `showcase.description` with technical language (*"Architecting Scalable Backend Systems..."*), which `ClientHero.tsx` ignores in favor of hardcoded client-friendly copy.~~ — **Resolved by `TA003`**.
+  - ~~`portfolioData.ts` defines `recruiter.metrics[]`, which is currently unused in `RecruiterHero.tsx`.~~ — **Resolved by `TA003`**.
   - `ContactSection.tsx` currently uses recruiter-oriented copy and defaults to `"Full-Time Role"` regardless of persona.
   - When `persona === null` (e.g., SSR/prerender or direct load before selection), `PortfolioHome` defaults to `<RecruiterHero />` because `view !== "VIEW_SHOWCASE"`.
 

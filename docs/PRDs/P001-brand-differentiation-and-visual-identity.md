@@ -34,9 +34,9 @@ Most developer portfolios built with AI look identical — generic templates, re
 
 - **Implemented in**: `src/index.css`, `tailwind.config.js`, `src/components/ui/Logo.tsx`, `src/components/ui/WatermarkMonogram.tsx`, `src/components/ui/DepthSeparator.tsx`.
 - **Observed cleanup debt (do not edit yet)**:
-  - `src/components/hero/RecruiterHero.tsx` still retains a commented-out `flagshipBenchmarks` array and JSX block.
-  - `src/components/sections/ExperienceTimeline.tsx` still retains a commented-out `achievements` list (and `portfolioData.ts` still stores `achievements[]`).
-  - `public/ya-logo-watermark-xl-2x.png` appears unused because `WatermarkMonogram` renders an inline SVG.
+  - ~~`src/components/hero/RecruiterHero.tsx` still retains a commented-out `flagshipBenchmarks` array and JSX block.~~ — **Resolved by `TA004`**.
+  - ~~`src/components/sections/ExperienceTimeline.tsx` still retains a commented-out `achievements` list (and `portfolioData.ts` still stores `achievements[]`).~~ — **Resolved by `TA003` & `TA004`**.
+  - ~~`public/ya-logo-watermark-xl-2x.png` appears unused because `WatermarkMonogram` renders an inline SVG.~~ — **Intentionally kept (Owner Decision)**: used for email signatures; do not delete (`TA005` cancelled).
 
 ---
 

@@ -32,14 +32,13 @@ As a personal portfolio with low update frequency and zero multi-user write work
 
 ## 3. Observed Technical Debt & Drift
 
-- **Dead / Unused Fields in `portfolioData.ts`**:
-  - `showcase.title` and `showcase.description` are unused (`ClientHero.tsx` hardcodes its headline and subtitle).
-  - `recruiter.metrics` is unused.
-  - `experience[].achievements` is unused (rendered section commented out per `P001`).
-- **Broken ID Reference**:
-  - `showcase.featuredProject.projectId` is `"ecommerce-nestjs"`, which does not match any `project.id` (the project was renamed to `"grabit-marketplace"`).
-- **Hardcoded Copy Outside Data Layer**:
-  - Hero copy (`ClientHero.tsx`, `RecruiterHero.tsx`), `ContactSection.tsx` copy/intent tags, `LinksPage.tsx` tagline, and `Footer.tsx` tagline/source URL are hardcoded in components rather than centralized in `portfolioData.ts`.
+- ~~**Dead / Unused Fields in `portfolioData.ts`**~~ — **Resolved by `TA003`**:
+  - Removed unused `showcase.title`, `showcase.description`, `recruiter.metrics`, and `experience[].achievements` from `PortfolioData` and `portfolioData`.
+- ~~**Broken ID Reference**~~ — **Resolved by `TA002`**:
+  - `showcase.featuredProject.projectId` now matches the renamed `"grabit-marketplace"` project (previously `"ecommerce-nestjs"`).
+- **Hardcoded Copy Outside Data Layer** *(partially resolved by `TA003`)*:
+  - Hero copy (`ClientHero.tsx`, `RecruiterHero.tsx`), `LinksPage.tsx` tagline (and `getLinksSeo()`), and `Footer.tsx` tagline/colophon/location/source URL are now centralized in `portfolioData.ts`.
+  - Remaining: `ContactSection.tsx` copy/intent tags (tracked under `TA007`).
 
 ---
 
