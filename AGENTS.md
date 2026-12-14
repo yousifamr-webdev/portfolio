@@ -12,7 +12,7 @@
 2. **Documentation Is the Source of Truth**
    - Product decisions live in `docs/PRDs/PXXX-*.md`.
    - Technical decisions live in `docs/TDRs/TXXX-*.md`.
-   - Architecture, database (future), and visual standards live in `docs/engineering/`.
+   - Architecture, database (future), visual standards, and planned tasks (`TAXXX`) live in `docs/engineering/`.
    - **Never rely on `src/data/caseStudies.ts` (specifically the `portfolio` case study) as a source of truth** — it is known to be outdated until rewritten under `P007`.
 3. **Update Docs With Every Decision**
    - When an Open Question is answered, move it into the **Confirmed Decisions** section of the relevant PRD/TDR and remove it from Open Questions.
@@ -51,17 +51,29 @@ Before editing any code in this repository, an AI agent MUST:
 
 - **PRDs (`docs/PRDs/`)**: `P001`, `P002`, `P003`, ... (one independent product decision per file).
 - **TDRs (`docs/TDRs/`)**: `T001`, `T002`, `T003`, ... (one independent technical decision per file).
-- **Allowed Statuses**:
+- **Allowed PRD / TDR Statuses**:
   - `Draft` — Initial capture; key decisions still pending.
   - `Active (With Open Questions)` — Core decision confirmed; secondary details pending owner input.
   - `Confirmed` — Fully decided and locked.
   - `Legacy / AI-Initiated (Under Review)` — Exists in the codebase from earlier AI-assisted work; rationale unconfirmed and subject to review.
   - `Deprecated` — Replaced or retired.
+- **Engineering Tasks (`docs/engineering/tasks/`)**: `TA001`, `TA002`, `TA003`, ... (`TAXXX-short-kebab-slug.md`), indexed in `docs/engineering/tasks/README.md`.
+  - Use `.agents/skills/plan-task/SKILL.md` (`plan-task`) whenever planning, scoping, splitting, or updating tasks (strictly one problem per task, zero assumptions, `What` / `Why` / `How` in sequence, mandatory architecture + database + similar-task checks, and keeping affected PRDs/TDRs updated whenever confirmed decisions change).
+  - Use `.agents/skills/groom-task/SKILL.md` (`/groom-task`) when explicitly grooming a single `TAXXX` task against the live codebase and current docs from product and technical perspectives (updating `Last Groomed`, demoting stale tasks to `Draft` with `## Open Questions`, syncing confirmed PRD/TDR changes, and auto-splitting newly uncovered problems).
+  - Use `.agents/skills/implement-task/SKILL.md` (`/implement-task`) when explicitly implementing a single `Ready` `TAXXX` task (or resuming a paused `In Progress` task) — enforcing `Status` and `Dependencies` gates, running a live-codebase & business-case pre-flight audit, pausing with a Drift Analysis instead of assuming when issues arise, verifying via CLI + browser checks for UI tasks, syncing `Status` and resolved debt notes, and leaving git commits to the user.
+  - **Allowed Task Statuses**:
+    - `Draft` — Has unresolved `## Open Questions`. **Do not implement** a `Draft` task until all open questions are answered, removed, and the status is promoted to `Ready`.
+    - `Ready` — Confirmed and ready for implementation.
+    - `In Progress` — Currently being implemented.
+    - `Done` — Implemented and verified (kept in `docs/engineering/tasks/` for historical duplicate checks).
+    - `Cancelled` — Confirmed obsolete or superseded (kept in `docs/engineering/tasks/` with retirement rationale in `## Why` so IDs are never reused).
+  - **Status Sync Rule**: When executing a `Ready` task, update its `Status` to `In Progress` when starting and `Done` upon completion in **both** the task file and `docs/engineering/tasks/README.md`.
 
 ---
 
-## 5. Verification Expectations (When Editing Code)
+## 5. Verification & Git Workflow Expectations (When Editing Code)
 
 When code changes are authorized:
 - Run `npm run lint` and `npm run build` (which includes client build, SSR bundle, and static prerendering) to verify zero regressions.
 - Never silently delete or alter routes (`/`, `/links`, `/case-study/:slug`) without checking `scripts/prerender.mjs`, `public/sitemap.xml`, and `src/utils/seo.ts`.
+- Do not commit or push automatically after edits; use `.agents/skills/commit-push/SKILL.md` (`/commit-push`) only when explicitly requested to stage, author Conventional Commits, verify, and push changes safely.
