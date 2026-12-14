@@ -26,13 +26,16 @@ docs/
 │   ├── T003-static-typed-data-layer-and-client-state.md
 │   ├── T004-contact-form-delivery-web3forms.md
 │   └── T005-seo-geo-and-analytics-architecture.md
-└── engineering/                           # Architecture, Database & Design System
+└── engineering/                           # Architecture, Database, Design System & Tasks
     ├── architecture.md
     ├── database.md
-    └── design-system/
-        ├── overview.md
-        ├── tokens.md
-        └── usage.md
+    ├── design-system/
+    │   ├── overview.md
+    │   ├── tokens.md
+    │   └── usage.md
+    └── tasks/                             # Engineering Tasks (TAXXX)
+        ├── README.md                      # Single one-line task index
+        └── TAXXX-*.md                     # Single-problem What/Why/How task specs
 ```
 
 ---
@@ -76,3 +79,4 @@ Each TDR records a technical choice in the repository, clearly distinguishing **
 | [Design System — Overview](./engineering/design-system/overview.md) | Visual philosophy, brand motifs (`YA` monogram, drafting grid, depth separators), and theme model. |
 | [Design System — Tokens](./engineering/design-system/tokens.md) | Complete reference of colors, CSS variables, typography, radii, spacing, blur, and motion tokens. |
 | [Design System — Usage Guide](./engineering/design-system/usage.md) | Strict component authoring rules, do's/don'ts, accessibility, and responsive conventions. |
+| [Engineering Tasks Index](./engineering/tasks/README.md) | Single index of all planned, active, and completed `TAXXX` tasks under `docs/engineering/tasks/`. |

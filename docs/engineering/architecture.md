@@ -48,8 +48,9 @@ flowchart TD
 ## 2. Repository Structure
 
 ```text
+├── .agents/skills/                  # Workspace AI agent skills (plan-task, groom-task, implement-task, commit-push)
 ├── AGENTS.md                        # Mandatory AI agent governance rules
-├── docs/                            # PRDs, TDRs, Engineering & Design System
+├── docs/                            # PRDs, TDRs, Engineering, Design System & Tasks (TAXXX)
 ├── index.html                       # HTML shell, favicon, base OG & JSON-LD
 ├── vercel.json                      # Trailing slash config + SPA fallback rewrite
 ├── tailwind.config.js               # Semantic CSS-var color mappings, darkMode: class
