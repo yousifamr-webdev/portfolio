@@ -5,7 +5,7 @@ import {
   CheckCircle2,
   Layers3,
 } from "lucide-react";
-import type { MouseEvent } from "react";
+import { Fragment, type MouseEvent } from "react";
 import { portfolioData } from "../../data/portfolioData";
 import { scrollToElement } from "../../utils/scroll";
 
@@ -74,17 +74,21 @@ export default function ClientHero() {
         >
           {/* Eyebrow */}
           <div className="inline-flex items-center gap-2.5 rounded-full border border-border/80 bg-surface-elevated/60 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.24em] text-accent sm:backdrop-blur-sm">
-            <span>Digital Product Partner</span>
+            <span>{showcase.eyebrow}</span>
           </div>
 
           {/* Value Proposition Headline */}
           <h1 className="mt-5 text-3xl font-bold leading-[1.1] tracking-tight text-text-base sm:text-5xl md:text-[3.4rem] lg:text-[3.4rem]">
-            Your Website Should Work As Hard As You Do.
+            {showcase.headline}
           </h1>
 
           <p className="mt-5 max-w-xl text-sm leading-relaxed text-text-muted sm:mt-6 sm:text-base sm:leading-8">
-            Finding customers, answering questions, taking orders, 24/7. <br />
-            The point? A website that earns its keep.
+            {showcase.subtitleLines.map((line, index) => (
+              <Fragment key={line}>
+                {index > 0 && <br />}
+                {line}
+              </Fragment>
+            ))}
           </p>
 
           {/* Action Buttons */}
@@ -94,7 +98,7 @@ export default function ClientHero() {
               onClick={(e) => handleScrollTo(e, "projects")}
               className="group inline-flex items-center justify-center rounded-xl bg-accent px-6 py-3.5 text-sm font-semibold text-accent-contrast shadow-[0_0_24px_rgba(217,184,255,0.3)] transition-opacity hover:opacity-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer"
             >
-              <span>View My Work</span>
+              <span>{showcase.primaryCta}</span>
               <ArrowDown
                 size={15}
                 className="transition-transform group-hover:translate-y-0.5 ms-1"
@@ -105,7 +109,7 @@ export default function ClientHero() {
               onClick={(e) => handleScrollTo(e, "contact")}
               className="inline-flex items-center justify-center gap-2 rounded-xl border border-border/80 bg-surface/70 px-6 py-3.5 text-sm font-semibold text-text-base sm:backdrop-blur-sm transition-colors hover:border-accent hover:bg-surface-elevated hover:text-accent cursor-pointer"
             >
-              Let&apos;s Talk
+              {showcase.secondaryCta}
             </a>
           </div>
 

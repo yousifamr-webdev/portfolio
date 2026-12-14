@@ -152,7 +152,7 @@ function LinksPage() {
             </h1>
 
             <p className="whitespace-nowrap text-[clamp(12.5px,3.4vw,14px)] leading-[1.4] text-[#BDBDC6]">
-              Your digital partner — from idea to launch.
+              {portfolioData.links.tagline}
             </p>
           </header>
 

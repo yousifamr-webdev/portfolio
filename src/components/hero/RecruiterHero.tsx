@@ -4,11 +4,7 @@ import {
   ArrowUpRight,
   Clock,
   Code2,
-  Database,
-  Layers,
   MapPin,
-  ShieldCheck,
-  Zap,
 } from "lucide-react";
 import type { MouseEvent } from "react";
 import { portfolioData } from "../../data/portfolioData";
@@ -19,49 +15,6 @@ const springTransition = {
   stiffness: 240,
   damping: 24,
 };
-
-// eslint-disable-next-line no-unused-vars -- retained for the intentionally disabled benchmarks section
-const flagshipBenchmarks = [
-  {
-    project: "E-Commerce Engine",
-    githubUrl: "https://github.com/yousifamr-webdev/E-Commerce-NestJS-",
-    metric: "68 Endpoints",
-    title: "Modular NestJS Architecture",
-    description:
-      "Enterprise REST API structured with dependency injection, DTOs, custom interceptors, and centralized exception filters.",
-    icon: Zap,
-    tag: "Backend Core",
-  },
-  {
-    project: "E-Commerce Data Layer",
-    githubUrl: "https://github.com/yousifamr-webdev/E-Commerce-NestJS-",
-    metric: "11 Schemas",
-    title: "Relational Mongoose Models",
-    description:
-      "Normalized NoSQL data structures with deep population, indexed search queries, and automated validation rules.",
-    icon: Database,
-    tag: "Database Design",
-  },
-  {
-    project: "Social Platform",
-    githubUrl: "https://github.com/yousifamr-webdev/Social_App_BE",
-    metric: "Low-Latency",
-    title: "Real-Time WebSocket Pipeline",
-    description:
-      "Bidirectional Socket.io rooms with MVC state separation, instant messaging streams, and live interaction events.",
-    icon: Layers,
-    tag: "Event Systems",
-  },
-  {
-    project: "Security Architecture",
-    metric: "Zero-Trust",
-    title: "JWT RBAC & Zod Validation",
-    description:
-      "Stateless bearer token authentication paired with role-based route guards and strict runtime payload validation.",
-    icon: ShieldCheck,
-    tag: "Auth & Security",
-  },
-];
 
 export default function RecruiterHero() {
   const shouldReduceMotion = useReducedMotion();
@@ -108,7 +61,7 @@ export default function RecruiterHero() {
         {/* Left Column: Role & Hiring Conversion Actions */}
         <motion.div {...leftAnimation} className="flex flex-col items-start">
           <div className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-surface-elevated/60 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-accent sm:backdrop-blur-sm">
-            <span>Technical Profile</span>
+            <span>{recruiter.eyebrow}</span>
           </div>
 
           <h1
@@ -119,8 +72,7 @@ export default function RecruiterHero() {
           </h1>
 
           <p className="mt-5 max-w-xl text-sm leading-7 text-text-muted sm:mt-6 sm:text-base sm:leading-8">
-            Full-stack apps, built end to end: clean data, solid APIs, and
-            interfaces that work on any screen.
+            {recruiter.subtitle}
           </p>
 
           <div className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
@@ -154,12 +106,12 @@ export default function RecruiterHero() {
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-text-muted">
             <span className="flex items-center gap-1.5">
               <MapPin size={14} aria-hidden="true" className="text-accent" />
-              <span>Cairo, Egypt · Remote worldwide</span>
+              <span>{recruiter.location}</span>
             </span>
 
             <span className="flex items-center gap-1.5">
               <Clock size={14} aria-hidden="true" className="text-accent" />
-              <span>UTC+2 · Available to start immediately</span>
+              <span>{recruiter.availability}</span>
             </span>
           </div>
         </motion.div>
@@ -188,7 +140,7 @@ export default function RecruiterHero() {
               <div className="min-w-0 flex-1">
                 <div className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-surface px-2.5 py-0.5 text-[10px] font-medium text-text-muted">
                   <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-                  <span>Available for Full-Time Roles</span>
+                  <span>{recruiter.availabilityBadge}</span>
                 </div>
 
                 <h2 className="mt-2 text-lg font-bold tracking-tight text-text-base sm:text-xl truncate">
@@ -196,7 +148,7 @@ export default function RecruiterHero() {
                 </h2>
 
                 <p className="mt-0.5 text-xs font-semibold text-accent tracking-wide">
-                  Backend Architecture &amp; Type-Safe Systems
+                  {recruiter.dossierSubtitle}
                 </p>
               </div>
             </div>
@@ -223,95 +175,6 @@ export default function RecruiterHero() {
           </div>
         </motion.aside>
       </div>
-
-      {/* Flagship Engineering Benchmarks */}
-      {/* <section
-        aria-labelledby="benchmarks-heading"
-        className="mt-14 sm:mt-16 border-t border-border/60 pt-10 sm:pt-12"
-      >
-        <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-2">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-              Architectural Proof
-            </p>
-            <h2
-              id="benchmarks-heading"
-              className="mt-1 text-2xl font-bold tracking-tight text-text-base sm:text-3xl"
-            >
-              Flagship Implementation Specs
-            </h2>
-          </div>
-
-          <a
-            href="https://github.com/yousifamr-webdev/"
-            className="group inline-flex items-center gap-1 text-xs font-semibold text-text-muted hover:text-accent"
-          >
-            <span>Inspect repository implementations</span>
-            <ArrowUpRight
-              size={13}
-              className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-            />
-          </a>
-        </div>
-
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {flagshipBenchmarks.map((item, index) => {
-            const Icon = item.icon;
-            return (
-              <motion.article
-                key={item.title}
-                className="group relative flex flex-col justify-between rounded-2xl border border-border/80 bg-surface/50 p-5 sm:backdrop-blur-sm transition-colors duration-200 hover:border-accent/60 hover:bg-surface-elevated/70"
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
-                animate={shouldReduceMotion ? undefined : { opacity: 1, y: 0 }}
-                transition={
-                  shouldReduceMotion
-                    ? undefined
-                    : {
-                        ...springTransition,
-                        delay: 0.15 + index * 0.05,
-                      }
-                }
-              >
-                <div>
-                  <div className="flex items-center justify-between">
-                    <span className="rounded-md border border-border/70 bg-canvas/60 px-2 py-0.5 text-[10px] font-mono font-medium text-text-muted tracking-wider">
-                      {item.project}
-                    </span>
-                    <span className="font-mono text-xs font-bold text-accent">
-                      {item.metric}
-                    </span>
-                  </div>
-
-                  <div className="mt-4 flex items-center gap-2">
-                    <Icon size={16} className="shrink-0 text-accent" />
-                    <h3 className="text-sm font-bold tracking-tight text-text-base">
-                      {item.title}
-                    </h3>
-                  </div>
-
-                  <p className="mt-2 text-xs leading-relaxed text-text-muted group-hover:text-text-base/90 transition-colors">
-                    {item.description}
-                  </p>
-                </div>
-
-                <div className="mt-4 pt-3 border-t border-border/40 flex items-center justify-between text-[10px] text-text-muted/70 font-mono">
-                  <span>{item.tag}</span>
-                  {item.githubUrl ? (
-                    <a
-                      href={item.githubUrl}
-                      className="opacity-0 group-hover:opacity-100 text-accent transition-opacity"
-                    >
-                      Verify Specs →
-                    </a>
-                  ) : (
-                    ""
-                  )}
-                </div>
-              </motion.article>
-            );
-          })}
-        </div>
-      </section> */}
     </section>
   );
 }

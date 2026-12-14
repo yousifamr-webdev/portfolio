@@ -20,7 +20,6 @@ export interface Experience {
   company: string;
   period: string;
   summary: string;
-  achievements: string[];
 }
 
 export interface SkillCategory {
@@ -40,19 +39,36 @@ export interface PortfolioData {
     instagram: string;
   };
   recruiter: {
+    eyebrow: string;
     title: string;
+    subtitle: string;
+    availabilityBadge: string;
+    location: string;
+    availability: string;
+    dossierSubtitle: string;
     stack: string[];
-    metrics: string[];
   };
   showcase: {
-    title: string;
-    description: string;
+    eyebrow: string;
+    headline: string;
+    subtitleLines: string[];
+    primaryCta: string;
+    secondaryCta: string;
     trustHighlights: string[];
     featuredProject: {
       projectId: string;
       label: string;
       description: string;
     };
+  };
+  footer: {
+    tagline: string;
+    colophon: string;
+    location: string;
+    sourceRepoUrl: string;
+  };
+  links: {
+    tagline: string;
   };
   projects: Project[];
   experience: Experience[];
@@ -70,7 +86,14 @@ export const portfolioData: PortfolioData = {
     instagram: "https://www.instagram.com/yousifamr_/",
   },
   recruiter: {
+    eyebrow: "Technical Profile",
     title: "Full-Stack Software Engineer",
+    subtitle:
+      "Full-stack apps, built end to end: clean data, solid APIs, and interfaces that work on any screen.",
+    availabilityBadge: "Available for Full-Time Roles",
+    location: "Cairo, Egypt · Remote worldwide",
+    availability: "UTC+2 · Available to start immediately",
+    dossierSubtitle: "Backend Architecture & Type-Safe Systems",
     stack: [
       "NestJS",
       "Node.js",
@@ -83,28 +106,37 @@ export const portfolioData: PortfolioData = {
       "Docker",
       "Laravel (PHP)",
     ],
-    metrics: [
-      "68 RESTful API Endpoints (FreshCart)",
-      "11 NoSQL Relational Models (Mongoose)",
-      "Sub-100ms Modular API Latencies",
-      "Real-Time Bidirectional WebSockets (SocialApp)",
-    ],
   },
   showcase: {
-    title: "Architecting Scalable Backend Systems & High-Performance Web Apps.",
-    description:
-      "Full-stack software engineer building modular NestJS/Node architectures, real-time WebSocket communication, and responsive production interfaces.",
+    eyebrow: "Digital Product Partner",
+    headline: "Your Website Should Work As Hard As You Do.",
+    subtitleLines: [
+      "Finding customers, answering questions, taking orders, 24/7.",
+      "The point? A website that earns its keep.",
+    ],
+    primaryCta: "View My Work",
+    secondaryCta: "Let's Talk",
     trustHighlights: [
       "Everything handled, from idea to launch",
       "Secure logins and customer data protection",
       "Fast and reliable even as you grow",
     ],
     featuredProject: {
-      projectId: "ecommerce-nestjs",
+      projectId: "grabit-marketplace",
       label: "Featured Project",
       description:
         "Online Marketplace: Customers browse, order and pay online.",
     },
+  },
+  footer: {
+    tagline:
+      "Building production ready web systems, clean database schemas, and modern interactive user interfaces.",
+    colophon: "React 19, TypeScript, Tailwind CSS & Framer Motion",
+    location: "Cairo, Egypt / Remote",
+    sourceRepoUrl: "https://github.com/yousifamr-webdev/portfolio",
+  },
+  links: {
+    tagline: "Your digital partner — from idea to launch.",
   },
   projects: [
     {
@@ -135,36 +167,7 @@ export const portfolioData: PortfolioData = {
       liveUrl: "https://grabit-marketplace.vercel.app",
       githubUrl: "https://github.com/yousifamr-webdev/E-Commerce-NestJS-",
     },
-{
-  id: "rivu-social",
-  title: "Rivu",
-  category: "Frontend",
-  impact:
-    "A calm, uncluttered social platform where every connection makes a ripple—share moments, join thoughtful threads, discover genuine voices, follow people, save posts, and engage through comments in a focused feed.",
-  stack: [
-    "React",
-    "Vite",
-    "Tailwind CSS",
-    "DaisyUI",
-    "TanStack Query",
-    "React Router",
-    "Axios",
-    "React Hook Form",
-    "Zod",
-    "Route Posts API",
-  ],
-  image: "/projects/rivu/rivu-cover.webp",
-  imageLabel: "Rivu social platform feed and auth preview",
-  gallery: [
-    "/projects/rivu/login.webp",
-    "/projects/rivu/feed.webp",
-    "/projects/rivu/profile-personal.webp",
-    "/projects/rivu/profile-following.webp",
-    "/projects/rivu/comments.webp",
-  ],
-  liveUrl: "https://rivu-social.vercel.app",
-  githubUrl: "https://github.com/yousifamr-webdev/rivu-social",
-}, {
+    {
       id: "forthmark-laravel",
       title: "Forthmark",
       category: "Full-Stack",
@@ -192,6 +195,36 @@ export const portfolioData: PortfolioData = {
       ],
       liveUrl: "https://forthmark.wasmer.app",
       githubUrl: "https://github.com/yousifamr-webdev/forthmark",
+    },
+    {
+      id: "rivu-social",
+      title: "Rivu",
+      category: "Frontend",
+      impact:
+        "A calm, uncluttered social platform where every connection makes a ripple—share moments, join thoughtful threads, discover genuine voices, follow people, save posts, and engage through comments in a focused feed.",
+      stack: [
+        "React",
+        "Vite",
+        "Tailwind CSS",
+        "DaisyUI",
+        "TanStack Query",
+        "React Router",
+        "Axios",
+        "React Hook Form",
+        "Zod",
+        "Route Posts API",
+      ],
+      image: "/projects/rivu/rivu-cover.webp",
+      imageLabel: "Rivu social platform feed and auth preview",
+      gallery: [
+        "/projects/rivu/login.webp",
+        "/projects/rivu/feed.webp",
+        "/projects/rivu/profile-personal.webp",
+        "/projects/rivu/profile-following.webp",
+        "/projects/rivu/comments.webp",
+      ],
+      liveUrl: "https://rivu-social.vercel.app",
+      githubUrl: "https://github.com/yousifamr-webdev/rivu-social",
     },
     {
       id: "portfolio",
@@ -255,12 +288,6 @@ export const portfolioData: PortfolioData = {
       period: "March 2025 — July 2026",
       summary:
         "Owned end-to-end full-stack development, delivering modular backend APIs, responsive user interfaces, and strong authentication layers.",
-      achievements: [
-        "Developed modular RESTful APIs with Node.js, Express.js, and NestJS, integrating both relational SQL and NoSQL MongoDB databases.",
-        "Architected relational schemas with Mongoose and Sequelize, enforcing schema validation and automated population.",
-        "Implemented JWT authentication, role-based authorization, and Zod/Joi payload validation to secure sensitive API endpoints.",
-        "Maintained code reliability and branch collaboration using Git, modular architecture, and structured centralized error handling.",
-      ],
     },
     {
       id: "engineering-foundation",
@@ -269,11 +296,6 @@ export const portfolioData: PortfolioData = {
       period: "Graduated July 2026",
       summary:
         "Earned a Bachelor of Science Degree in Civil Engineering while mastering computer science fundamentals and web technologies.",
-      achievements: [
-        "Applied civil engineering analytical mindset, structural problem-solving, and mathematics to master software engineering systems and algorithms.",
-        "Built persistent browser utilities and responsive React applications using Vite and modern ES6+ paradigms.",
-        "Completed intensive full-stack certification focusing on scalable web architectures and containerized microservices.",
-      ],
     },
   ],
   skillCategories: [

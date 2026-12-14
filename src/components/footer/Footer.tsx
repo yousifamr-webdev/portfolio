@@ -17,7 +17,8 @@ export default function Footer() {
   const navigate = useNavigate();
   const [isCopied, setIsCopied] = useState(false);
   const links = getNavigationLinks(persona === "recruiter");
-  const email = portfolioData.identity.email;
+  const { footer, identity } = portfolioData;
+  const email = identity.email;
 
   const handleLogoClick = (event: MouseEvent<HTMLAnchorElement>) => {
     if (location.pathname === "/") {
@@ -83,8 +84,7 @@ export default function Footer() {
           </Link>
 
           <p className="mt-5 max-w-sm text-sm leading-relaxed text-text-muted">
-            Building production ready web systems, clean database
-            schemas, and modern interactive user interfaces.
+            {footer.tagline}
           </p>
         </div>
 
@@ -114,7 +114,7 @@ export default function Footer() {
           </h2>
           <div className="mt-5 flex flex-col gap-3.5">
             <a
-              href="https://github.com/yousifamr-webdev/portfolio"
+              href={footer.sourceRepoUrl}
               target="_blank"
               rel="noreferrer"
               className="group inline-flex items-center justify-between rounded-xl border border-border/80 bg-surface/80 p-3 text-xs font-medium text-text-base transition-colors hover:border-accent hover:bg-surface-elevated"
@@ -132,7 +132,7 @@ export default function Footer() {
             <div className="rounded-xl border border-border/60 bg-surface/40 p-3 text-xs text-text-muted">
               <p className="font-semibold text-text-base">Built With</p>
               <p className="mt-1">
-                React 19, TypeScript, Tailwind CSS & Framer Motion
+                {footer.colophon}
               </p>
             </div>
           </div>
@@ -220,7 +220,7 @@ export default function Footer() {
               rights reserved.
             </span>
             <span className="hidden sm:inline text-border">•</span>
-            <span>Cairo, Egypt / Remote</span>
+            <span>{footer.location}</span>
           </div>
 
           <button

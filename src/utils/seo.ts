@@ -38,8 +38,7 @@ export function getHomeSeo(): RouteSeo {
 export function getLinksSeo(): RouteSeo {
   return {
     title: "Yousif Amr | Links",
-    description:
-      "Your digital partner — from idea to launch. View Yousif Amr's portfolio, promotional reel, and direct contact links.",
+    description: `${portfolioData.links.tagline} View ${portfolioData.identity.name}'s portfolio, promotional reel, and direct contact links.`,
     path: "/links",
     robots: "index, follow",
     ogType: "profile",

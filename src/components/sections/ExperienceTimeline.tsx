@@ -1,6 +1,5 @@
 // src/components/sections/ExperienceTimeline.tsx
 import { motion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
 import { portfolioData } from "../../data/portfolioData";
 
 export default function ExperienceTimeline() {
@@ -58,22 +57,6 @@ export default function ExperienceTimeline() {
             <p className="mt-4 max-w-3xl text-sm leading-relaxed text-text-muted/90 sm:text-base sm:leading-7">
               {item.summary}
             </p>
-
-            {/* Scannable High-Hierarchy Achievements
-            <ul className="mt-5 space-y-3 sm:mt-6 sm:space-y-3.5">
-              {item.achievements.map((achievement, idx) => (
-                <li
-                  key={idx}
-                  className="flex items-start gap-3 text-xs leading-relaxed text-text-muted sm:text-sm sm:leading-6"
-                >
-                  <ArrowRight
-                    size={15}
-                    className="mt-1 shrink-0 text-accent/80 transition-transform duration-200 group-hover:translate-x-0.5"
-                  />
-                  <span>{achievement}</span>
-                </li>
-              ))}
-            </ul> */}
           </motion.article>
         ))}
       </div>
