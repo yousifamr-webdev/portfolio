@@ -75,6 +75,7 @@ Before staging or committing, verify **none** of the following are included:
 ### Commit & Push Plan
 
 - **Branch / Remote**: `<branch>` → `origin/<branch>` *(note: pushing directly to `main` triggers Vercel production deployment — include only when on `main`)*
+- **Docs & Guidelines Freshness**: `Passed (all task/PRD/TDR statuses, debt notes, and guidelines synced)`
 - **Verification Gate**: `Passed (typecheck, lint, build)` | `Skipped (docs/skills-only changes)`
 - **Excluded / Unstaged**: `None` *(or list remaining unstaged files / flagged sensitive files)*
 

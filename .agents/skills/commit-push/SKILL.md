@@ -1,11 +1,12 @@
 ---
 name: commit-push
 description: >-
-  Inspects repository changes, screens out secrets and unintended files, runs a smart
-  verification gate for app/config changes, splits unrelated changes into clean atomic
-  Conventional Commits (with concise why-focused bodies and TAXXX footers when relevant),
-  confirms a Commit & Push Plan with the user, and safely pushes to the remote branch
-  without force-pushing or bypassing hooks. Activate ONLY when the user explicitly invokes
+  Inspects repository changes, screens out secrets and unintended files, audits
+  documentation and guidelines for staleness, runs a smart verification gate for
+  app/config changes, splits unrelated changes into clean atomic Conventional Commits
+  (with concise why-focused bodies and TAXXX footers when relevant), confirms a Commit
+  & Push Plan with the user, and safely pushes to the remote branch without
+  force-pushing or bypassing hooks. Activate ONLY when the user explicitly invokes
   /commit-push or explicitly asks to commit and push changes.
 ---
 
@@ -52,7 +53,19 @@ Inspect the actual changes (`git diff --cached`, `git diff`, and newly untracked
    - If changes form one cohesive unit (e.g., one `TAXXX` task or one focused update), plan a single commit.
    - If clearly unrelated logical changes exist together (for example, documentation/skills updates alongside an unrelated component bug fix), split them into separate atomic commits ordered logically (e.g., foundational/docs/config first, then feature/fix).
 
-### 3. Run Smart Pre-Commit Verification Gate
+### 3. Run Documentation & Guidelines Freshness Gate
+
+Before running build checks or drafting the Commit & Push Plan, verify that all repository documentation and guidelines affected by the pending changes are up to date and not stale:
+1. **Index & Status Sync**:
+   - Every `docs/engineering/tasks/TAXXX-*.md` file's `Status` matches its row in `docs/engineering/tasks/README.md`, and `Draft` tasks have `## Open Questions` while `Ready`/`Done`/`Cancelled` tasks do not.
+   - Every `docs/PRDs/PXXX-*.md` and `docs/TDRs/TXXX-*.md` status matches `docs/README.md`.
+2. **Guidelines & Technical Docs Freshness**:
+   - Check `AGENTS.md`, `README.md`, `docs/engineering/architecture.md`, `docs/engineering/database.md`, `docs/engineering/design-system/*`, and every affected `PXXX` / `TXXX` doc against the pending code, config, or policy changes (scripts, build steps, resolved debt/drift notes, media/design rules, routes).
+3. **Remediate Before Committing**:
+   - If any stale doc or guideline is found: fix objective/confirmed drift immediately and include the updated doc(s) in the commit plan (or, if a contradiction requires a product/technical decision, pause and ask the user before committing).
+   - Record the freshness check result in the **Commit & Push Plan** (`Docs Freshness: Passed` or list what was synced).
+
+### 4. Run Smart Pre-Commit Verification Gate
 
 Inspect all file paths included in the planned commit(s):
 
@@ -62,7 +75,7 @@ Inspect all file paths included in the planned commit(s):
 - **Docs / Markdown / `.agents/` files ONLY**:
   - Skip build/lint commands and record `Skipped (docs/skills-only changes)` in the plan.
 
-### 4. Draft Professional Conventional Commit Message(s)
+### 5. Draft Professional Conventional Commit Message(s)
 
 Follow the full rules and examples in [references/commit-conventions.md](./references/commit-conventions.md):
 - Format: `<type>(<optional-scope>): <imperative lowercase summary>`
@@ -71,17 +84,18 @@ Follow the full rules and examples in [references/commit-conventions.md](./refer
 - Add a concise **body** (separated by one blank line, wrapped at ~72 chars) explaining *why* and key impact for non-trivial changes; omit the body for small, self-explanatory changes.
 - Add a `TAXXX` task footer (`Refs: TAXXX` or `Closes: TAXXX`) whenever the commit implements or directly updates a tracked engineering task under `docs/engineering/tasks/`.
 
-### 5. Present the Commit & Push Plan (Confirmation Gate)
+### 6. Present the Commit & Push Plan (Confirmation Gate)
 
 Present the concise **Commit & Push Plan** using the template in [references/commit-conventions.md](./references/commit-conventions.md), including:
 - Target branch & remote (explicitly call out when pushing directly to `main`, since pushes to `main` trigger production deployment on Vercel)
+- Docs & guidelines freshness check result
 - Verification gate result
 - Any excluded sensitive files or remaining unstaged files
 - Each planned commit's exact file list and full drafted commit message
 
 **Wait for user approval** before running `git commit` or `git push` (skip pausing only if the user explicitly requested "commit and push without asking" in their prompt AND no secrets/blockers were found).
 
-### 6. Execute Atomic Commit(s) & Safe Push
+### 7. Execute Atomic Commit(s) & Safe Push
 
 Once approved:
 1. **Commit each planned group in order**:
@@ -101,6 +115,7 @@ Once approved:
 Before concluding a `commit-push` turn, verify:
 - [ ] Activated explicitly via `/commit-push` or an explicit user request to commit and push.
 - [ ] Screened all paths and diffs for secrets, `.env` files, hardcoded credentials, and build artifacts.
+- [ ] Documentation & guidelines freshness gate ran and verified zero stale task/PRD/TDR statuses, debt notes, scripts, or rules.
 - [ ] Pre-staged files were respected if present; otherwise changes were staged by explicit file paths and cleanly grouped into atomic commits.
 - [ ] Smart verification gate ran (`typecheck` if defined, `lint`, `build`) whenever app/config/script files changed, and passed with zero errors.
 - [ ] Every commit message follows Conventional Commits (≤ 72 char imperative subject, no trailing period, concise body when non-trivial, `TAXXX` footer when task-linked, no vague wording or unrequested trailers).
