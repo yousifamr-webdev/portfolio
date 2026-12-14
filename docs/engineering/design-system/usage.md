@@ -1,0 +1,49 @@
+# Design System — Usage Guide
+
+- **Status**: `Confirmed`
+- **Related Docs**: [Overview](./overview.md), [Tokens](./tokens.md), [AGENTS.md](../../../AGENTS.md)
+
+---
+
+## 1. Strict Component Authoring Rules
+
+### 1.1 Colors & Theming
+- **DO** use semantic Tailwind classes (`bg-canvas`, `bg-surface`, `bg-surface-elevated`, `text-text-base`, `text-text-muted`, `bg-accent`, `text-accent`, `text-accent-contrast`, `border-border`).
+- **DO NOT** hardcode hex color values (e.g., `#0D0D0D`, `#D9B8FF`, `#F2F2F2`) in JSX components. *(Existing raw hex in `LinksPage.tsx` will be migrated to dark-scoped design tokens during cleanup per `P006`.)*
+- **DO NOT** apply colored accent glows in Light Mode — scope glow shadows to Dark Mode (`dark:`) only (`T002`).
+- **DO** test every UI change in both **Dark Mode** (default) and **Light Mode**.
+
+### 1.2 Typography & Copy
+- **DO** keep system fonts (`font-sans`, `font-mono`) — do not import Google Fonts or external font stylesheets unless approved in a PRD.
+- **DO** follow the **Scannability & Brevity** rule (`P001`, `P003`): short headlines, 1–2 line summaries, scannable pills.
+- **DO** match the active persona's language (`P003`): plain business outcomes for `VIEW_SHOWCASE`, crisp technical phrasing for `VIEW_TECHNICAL`.
+
+### 1.3 Layout & Responsive Design
+- **DO** wrap homepage sections in `mx-auto max-w-7xl px-4 sm:px-6 md:px-10`.
+- **DO** separate major homepage sections with `<DepthSeparator variant="lift" />` / `<DepthSeparator variant="sink" />` alternating cleanly.
+- **DO** guard expensive `backdrop-blur-*` and large blur glows with `sm:` breakpoints (or smaller blur radii on mobile) to preserve smooth mobile scrolling.
+- **DO** use `scrollToElement()` from `src/utils/scroll.ts` (respecting `NAVBAR_OFFSET = 76`) for any in-page anchor navigation.
+
+### 1.4 Icons & Brand Assets
+- **DO** use `PersonalLogo` (`src/components/ui/Logo.tsx`) for the YA monogram — never copy-paste raw logo SVG paths into pages or buttons.
+- **DO** use `lucide-react` for standard UI icons and `src/components/ui/SocialIcons.tsx` for brand/social icons (GitHub, LinkedIn, Facebook, Instagram, WhatsApp) — **except** on `/links`, where the 4 custom outline social icons (`LinkedIn`, `GitHub`, `Instagram`, `Facebook`) are intentionally bespoke to that page's design (`P006`).
+- **DO** mark purely decorative elements (ambient glows, watermarks, drafting grid, `DepthSeparator`, decorative icons) with `aria-hidden="true"` and `pointer-events-none`.
+
+### 1.5 Motion & Accessibility
+- **DO** import `springTransition` from `src/utils/motion.ts` rather than redefining slightly different spring constants in every file.
+- **DO** preserve unique `layoutId` strings inside `<LayoutGroup>` (`brand-monogram`, `active-nav-pill`, `active-project-filter`).
+- **DO** include keyboard support (`Enter`/`Space` on interactive non-buttons, `Escape` to close modals) and visible focus rings (`focus-visible:ring-2 focus-visible:ring-accent` or `focus-visible:outline-accent`).
+- **DO** respect `prefers-reduced-motion` for all new animations.
+
+### 1.6 Media & Performance
+- **DO** serve modern image formats (`.avif` or `.webp`) for project covers, galleries, and portraits — do not commit duplicate `.png` originals alongside converted assets.
+- **DO** set `loading="lazy"` and `decoding="async"` on below-the-fold images, and `fetchPriority="high"` only on the above-the-fold hero portrait.
+
+---
+
+## 2. Anti-Patterns to Avoid ("AI Slop" Guardrails)
+
+- No rainbow gradients, neon glowing borders on every card, or generic floating particle backgrounds.
+- No multi-paragraph hero descriptions or unrequested stats/testimonial sections that push projects below the fold.
+- No generic UI kit lookalikes that clash with the architectural drafting grid and hairline-border aesthetic.
+- No duplicating portfolio content outside `src/data/portfolioData.ts`.

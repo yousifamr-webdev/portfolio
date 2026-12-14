@@ -1,0 +1,57 @@
+# T003: Static Typed Data Layer & Client State
+
+- **Status**: `Confirmed`
+- **Owner**: Yousif Amr
+- **Related Docs**: [P002](../PRDs/P002-theatrical-intro-and-persona-gate.md), [P003](../PRDs/P003-dual-view-persona-experience.md), [P004](../PRDs/P004-projects-showcase-and-interactive-gallery.md), [Database](../engineering/database.md)
+
+---
+
+## 1. Context
+
+As a personal portfolio with low update frequency and zero multi-user write workflows, the site currently stores all content in typed static TypeScript modules and manages UI state via React Context + browser storage (`sessionStorage` and `localStorage`).
+
+---
+
+## 2. Current Implementation
+
+1. **Static Typed Data Modules (`src/data/`)**:
+   - `src/data/portfolioData.ts` — Identity (name, email, phone, socials), recruiter profile data, showcase profile data, `projects[]`, `experience[]`, `skillCategories[]`.
+   - `src/data/caseStudies.ts` — Structured case study documents keyed by slug (`getCaseStudy(slug)`). Currently contains only `portfolio` (outdated).
+   - `src/data/navigation.ts` — Persona-dependent navigation link arrays (`recruiterLinks` vs `showcaseLinks`).
+2. **Client State Contexts (`src/context/`)**:
+   - `PersonaContext.tsx`:
+     - Holds `persona: "client" | "recruiter" | "curious" | null`, derived `view: "VIEW_SHOWCASE" | "VIEW_TECHNICAL" | null`, `isIntroComplete`, `shouldAnimateIntroExit`.
+     - Persisted in `sessionStorage` (`user_persona`).
+     - `IntroOverlay.tsx` separately uses `sessionStorage` (`has_seen_theatrical_intro`).
+   - `ThemeContext.tsx`:
+     - Holds `theme: "dark" | "light"`, persisted in `localStorage` (`portfolio-theme`).
+3. **Cross-Component Events**:
+   - `ClientHero.tsx` dispatches `window.dispatchEvent(new CustomEvent("focus-project", { detail: { projectId } }))`, listened to by `ProjectsSection.tsx`.
+
+---
+
+## 3. Observed Technical Debt & Drift
+
+- **Dead / Unused Fields in `portfolioData.ts`**:
+  - `showcase.title` and `showcase.description` are unused (`ClientHero.tsx` hardcodes its headline and subtitle).
+  - `recruiter.metrics` is unused.
+  - `experience[].achievements` is unused (rendered section commented out per `P001`).
+- **Broken ID Reference**:
+  - `showcase.featuredProject.projectId` is `"ecommerce-nestjs"`, which does not match any `project.id` (the project was renamed to `"grabit-marketplace"`).
+- **Hardcoded Copy Outside Data Layer**:
+  - Hero copy (`ClientHero.tsx`, `RecruiterHero.tsx`), `ContactSection.tsx` copy/intent tags, `LinksPage.tsx` tagline, and `Footer.tsx` tagline/source URL are hardcoded in components rather than centralized in `portfolioData.ts`.
+
+---
+
+## 4. Confirmed Decisions
+
+1. **Strict Content Centralization in `src/data/` (Cleanup Phase)**:
+   - Move all editable copy — hero headlines/descriptions, persona-specific contact copy and intent chips, `/links` tagline, and availability status — into `src/data/portfolioData.ts` so UI components remain purely presentational and content never drifts across files.
+2. **Static TypeScript Data Without a Database**:
+   - Continue using static typed TypeScript modules under `src/data/` with no CMS or database for the foreseeable future. If a database is ever added later, document its engine and ERD in `docs/engineering/database.md` first.
+
+---
+
+## 5. Open Questions
+
+None — all data layer and client state decisions are **Confirmed**.

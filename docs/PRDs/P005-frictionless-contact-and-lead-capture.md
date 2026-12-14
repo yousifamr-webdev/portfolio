@@ -1,0 +1,48 @@
+# P005: Frictionless Contact & Lead Capture
+
+- **Status**: `Confirmed`
+- **Owner**: Yousif Amr
+- **Related Docs**: [P003](./P003-dual-view-persona-experience.md), [P006](./P006-links-bio-and-promo-reel-page.md), [T004](../TDRs/T004-contact-form-delivery-web3forms.md)
+
+---
+
+## 1. Problem & Context
+
+Modern visitors often abandon contact pages due to friction, low attention spans, or social anxiety around initiating a conversation on external apps (opening an email client, adding a phone number, etc.). The portfolio must provide **every convenient contact channel** while allowing visitors to send a message **directly inside the website** with minimal effort, putting the burden of follow-up on the portfolio owner.
+
+---
+
+## 2. Confirmed Decisions
+
+1. **In-Site Contact Form (Zero Context-Switch)**:
+   - Visitors can select an inquiry topic chip, enter their Name, Email, and Message, and submit without leaving the site.
+   - Upon submission, show an immediate in-place confirmation card (*"Message Dispatched!"*) with an option to send another note.
+2. **All Direct Contact Channels Available**:
+   - One-click **Copy Email Address** with visual confirmation feedback (`Email Copied!`) — also duplicated in the Footer for convenience.
+   - **Call Directly** (`tel:`) button and clickable phone number.
+   - **WhatsApp** direct chat link (`wa.me/...`) with a pre-filled greeting message.
+   - Social profile links in the Footer (GitHub, LinkedIn, Facebook, Instagram, direct `mailto:`).
+3. **Clear Logistics & Expectations**:
+   - Display response time expectation (`within 24 hours`) and timezone/availability (`Cairo (UTC+2) · Remote worldwide`).
+4. **Minimum-Friction 3-Field Form**:
+   - Keep the form strictly to 3 fields (`Name`, `Email`, `Message`) plus intent chips — do not add extra fields like phone/WhatsApp that increase form friction.
+5. **Persona-Aware Copy & Intent Chips (Cleanup Phase)**:
+   - Adapt the contact headline, description, intent chips, and default selected chip between `VIEW_SHOWCASE` (client-friendly options) and `VIEW_TECHNICAL` (recruiter/engineering options).
+6. **Honest Error State (Cleanup Phase)**:
+   - Never silently trigger `mailto:` while displaying `"Message Dispatched!"`. On submission failure, show a clear inline error state with Retry and one-click fallback links (Copy Email / WhatsApp / Email Client).
+
+---
+
+## 3. Current Implementation & Observed Drift
+
+- **Implemented in**: `src/components/sections/ContactSection.tsx`, `src/components/footer/Footer.tsx`.
+- **Observed drift (do not edit yet)**:
+  - **Not Persona-Aware**: `ContactSection` always displays recruiter-heavy copy (*"Available for full-time backend and full-stack engineering roles, technical contracting, and scalable product architectures"*) and defaults `selectedIntent` to `"Full-Time Role"` even in `VIEW_SHOWCASE` (`client` / `curious`).
+  - **Silent `mailto:` Fallback**: If the Web3Forms API fails, `ContactSection` silently opens the user's `mailto:` client AND still displays `"Message Dispatched!"` success UI (which contradicts the zero-context-switch goal if the API fails).
+  - **Minor code clutter**: Unused `errorMessage` state and unused `LinkedInIcon` import in `ContactSection.tsx`, plus inline WhatsApp SVG instead of importing `WhatsAppIcon` from `SocialIcons.tsx`.
+
+---
+
+## 4. Open Questions
+
+None — all contact and lead-capture decisions are **Confirmed**.

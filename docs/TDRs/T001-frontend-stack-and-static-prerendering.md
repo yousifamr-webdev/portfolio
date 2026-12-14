@@ -1,0 +1,57 @@
+# T001: Frontend Stack & Static Prerendering
+
+- **Status**: `Confirmed`
+- **Owner**: Yousif Amr
+- **Related Docs**: [System Architecture](../engineering/architecture.md), [T005](./T005-seo-geo-and-analytics-architecture.md)
+
+---
+
+## 1. Context & Origin
+
+This technical stack was originally selected and configured by AI during early development of the portfolio without a formal architecture review. It is documented here accurately as a **Legacy / AI-Initiated Decision** so it can be consciously confirmed, hardened, or replaced in the future.
+
+---
+
+## 2. Current Implementation
+
+- **UI Runtime**: React `19.3.0` + `react-dom` `19.3.0`
+- **Build Tool**: Vite `8.2.2` with `@vitejs/plugin-react`
+- **Routing**: `react-router-dom` `7.18.5` (`BrowserRouter` on client, `StaticRouter` during prerender)
+- **Hosting**: Vercel (`vercel.json` with `trailingSlash: false` and SPA fallback rewrite `/(.*) -> /index.html`)
+- **Custom Build-Time Prerendering**:
+  - `npm run build` executes:
+    1. `vite build` (client bundle into `dist/`)
+    2. `vite build --ssr src/entry-server.tsx --outDir dist-ssr` (SSR bundle)
+    3. `node scripts/prerender.mjs` (renders `/`, `/case-study/portfolio`, `/links` to static HTML with injected route SEO tags, then removes `dist-ssr`)
+  - `src/main.tsx` hydrates prerendered HTML via `hydrateRoot` when `#root` has child nodes, falling back to `createRoot`.
+- **Linting**: ESLint `9` flat config (`eslint.config.js`) with `@typescript-eslint/parser`, `eslint-plugin-react-hooks`, and `eslint-plugin-react-refresh`.
+
+---
+
+## 3. Observed Technical Gaps & Risks
+
+1. **No Real TypeScript Type-Checking**:
+   - The repo uses `.ts` / `.tsx` files, `@types/react`, and `@typescript-eslint/parser`, **but has no `tsconfig.json` and no `typescript` package installed**. Vite transpiles TS syntax without running `tsc` type checks, so type errors can silently ship to production.
+2. **Hardcoded Prerender Route List**:
+   - `scripts/prerender.mjs` manually lists `/`, `/case-study/portfolio`, and `/links`. Adding a new case study slug in `src/data/caseStudies.ts` will NOT automatically prerender it unless `prerender.mjs` is updated.
+3. **No Automated Test Suite**:
+   - There are no unit, integration, or smoke tests configured yet.
+4. **React 19 + Hydration Sensitivity**:
+   - Because `PersonaContext` and `ThemeContext` read `sessionStorage` / `localStorage` inside `useIsomorphicLayoutEffect`, initial SSR HTML always renders with `theme = "dark"` and `persona = null` (showing `IntroOverlay` + `RecruiterHero` behind it).
+
+---
+
+## 4. Confirmed Decisions
+
+1. **Keep & Harden React + Vite + Custom Prerendering**:
+   - Retain the lightweight React 19 + Vite 8 + React Router + build-time static prerendering stack on Vercel rather than migrating to Next.js or Astro.
+2. **Add Strict TypeScript Type-Checking (Cleanup Phase)**:
+   - Install `typescript` and add a strict `tsconfig.json` so type errors are caught during `npm run typecheck` and `npm run build`.
+3. **Dynamic Prerender Route Discovery (Cleanup Phase)**:
+   - Update `scripts/prerender.mjs` to read all registered slugs from `src/data/caseStudies.ts` automatically instead of hardcoding `/case-study/portfolio`.
+
+---
+
+## 5. Open Questions
+
+None — all stack and prerendering decisions are **Confirmed**.
