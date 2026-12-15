@@ -135,7 +135,7 @@ export default function ProjectsSection() {
         <div className="flex flex-col items-start">
           <SectionEyebrow>Selected Work</SectionEyebrow>
 
-          <h2 className="mt-3 text-2xl font-bold tracking-tight text-text-base sm:mt-4 sm:text-4xl md:text-5xl">
+          <h2 className="mt-2 text-2xl font-bold tracking-tight text-text-base sm:mt-2.5 sm:text-4xl md:text-5xl">
             Projects with a point of view.
           </h2>
         </div>

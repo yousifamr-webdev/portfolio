@@ -75,7 +75,7 @@ export default function ClientHero() {
           <SectionEyebrow>{showcase.eyebrow}</SectionEyebrow>
 
           {/* Value Proposition Headline */}
-          <h1 className="mt-5 text-3xl font-bold leading-[1.1] tracking-tight text-text-base sm:text-5xl md:text-[3.4rem] lg:text-[3.4rem]">
+          <h1 className="mt-2 sm:mt-2.5 text-3xl font-bold leading-[1.1] tracking-tight text-text-base sm:text-5xl md:text-[3.4rem] lg:text-[3.4rem]">
             {showcase.headline}
           </h1>
 

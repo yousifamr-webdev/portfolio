@@ -13,7 +13,7 @@ Core visual pillars:
 1. **Dark-First Editorial Aesthetic**: Deep charcoal surfaces (`#0D0D0D` / `#171717`) paired with a refined lavender accent (`#D9B8FF`) in Dark Mode, complemented by a crisp, high-contrast slate & cobalt (`#F8FAFC` / `#263BAA`) Light Mode.
 2. **Structural Craftsmanship**: Subtle 80px architectural drafting grid (`bg-architectural-grid`), delicate hairline borders (`border-border/80`), soft `DepthSeparator` lift/sink transitions between sections, and frosted glass surfaces (`backdrop-blur`).
 3. **Personal Brand Ownership**: The hand-crafted geometric **YA monogram** anchors the brand identity across the Intro splash, sticky Navbar (via shared-element Framer Motion morphing), Footer, and oversized low-opacity background watermarks (`WatermarkMonogram`).
-4. **Scannable Hierarchy**: Generous breathing room, vertical accent-bar tracked eyebrows (`SectionEyebrow`), tight bold headings, muted body copy, and concise sections that guide visitors straight to the work.
+4. **Scannable Hierarchy**: Generous breathing room, bare uppercase tracked eyebrows (`SectionEyebrow`), tight bold headings, muted body copy, and concise sections that guide visitors straight to the work.
 5. **Tactile, Purposeful Motion**: Spring-based transitions (`stiffness: 160–350`, `damping: 22–30`) and layout animations (`layoutId`) that connect states spatially rather than decorating passively.
 
 ---

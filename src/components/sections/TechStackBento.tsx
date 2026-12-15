@@ -44,7 +44,7 @@ export default function TechStackBento() {
       <div className="relative z-10 flex flex-col items-start">
         <SectionEyebrow>Toolkit &amp; Architecture</SectionEyebrow>
 
-        <h2 className="mt-3 text-2xl font-bold tracking-tight text-text-base sm:mt-4 sm:text-4xl md:text-5xl">
+        <h2 className="mt-2 text-2xl font-bold tracking-tight text-text-base sm:mt-2.5 sm:text-4xl md:text-5xl">
           A stack that stays useful.
         </h2>
 

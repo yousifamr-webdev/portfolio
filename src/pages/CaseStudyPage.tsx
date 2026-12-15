@@ -126,7 +126,7 @@ function CaseStudyNotFound() {
   return (
     <main className="relative z-10 mx-auto flex min-h-[65vh] max-w-3xl flex-col items-center justify-center px-6 py-20 text-center">
       <SectionEyebrow>Case Study</SectionEyebrow>
-      <h1 className="mt-5 text-3xl font-bold tracking-tight text-text-base sm:text-5xl">
+      <h1 className="mt-2 text-3xl font-bold tracking-tight text-text-base sm:mt-2.5 sm:text-5xl">
         Case study not found
       </h1>
       <p className="mt-4 max-w-lg text-sm leading-relaxed text-text-muted sm:text-base">
@@ -225,7 +225,7 @@ export default function CaseStudyPage({ slug }: { slug: string }) {
 
           <div className="mt-8 rounded-2xl border border-border/80 bg-surface/60 p-5 sm:backdrop-blur-md sm:rounded-3xl sm:p-8 lg:p-12">
             <SectionEyebrow>Case Study</SectionEyebrow>
-            <h1 className="mt-5 max-w-4xl text-3xl font-bold tracking-tight text-text-base sm:text-5xl md:text-6xl">
+            <h1 className="mt-2 max-w-4xl text-3xl font-bold tracking-tight text-text-base sm:mt-2.5 sm:text-5xl md:text-6xl">
               {caseStudy.title}
             </h1>
             <p className="mt-4 max-w-3xl text-sm leading-relaxed text-text-muted sm:text-lg">

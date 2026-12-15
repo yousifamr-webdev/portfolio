@@ -196,7 +196,7 @@ export default function ContactSection() {
             <div>
               <SectionEyebrow>Start a conversation</SectionEyebrow>
 
-              <h2 className="mt-4 text-2xl font-bold tracking-tight text-text-base sm:mt-5 sm:text-4xl md:text-5xl">
+              <h2 className="mt-2 text-2xl font-bold tracking-tight text-text-base sm:mt-2.5 sm:text-4xl md:text-5xl">
                 {activeContact.headline}
               </h2>
 

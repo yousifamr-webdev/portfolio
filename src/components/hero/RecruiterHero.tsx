@@ -60,7 +60,7 @@ export default function RecruiterHero() {
 
           <h1
             id="recruiter-hero-heading"
-            className="mt-5 max-w-3xl text-[clamp(2.5rem,6vw,4.5rem)] font-bold leading-[1.05] tracking-[-0.035em] text-text-base"
+            className="mt-2 sm:mt-2.5 max-w-3xl text-[clamp(2.5rem,6vw,4.5rem)] font-bold leading-[1.05] tracking-[-0.035em] text-text-base"
           >
             {recruiter.title}
           </h1>

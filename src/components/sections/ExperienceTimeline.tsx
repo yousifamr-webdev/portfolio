@@ -13,7 +13,7 @@ export default function ExperienceTimeline() {
       <div className="flex flex-col items-start">
         <SectionEyebrow>Track Record</SectionEyebrow>
 
-        <h2 className="mt-4 text-2xl font-bold tracking-tight text-text-base sm:text-4xl md:text-5xl">
+        <h2 className="mt-2 text-2xl font-bold tracking-tight text-text-base sm:mt-2.5 sm:text-4xl md:text-5xl">
           The work behind the work.
         </h2>
       </div>
