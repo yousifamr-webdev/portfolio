@@ -12,10 +12,15 @@ import {
   Phone,
   RotateCcw,
   Send,
+  Tag,
+  X,
 } from "lucide-react";
-import { useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { usePersona } from "../../context/PersonaContext";
+import { useReferral } from "../../context/ReferralContext";
 import { portfolioData } from "../../data/portfolioData";
+import { appendReferralToWhatsApp } from "../../utils/referral";
+import { SectionEyebrow } from "../ui/SectionEyebrow";
 import { WhatsAppIcon } from "../ui/SocialIcons";
 
 type ContactViewKey = "showcase" | "technical";
@@ -23,11 +28,17 @@ type FormStatus = "idle" | "submitting" | "success" | "error";
 
 export default function ContactSection() {
   const { view } = usePersona();
+  const { referralCode, applyReferralCode, clearReferralCode } = useReferral();
   const contactKey: ContactViewKey =
     view === "VIEW_SHOWCASE" ? "showcase" : "technical";
+  const isShowcase = contactKey === "showcase";
+  const activeReferralCode = isShowcase ? referralCode : null;
   const activeContact = portfolioData.contact[contactKey];
 
   const [isCopied, setIsCopied] = useState(false);
+  const [isReferralInputOpen, setIsReferralInputOpen] = useState(false);
+  const [referralDraft, setReferralDraft] = useState("");
+  const [referralInputError, setReferralInputError] = useState("");
   const [selection, setSelection] = useState<{
     key: ContactViewKey;
     intent: string;
@@ -47,8 +58,32 @@ export default function ContactSection() {
   const phoneNumber = portfolioData.identity.phone;
   const cleanWhatsAppNumber = phoneNumber.replace(/\D/g, ""); // "201094005690"
   const whatsappUrl = `https://wa.me/${cleanWhatsAppNumber}?text=${encodeURIComponent(
-    activeContact.whatsappGreeting,
+    appendReferralToWhatsApp(activeContact.whatsappGreeting, activeReferralCode),
   )}`;
+
+  const handleApplyReferral = () => {
+    const saved = applyReferralCode(referralDraft);
+    if (!saved) {
+      setReferralInputError(
+        "That referral code isn't recognized. Double-check the code you received.",
+      );
+      return;
+    }
+    setReferralDraft("");
+    setReferralInputError("");
+    setIsReferralInputOpen(false);
+  };
+
+  const handleReferralKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      handleApplyReferral();
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      setIsReferralInputOpen(false);
+      setReferralInputError("");
+    }
+  };
 
   const copyEmail = () => {
     void navigator.clipboard
@@ -64,11 +99,14 @@ export default function ContactSection() {
     const email = String(formData.get("email") ?? "").trim();
     const message = String(formData.get("message") ?? "").trim();
 
+    const referralLine = activeReferralCode
+      ? `\nReferral code: ${activeReferralCode}`
+      : "";
     const subject = encodeURIComponent(
       `[${selectedIntent}] Inquiry from ${name || "Portfolio Visitor"}`,
     );
     const body = encodeURIComponent(
-      `Hi Yousif,\n\n${message}\n\n---\nSender: ${name}\nEmail: ${email}\nTopic: ${selectedIntent}`,
+      `Hi Yousif,\n\n${message}\n\n---\nSender: ${name}\nEmail: ${email}\nTopic: ${selectedIntent}${referralLine}`,
     );
 
     return `mailto:${portfolioData.identity.email}?subject=${subject}&body=${body}`;
@@ -156,10 +194,7 @@ export default function ContactSection() {
           {/* Left Column: Direct Channels & Verified Logistics */}
           <div className="flex flex-col justify-between">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-surface-elevated/60 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-accent sm:backdrop-blur-sm sm:px-3.5 sm:py-1.5 sm:text-xs sm:tracking-[0.24em]">
-               
-                <span>Start a conversation</span>
-              </div>
+              <SectionEyebrow>Start a conversation</SectionEyebrow>
 
               <h2 className="mt-4 text-2xl font-bold tracking-tight text-text-base sm:mt-5 sm:text-4xl md:text-5xl">
                 {activeContact.headline}
@@ -290,6 +325,13 @@ export default function ContactSection() {
                     aria-hidden="true"
                     autoComplete="off"
                   />
+                  {activeReferralCode && (
+                    <input
+                      type="hidden"
+                      name="referral_code"
+                      value={activeReferralCode}
+                    />
+                  )}
                   {/* Intent Filter Chips */}
                   <div>
                     <span id="inquiry-topic" className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-text-muted sm:text-xs sm:tracking-[0.2em]">
@@ -354,6 +396,88 @@ export default function ContactSection() {
                       className="w-full resize-none rounded-xl border border-border/80 bg-canvas/80 p-3 font-sans text-xs text-text-base placeholder:font-normal placeholder:tracking-normal placeholder:text-text-muted/40 outline-none transition-colors focus:border-accent focus:bg-canvas focus:ring-1 focus:ring-accent/40 sm:p-4 sm:text-sm"
                     />
                   </label>
+
+                  {/* Client-View Referral Code Fallback / Applied Indicator */}
+                  {isShowcase && (
+                    <div className="text-xs">
+                      {activeReferralCode ? (
+                        <div className="flex items-center justify-between gap-2 rounded-xl border border-accent/30 bg-accent/5 px-3 py-2">
+                          <span className="inline-flex items-center gap-1.5 text-text-muted">
+                            <Tag
+                              size={13}
+                              className="shrink-0 text-accent"
+                              aria-hidden="true"
+                            />
+                            <span>Referral code</span>
+                            <strong className="font-mono font-semibold text-accent">
+                              {activeReferralCode}
+                            </strong>
+                            <span>applied</span>
+                          </span>
+                          <button
+                            type="button"
+                            onClick={clearReferralCode}
+                            className="text-[11px] font-medium text-text-muted transition-colors hover:text-text-base focus:outline-none focus-visible:underline cursor-pointer"
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      ) : isReferralInputOpen ? (
+                        <div className="grid gap-1.5">
+                          <div className="flex items-center gap-2">
+                            <input
+                              type="text"
+                              value={referralDraft}
+                              onChange={(event) => {
+                                setReferralDraft(event.target.value);
+                                if (referralInputError) {
+                                  setReferralInputError("");
+                                }
+                              }}
+                              onKeyDown={handleReferralKeyDown}
+                              maxLength={20}
+                              placeholder="Enter referral code"
+                              aria-label="Referral code"
+                              className="min-w-0 flex-1 rounded-xl border border-border/80 bg-canvas/80 px-3 py-2 font-mono text-xs uppercase text-text-base placeholder:font-sans placeholder:normal-case placeholder:text-text-muted/50 outline-none transition-colors focus:border-accent focus:bg-canvas focus:ring-1 focus:ring-accent/40"
+                            />
+                            <button
+                              type="button"
+                              onClick={handleApplyReferral}
+                              className="rounded-xl border border-accent/40 bg-accent/10 px-3 py-2 text-xs font-semibold text-accent transition-colors hover:border-accent hover:bg-accent hover:text-accent-contrast focus:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer"
+                            >
+                              Apply
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setIsReferralInputOpen(false);
+                                setReferralDraft("");
+                                setReferralInputError("");
+                              }}
+                              aria-label="Close referral code input"
+                              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-border/80 bg-surface text-text-muted transition-colors hover:border-border hover:text-text-base cursor-pointer"
+                            >
+                              <X size={14} aria-hidden="true" />
+                            </button>
+                          </div>
+                          {referralInputError && (
+                            <p className="text-[11px] text-red-500 dark:text-red-400">
+                              {referralInputError}
+                            </p>
+                          )}
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setIsReferralInputOpen(true)}
+                          className="inline-flex items-center gap-1.5 text-[11px] font-medium text-text-muted transition-colors hover:text-accent focus:outline-none focus-visible:underline cursor-pointer"
+                        >
+                          <Tag size={12} aria-hidden="true" />
+                          <span>Have a referral code?</span>
+                        </button>
+                      )}
+                    </div>
+                  )}
 
                   {/* Honest Inline Error Banner */}
                   {status === "error" && (

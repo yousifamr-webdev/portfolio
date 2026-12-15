@@ -32,6 +32,8 @@ Visitors arriving from social media bios (Instagram, Facebook, TikTok, etc.) are
 6. **Always-Dark Theme & Intentional Icon Styling**:
    - `/links` intentionally stays **Always-Dark** regardless of the global Light/Dark toggle (required for contrast over the looping promo reel), while migrating raw hex colors to the official dark design tokens during cleanup.
    - Reuse `PersonalLogo` and shared `WhatsApp` / `Email` / `Call` icons, **while intentionally preserving the custom outline social icons** (`LinkedIn`, `GitHub`, `Instagram`, `Facebook`) on `/links` as part of this page's distinct design.
+7. **Referral Link Support (`P008`)**:
+   - `/links?ref=<CODE>` captures and persists the referral code globally, displays a subtle referral pill above the primary CTA (`10% off applied · CODE`) using `/links`'s dark tokens, appends `Referral code: <CODE>` to the WhatsApp shortcut, and carries the saved code into `/` when tapping `See my work`.
 
 ---
 

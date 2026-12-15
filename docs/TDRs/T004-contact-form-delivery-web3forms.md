@@ -38,6 +38,8 @@ The contact form submission mechanism in `src/components/sections/ContactSection
    - Move the hardcoded `access_key` to `import.meta.env.VITE_WEB3FORMS_ACCESS_KEY`.
    - Add a zero-friction hidden honeypot field (`botcheck`) for spam protection without introducing a CAPTCHA (`P005`).
    - Replace the silent `mailto:` fallback + fake `"Message Dispatched!"` success screen with an honest inline error state offering Retry and one-click fallback links (Copy Email / WhatsApp / Email Client).
+3. **Optional Referral Code Payload (`P008`)**:
+   - When a client referral code is active in `ReferralContext`, include `referral_code` in the Web3Forms `FormData` payload and append it to the `mailto:` error-fallback body so attribution is preserved across both delivery paths.
 
 ---
 

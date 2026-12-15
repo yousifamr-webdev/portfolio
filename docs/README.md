@@ -19,7 +19,8 @@ docs/
 │   ├── P004-projects-showcase-and-interactive-gallery.md
 │   ├── P005-frictionless-contact-and-lead-capture.md
 │   ├── P006-links-bio-and-promo-reel-page.md
-│   └── P007-case-studies-system.md
+│   ├── P007-case-studies-system.md
+│   └── P008-client-referral-system.md
 ├── TDRs/                                  # Technical Decision Records (TXXX)
 │   ├── T001-frontend-stack-and-static-prerendering.md
 │   ├── T002-styling-and-design-tokens-architecture.md
@@ -53,6 +54,7 @@ Each PRD owns one independent product decision and tracks its unresolved assumpt
 | **P005** | [Frictionless Contact & Lead Capture](./PRDs/P005-frictionless-contact-and-lead-capture.md) | `Confirmed` | Multi-channel contact (in-site form, copy email, phone, WhatsApp) minimizing friction and social anxiety. |
 | **P006** | [Links Bio & Promo Reel Page (`/links`)](./PRDs/P006-links-bio-and-promo-reel-page.md) | `Confirmed` | Mobile-first social bio landing page with looping promo reel, fullscreen player, direct client-view CTA, and contact shortcuts. |
 | **P007** | [Case Studies System (`/case-study/:slug`)](./PRDs/P007-case-studies-system.md) | `Confirmed` | Deep-dive hybrid case study system with desktop/mobile TOC; `portfolio` (`TA016`) and `grabit` (`TA017`) case studies authored and prerendered. |
+| **P008** | [Client Referral System](./PRDs/P008-client-referral-system.md) | `Confirmed` | Zero-backend `?ref=` referral links (`/` & `/links`), 30-day `localStorage` persistence, understated 10% off banner, WhatsApp & Web3Forms attribution, and client-view fallback input. |
 
 ---
 

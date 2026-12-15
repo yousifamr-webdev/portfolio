@@ -18,6 +18,7 @@ As a personal portfolio with low update frequency and zero multi-user write work
    - `src/data/portfolioData.ts` — Identity (name, email, phone, socials), recruiter profile data, showcase profile data, `projects[]`, `experience[]`, `skillCategories[]`.
    - `src/data/caseStudies.ts` — Structured case study documents keyed by slug (`getCaseStudy(slug)`, `getAllCaseStudies()`, `getCaseStudySlugs()`). Currently contains the rewritten `portfolio` case study (`TA016`).
    - `src/data/navigation.ts` — Persona-dependent navigation link arrays (`recruiterLinks` vs `showcaseLinks`).
+   - `src/data/referrals.ts` — Plain static allowlist of active client referral codes (`VALID_REFERRAL_CODES`).
 2. **Client State Contexts (`src/context/`)**:
    - `PersonaContext.tsx`:
      - Holds `persona: "client" | "recruiter" | "curious" | null`, derived `view: "VIEW_SHOWCASE" | "VIEW_TECHNICAL" | null`, `isIntroComplete`, `shouldAnimateIntroExit`.
@@ -25,6 +26,8 @@ As a personal portfolio with low update frequency and zero multi-user write work
      - `IntroOverlay.tsx` separately uses `sessionStorage` (`has_seen_theatrical_intro`).
    - `ThemeContext.tsx`:
      - Holds `theme: "dark" | "light"`, persisted in `localStorage` (`portfolio-theme`).
+   - `ReferralContext.tsx`:
+     - Captures and sanitizes `?ref=<CODE>` across routes, strips `?ref=` from the URL bar, persists `{ code, savedAt }` in `localStorage` (`portfolio-referral`, 30-day TTL), and tracks banner dismissal in `sessionStorage` (`portfolio-referral-banner-dismissed`).
 3. **Cross-Component Events**:
    - `ClientHero.tsx` dispatches `window.dispatchEvent(new CustomEvent("focus-project", { detail: { projectId } }))`, listened to by `ProjectsSection.tsx`.
 
@@ -47,6 +50,8 @@ As a personal portfolio with low update frequency and zero multi-user write work
    - Move all editable copy — hero headlines/descriptions, persona-specific contact copy and intent chips, `/links` tagline, and availability status — into `src/data/portfolioData.ts` so UI components remain purely presentational and content never drifts across files.
 2. **Static TypeScript Data Without a Database**:
    - Continue using static typed TypeScript modules under `src/data/` with no CMS or database for the foreseeable future. If a database is ever added later, document its engine and ERD in `docs/engineering/database.md` first.
+3. **Client-Only Referral State & Allowlist (`P008`)**:
+   - Manage referral state via `ReferralContext` (`src/context/ReferralContext.tsx`), static allowlist `src/data/referrals.ts` (`VALID_REFERRAL_CODES`), and helpers (`src/utils/referral.ts`), persisting `{ code, savedAt }` in `localStorage` (`portfolio-referral`) with a 30-day TTL and tracking top-banner dismissal in `sessionStorage` (`portfolio-referral-banner-dismissed`). Unknown codes not in `VALID_REFERRAL_CODES` are rejected client-side without a backend.
 
 ---
 

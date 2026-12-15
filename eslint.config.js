@@ -54,4 +54,17 @@ export default defineConfig([
       ],
     },
   },
+  {
+    files: ['src/context/ReferralContext.tsx'],
+    rules: {
+      'no-unused-vars': [
+        'error',
+        { varsIgnorePattern: '^[A-Z_]', argsIgnorePattern: '^rawCode$' },
+      ],
+      'react-refresh/only-export-components': [
+        'error',
+        { allowExportNames: ['useReferral'] },
+      ],
+    },
+  },
 ])

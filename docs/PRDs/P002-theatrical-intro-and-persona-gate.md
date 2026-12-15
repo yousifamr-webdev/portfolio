@@ -28,8 +28,9 @@ Standard UI/UX heuristics advise against placing an extra gate or splash screen 
 4. **Subtle Power-User Escape Hatch ("Skip →")**:
    - Place a low-emphasis `Skip →` button in the top-right corner.
    - Because detail-oriented or technical visitors are the ones most likely to notice and click it, `Skip →` routes directly to the `recruiter` (`VIEW_TECHNICAL`) view.
-5. **Bypass on Direct Sub-Routes**:
+5. **Bypass on Direct Sub-Routes & Referral Links**:
    - Direct navigation to `/links` or `/case-study/:slug` bypasses the intro overlay (`showIntro = !isIntroComplete && !isCaseStudy && !isLinks`).
+   - Landing on `/` with a valid `?ref=<CODE>` referral link bypasses the intro overlay and automatically selects `persona = "client"` (`VIEW_SHOWCASE`) per [P008](./P008-client-referral-system.md).
 6. **Session-Based Persistence (`sessionStorage`)**:
    - Keep persona persistence in `sessionStorage` so every new browser visit still experiences the signature intro hook, while refreshes within the same session never repeat it.
 7. **Uncluttered Reopen UX (No `Close` / `Esc`)**:

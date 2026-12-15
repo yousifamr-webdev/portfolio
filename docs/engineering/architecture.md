@@ -67,11 +67,13 @@ flowchart TD
     ├── index.css                    # Design tokens (:root / .dark), architectural grid, custom controls
     ├── context/
     │   ├── PersonaContext.tsx       # Persona & view state (sessionStorage)
+    │   ├── ReferralContext.tsx      # Client referral state & ?ref= capture (localStorage 30d TTL)
     │   └── ThemeContext.tsx         # Dark/Light theme state (localStorage)
     ├── data/
     │   ├── portfolioData.ts         # Primary typed content source
     │   ├── caseStudies.ts           # Case study articles (portfolio & grabit slugs grounded in confirmed docs/repos)
-    │   └── navigation.ts            # Persona-aware navbar/footer links
+    │   ├── navigation.ts            # Persona-aware navbar/footer links
+    │   └── referrals.ts             # Static allowlist of active client referral codes (P008)
     ├── pages/
     │   ├── PortfolioHome.tsx        # Main portfolio page (Hero + 4 sections)
     │   ├── LinksPage.tsx            # Standalone /links promo reel & bio page
@@ -83,10 +85,11 @@ flowchart TD
     │   ├── hero/                    # ClientHero.tsx (VIEW_SHOWCASE), RecruiterHero.tsx (VIEW_TECHNICAL)
     │   ├── sections/                # ProjectsSection, ExperienceTimeline, TechStackBento, ContactSection
     │   ├── footer/Footer.tsx        # Multi-column footer + colophon + copy email
-    │   ├── ui/                      # Logo, WatermarkMonogram, DepthSeparator, HamburgerButton, ProjectGalleryModal, SocialIcons
+    │   ├── ui/                      # Logo, WatermarkMonogram, DepthSeparator, HamburgerButton, ProjectGalleryModal, ReferralBanner, SectionEyebrow, SocialIcons
     │   └── ScrollToTop.tsx          # Route change scroll reset
     └── utils/
         ├── motion.ts                # Shared Framer Motion spring transition
+        ├── referral.ts              # Referral code sanitization, 30d localStorage & WhatsApp helper
         ├── scroll.ts                # Navbar-offset smooth scrolling helper
         └── seo.ts                   # Build-time + client-side SEO meta & JSON-LD manager
 ```
@@ -115,10 +118,14 @@ Managed inside `SiteShell` (`src/App.tsx`):
    - Derived `view`: `"recruiter"` → `"VIEW_TECHNICAL"`; `"client"` or `"curious"` → `"VIEW_SHOWCASE"`; `null` → `null` (renders `RecruiterHero` as fallback).
    - Persisted in `sessionStorage["user_persona"]`.
    - `IntroOverlay` separately stores `sessionStorage["has_seen_theatrical_intro"]`.
-3. **Hero-to-Project Jump (`CustomEvent`)**:
+3. **Client Referral State (`ReferralContext`)**:
+   - Captures and sanitizes `?ref=<CODE>` (`2–20` alphanumeric/`-`/`_` chars, uppercased) on any route, strips `?ref=` from the URL bar, and persists `{ code, savedAt }` in `localStorage["portfolio-referral"]` with a 30-day TTL.
+   - Tracks top-banner dismissal in `sessionStorage["portfolio-referral-banner-dismissed"]` without clearing the stored code.
+   - Landing on `/` with a valid `?ref=` auto-selects `"client"` persona (`VIEW_SHOWCASE`), bypassing `IntroOverlay`.
+4. **Hero-to-Project Jump (`CustomEvent`)**:
    - `ClientHero` dispatches `window.dispatchEvent(new CustomEvent("focus-project", { detail: { projectId } }))`.
    - `ProjectsSection` listens, resets filter to `"All"` if needed, scrolls to `#project-<id>`, and triggers a 750ms wiggle highlight when intersecting.
-4. **Cross-Route Section Scrolling (`location.state`)**:
+5. **Cross-Route Section Scrolling (`location.state`)**:
    - Navigating from `/case-study/:slug` back to a homepage section passes `navigate("/", { state: { scrollTo: "#projects" } })`, consumed by `PortfolioHome` on mount.
 
 ---

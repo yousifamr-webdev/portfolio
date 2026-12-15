@@ -1,11 +1,13 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Mail, Phone, Play, X } from "lucide-react";
+import { ArrowRight, Mail, Phone, Play, Tag, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { PersonalLogo } from "../components/ui/Logo";
 import { WhatsAppIcon } from "../components/ui/SocialIcons";
 import { usePersona } from "../context/PersonaContext";
+import { useReferral } from "../context/ReferralContext";
 import { portfolioData } from "../data/portfolioData";
+import { appendReferralToWhatsApp } from "../utils/referral";
 import { getLinksSeo, updatePageSeo } from "../utils/seo";
 
 function LinkedInOutlineIcon({ className = "h-5 w-5" }: { className?: string }) {
@@ -47,13 +49,17 @@ function FacebookOutlineIcon({ className = "h-5 w-5" }: { className?: string }) 
 
 function LinksPage() {
   const { selectPersona } = usePersona();
+  const { referralCode } = useReferral();
   const [isReelOpen, setIsReelOpen] = useState(false);
   const modalVideoRef = useRef<HTMLVideoElement | null>(null);
   const { identity } = portfolioData;
 
   const phoneDigits = identity.phone.replace(/\D/g, "");
   const whatsappUrl = `https://wa.me/${phoneDigits}?text=${encodeURIComponent(
-    portfolioData.contact.showcase.whatsappGreeting,
+    appendReferralToWhatsApp(
+      portfolioData.contact.showcase.whatsappGreeting,
+      referralCode,
+    ),
   )}`;
   const telUrl = `tel:+${phoneDigits}`;
 
@@ -158,6 +164,22 @@ function LinksPage() {
               {portfolioData.links.tagline}
             </p>
           </header>
+
+          {referralCode && (
+            <div
+              role="status"
+              className="mx-auto inline-flex items-center gap-1.5 rounded-full border border-accent/40 bg-surface/80 px-3 py-1 text-xs font-medium text-text-base backdrop-blur-sm"
+            >
+              <Tag className="h-3 w-3 shrink-0 text-accent" aria-hidden="true" />
+              <span>10% off applied</span>
+              <span className="text-text-muted" aria-hidden="true">
+                ·
+              </span>
+              <span className="font-mono text-[11px] font-semibold tracking-wide text-accent">
+                {referralCode}
+              </span>
+            </div>
+          )}
 
           {/* Primary CTA with oversized YA emblem watermark on far right */}
           <Link

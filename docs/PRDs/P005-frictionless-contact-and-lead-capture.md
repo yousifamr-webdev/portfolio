@@ -32,6 +32,9 @@ Modern visitors often abandon contact pages due to friction, low attention spans
      - **`VIEW_TECHNICAL` (`recruiter`)**: preserve existing headline (`"Let's build something durable."`), subcopy, WhatsApp greeting, and chips (`"Full-Time Role"` default, `"Contract / MVP"`, `"Backend Architecture"`, `"General Inquiry"`).
 6. **Honest Error State (Cleanup Phase)**:
    - Never silently trigger `mailto:` while displaying `"Message Dispatched!"`. On submission failure, show a clear inline error state with Retry and one-click fallback links (Copy Email / WhatsApp / Email Client).
+7. **Client Referral Attribution (`P008`)**:
+   - When an active referral code exists, automatically attach `referral_code` to Web3Forms submissions and the `mailto:` error-fallback body, and append `Referral code: <CODE>` to the Client-view WhatsApp prefilled greeting.
+   - In `VIEW_SHOWCASE` only, when no code is active, provide a collapsed `"Have a referral code?"` toggle (no discount copy) that expands a compact code input; when active, show a compact applied indicator with a `Remove` control. Keep `VIEW_TECHNICAL` free of referral UI.
 
 ---
 

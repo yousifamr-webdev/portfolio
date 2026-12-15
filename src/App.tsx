@@ -4,8 +4,10 @@ import { Route, Routes, useLocation, useParams } from "react-router-dom";
 import Footer from "./components/footer/Footer";
 import IntroOverlay from "./components/intro/IntroOverlay";
 import Navbar from "./components/navigation/Navbar";
+import ReferralBanner from "./components/ui/ReferralBanner";
 import ScrollToTop from "./components/ScrollToTop";
 import { usePersona } from "./context/PersonaContext";
+import { ReferralProvider } from "./context/ReferralContext";
 import CaseStudyPage from "./pages/CaseStudyPage";
 import LinksPage from "./pages/LinksPage";
 import PortfolioHome from "./pages/PortfolioHome";
@@ -14,10 +16,12 @@ import { Analytics } from "@vercel/analytics/react";
 function App(): ReactElement {
   return (
     <MotionConfig reducedMotion="user">
-      <LayoutGroup>
-        <SiteShell />
-        <Analytics />
-      </LayoutGroup>
+      <ReferralProvider>
+        <LayoutGroup>
+          <SiteShell />
+          <Analytics />
+        </LayoutGroup>
+      </ReferralProvider>
     </MotionConfig>
   );
 }
@@ -34,6 +38,7 @@ function SiteShell() {
     <>
       <ScrollToTop />
       <div inert={showIntro}>
+        {showChrome && <ReferralBanner />}
         {showChrome && <Navbar />}
         <Routes>
           <Route path="/links" element={<LinksPage />} />
