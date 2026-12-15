@@ -30,9 +30,10 @@ Referrals and payouts (referrer commission of 10% of the amount actually paid, m
 4. **Landing & Persona Gate Behavior**:
    - Landing on `/?ref=<CODE>` skips `IntroOverlay` and automatically sets `persona = "client"` (`VIEW_SHOWCASE`) so referred leads go straight to the client experience.
    - Landing on `/links?ref=<CODE>` displays a subtle referral pill on `/links` (e.g., `10% off applied · CODE`), appends the code to the `/links` WhatsApp prefilled message, and carries the code into `/` when tapping `See my work`.
-5. **Slim Dismissible Top Announcement Bar**:
-   - Displayed in `SiteShell` only when a referral code is active, not dismissed for the current session, not on `/links`, and active view is `VIEW_SHOWCASE` (hidden in `VIEW_TECHNICAL`).
-   - Uses semantic design tokens (Dark & Light mode native), includes a quick `Claim` jump to `#contact`, and a dismiss `×` button (dismissing hides the bar for the current session without clearing the stored code).
+5. **Slim Dismissible Sticky Marquee Bar (`TA027`)**:
+   - Displayed in `SiteShell` directly beneath `Navbar` (sharing one sticky top container) only when a referral code is active, not dismissed for the current session, not on `/links`, and active view is `VIEW_SHOWCASE` (hidden in `VIEW_TECHNICAL`).
+   - Uses semantic design tokens (Dark & Light mode native) with a subtle, continuously slow right-to-left marquee scroll (no pause on hover; stops under `prefers-reduced-motion: reduce`).
+   - Shows compact `Claim` + `×` controls on desktop; on mobile, hides `Claim` and makes the strip tappable to jump to `#contact` with only `×` pinned on the right (dismissing hides the bar for the current session without clearing the stored code).
 6. **Lead Capture & Fallback Input (`ContactSection`)**:
    - **Contact form (Web3Forms + `mailto:` fallback)**: Automatically attaches `referral_code` when active.
    - **WhatsApp links**: Appends `Referral code: <CODE>` to the client WhatsApp prefilled greeting in both `ContactSection` and `/links`.
@@ -44,7 +45,7 @@ Referrals and payouts (referrer commission of 10% of the amount actually paid, m
 
 ## 3. Current Implementation & Observed Drift
 
-- **Implemented in**: `src/data/referrals.ts`, `src/utils/referral.ts`, `src/context/ReferralContext.tsx`, `src/components/ui/ReferralBanner.tsx`, `src/App.tsx`, `src/pages/LinksPage.tsx`, `src/components/sections/ContactSection.tsx` (completed via [TA023](../engineering/tasks/TA023-add-referral-state-and-url-capture.md), [TA024](../engineering/tasks/TA024-add-referral-banner-and-links-pill.md), [TA025](../engineering/tasks/TA025-integrate-referral-into-contact-form-and-whatsapp.md), and [TA026](../engineering/tasks/TA026-add-referral-code-allowlist.md)).
+- **Implemented in**: `src/data/referrals.ts`, `src/utils/referral.ts`, `src/context/ReferralContext.tsx`, `src/components/ui/ReferralBanner.tsx`, `src/App.tsx`, `src/components/navigation/Navbar.tsx`, `src/index.css`, `src/pages/LinksPage.tsx`, `src/components/sections/ContactSection.tsx` (completed via [TA023](../engineering/tasks/TA023-add-referral-state-and-url-capture.md), [TA024](../engineering/tasks/TA024-add-referral-banner-and-links-pill.md), [TA025](../engineering/tasks/TA025-integrate-referral-into-contact-form-and-whatsapp.md), [TA026](../engineering/tasks/TA026-add-referral-code-allowlist.md), and [TA027](../engineering/tasks/TA027-redesign-referral-banner-sticky-marquee.md)).
 - **SEO & GEO/AIO Exclusion Verified**: Prerendered HTML (`dist/index.html`, `dist/links/index.html`) and `dist/llms.txt` contain zero referral or discount copy.
 
 ---

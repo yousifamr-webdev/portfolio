@@ -146,7 +146,7 @@ export default function Navbar() {
     : null;
 
   return (
-    <header className="sticky top-0 z-40 w-full">
+    <header className="relative z-20 w-full">
       <nav aria-label="Primary navigation" className="w-full">
       <div
         aria-hidden="true"

@@ -38,8 +38,12 @@ function SiteShell() {
     <>
       <ScrollToTop />
       <div inert={showIntro}>
-        {showChrome && <ReferralBanner />}
-        {showChrome && <Navbar />}
+        {showChrome && (
+          <div className="sticky top-0 z-40 w-full">
+            <Navbar />
+            <ReferralBanner />
+          </div>
+        )}
         <Routes>
           <Route path="/links" element={<LinksPage />} />
           <Route path="/case-study/:slug" element={<CaseStudyContent />} />
