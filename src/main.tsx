@@ -24,7 +24,18 @@ const app = (
   </StrictMode>
 )
 
-if (rootElement.hasChildNodes()) {
+function normalizePath(path: string | undefined): string {
+  if (!path) return ''
+  const trimmed = path.replace(/\/+$/, '')
+  return trimmed === '' ? '/' : trimmed
+}
+
+const canHydrate =
+  rootElement.hasChildNodes() &&
+  normalizePath(rootElement.dataset.prerenderedPath) ===
+    normalizePath(window.location.pathname)
+
+if (canHydrate) {
   hydrateRoot(rootElement, app)
 } else {
   createRoot(rootElement).render(app)

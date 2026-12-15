@@ -1,8 +1,8 @@
-import { getCaseStudy } from "../data/caseStudies";
+import { getAllCaseStudies, getCaseStudy } from "../data/caseStudies";
 import { portfolioData } from "../data/portfolioData";
 
 export const SITE_URL =
-  import.meta.env.VITE_SITE_URL || "https://yousifamr.vercel.app";
+  import.meta.env.VITE_SITE_URL || "https://yousifamr.com";
 
 export interface RouteSeo {
   title: string;
@@ -16,22 +16,105 @@ export interface RouteSeo {
 const HOME_DESCRIPTION =
   "Yousif Amr is a Full-Stack Software Engineer based in Cairo, Egypt, specializing in NestJS, Node.js, TypeScript, React, Next.js, Laravel, MongoDB, and MySQL.";
 
+function getSiteOrigin(): string {
+  return SITE_URL.replace(/\/+$/, "");
+}
+
 function getCanonicalUrl(path: string): string {
-  const origin = SITE_URL.replace(/\/+$/, "");
-  return `${origin}${path.startsWith("/") ? path : `/${path}`}`;
+  const origin = getSiteOrigin();
+  if (!path || path === "/") {
+    return `${origin}/`;
+  }
+  const normalizedPath = `/${path.replace(/^\/+|\/+$/g, "")}`;
+  return `${origin}${normalizedPath}`;
 }
 
 function getPersonId(): string {
-  return `${SITE_URL.replace(/\/+$/, "")}/#person`;
+  return `${getSiteOrigin()}/#person`;
 }
 
 export function getHomeSeo(): RouteSeo {
+  const origin = getSiteOrigin();
+  const homeUrl = getCanonicalUrl("/");
+  const personId = getPersonId();
+  const websiteId = `${origin}/#website`;
+  const profileId = `${origin}/#profile`;
+  const { identity, recruiter, projects, experience, skillCategories } =
+    portfolioData;
+  const title = `${identity.name} | ${recruiter.title}`;
+  const knowsAbout = Array.from(
+    new Set(skillCategories.flatMap((category) => category.skills)),
+  );
+
   return {
-    title: "Yousif Amr | Full-Stack Software Engineer",
+    title,
     description: HOME_DESCRIPTION,
     path: "/",
     robots: "index, follow",
     ogType: "website",
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Person",
+          "@id": personId,
+          name: identity.name,
+          jobTitle: recruiter.title,
+          url: homeUrl,
+          image: `${origin}/portrait.webp`,
+          email: identity.email,
+          address: {
+            "@type": "PostalAddress",
+            addressLocality: "Cairo",
+            addressCountry: "Egypt",
+          },
+          sameAs: [
+            identity.github,
+            identity.linkedin,
+            identity.facebook,
+            identity.instagram,
+          ],
+          alumniOf: experience.map((item) => ({
+            "@type": "EducationalOrganization",
+            name: item.company,
+          })),
+          knowsAbout,
+        },
+        {
+          "@type": "WebSite",
+          "@id": websiteId,
+          url: homeUrl,
+          name: identity.name,
+          publisher: { "@id": personId },
+          inLanguage: "en",
+        },
+        {
+          "@type": "ProfilePage",
+          "@id": profileId,
+          url: homeUrl,
+          name: title,
+          isPartOf: { "@id": websiteId },
+          mainEntity: { "@id": personId },
+        },
+        {
+          "@type": "ItemList",
+          name: `Selected software projects by ${identity.name}`,
+          itemListElement: projects.map((project, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            item: {
+              "@type": "SoftwareSourceCode",
+              name: project.title,
+              description: project.technicalImpact?.trim() || project.impact,
+              codeRepository: project.githubUrl,
+              ...(project.liveUrl ? { url: project.liveUrl } : {}),
+              programmingLanguage: project.stack,
+              keywords: project.stack,
+            },
+          })),
+        },
+      ],
+    },
   };
 }
 
@@ -133,8 +216,89 @@ function serializeJsonLd(jsonLd: unknown): string {
   return JSON.stringify(jsonLd).replace(/</g, "\\u003c");
 }
 
+export function generateSitemapXml(routes: readonly string[]): string {
+  const urls = routes
+    .map(
+      (route) =>
+        `  <url>\n    <loc>${escapeHtml(getCanonicalUrl(route))}</loc>\n  </url>`,
+    )
+    .join("\n");
+
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
+}
+
+export function generateRobotsTxt(): string {
+  return `User-agent: *\nAllow: /\n\nSitemap: ${getSiteOrigin()}/sitemap.xml\n`;
+}
+
+export function generateLlmsTxt(): string {
+  const { identity, recruiter, projects, experience, links } = portfolioData;
+  const caseStudies = getAllCaseStudies();
+
+  const projectLines = projects.map((project) => {
+    const summary = project.technicalImpact?.trim() || project.impact;
+    const linksPart = [
+      project.liveUrl ? `[Live site](${project.liveUrl})` : null,
+      project.caseStudySlug
+        ? `[Case study](${getCanonicalUrl(`/case-study/${project.caseStudySlug}`)})`
+        : null,
+      `[GitHub](${project.githubUrl})`,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+
+    return `- **${project.title}** (${project.category}) — ${summary} Stack: ${project.stack.join(", ")}. ${linksPart}`;
+  });
+
+  const caseStudyLines = caseStudies.map(
+    (caseStudy) =>
+      `- **${caseStudy.title}** — ${caseStudy.tagline} [Read the case study](${getCanonicalUrl(`/case-study/${caseStudy.slug}`)})`,
+  );
+
+  const experienceLines = experience.map(
+    (item) => `- ${item.role}, ${item.company} (${item.period}) — ${item.summary}`,
+  );
+
+  return [
+    `# ${identity.name}`,
+    "",
+    "## Identity & availability",
+    "",
+    `${identity.name} is a ${recruiter.title} based in ${recruiter.location}. ${recruiter.availabilityBadge} (${recruiter.availability}). ${links.tagline}`,
+    "",
+    "## Core stack",
+    "",
+    recruiter.stack.join(", "),
+    "",
+    "## Projects",
+    "",
+    ...projectLines,
+    "",
+    "## Case studies",
+    "",
+    ...caseStudyLines,
+    "",
+    "## Experience and education",
+    "",
+    ...experienceLines,
+    "",
+    "## Contact and social links",
+    "",
+    `- Portfolio: ${getCanonicalUrl("/")}`,
+    `- Links hub: ${getCanonicalUrl("/links")}`,
+    `- Email: [${identity.email}](mailto:${identity.email})`,
+    `- Phone: ${identity.phone}`,
+    `- GitHub: ${identity.github}`,
+    `- LinkedIn: ${identity.linkedin}`,
+    `- Facebook: ${identity.facebook}`,
+    `- Instagram: ${identity.instagram}`,
+    "",
+  ].join("\n");
+}
+
 export function renderHeadTags(seo: RouteSeo): string {
   const canonicalUrl = getCanonicalUrl(seo.path);
+  const imageUrl = escapeHtml(`${getSiteOrigin()}/portrait.webp`);
   const title = escapeHtml(seo.title);
   const description = escapeHtml(seo.description);
   const ogType = escapeHtml(seo.ogType ?? "website");
@@ -151,8 +315,10 @@ export function renderHeadTags(seo: RouteSeo): string {
     `<meta property="og:description" content="${description}" />`,
     `<meta property="og:url" content="${escapeHtml(canonicalUrl)}" />`,
     `<meta property="og:type" content="${ogType}" />`,
+    `<meta property="og:image" content="${imageUrl}" />`,
     `<meta name="twitter:title" content="${title}" />`,
     `<meta name="twitter:description" content="${description}" />`,
+    `<meta name="twitter:image" content="${imageUrl}" />`,
     jsonLdTag,
   ]
     .filter(Boolean)

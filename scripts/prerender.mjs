@@ -6,7 +6,9 @@ const root = process.cwd();
 const templatePath = resolve(root, "dist/index.html");
 const serverBundlePath = resolve(root, "dist-ssr/entry-server.js");
 const template = readFileSync(templatePath, "utf8");
-const { render } = await import(pathToFileURL(serverBundlePath).href);
+const { render, getPrerenderRoutes, generateStaticArtifacts } = await import(
+  pathToFileURL(serverBundlePath).href,
+);
 
 function renderRoute(route, outputPath) {
   const { html, head } = render(route);
@@ -19,11 +21,11 @@ function renderRoute(route, outputPath) {
     .replace(/<meta\b(?=[^>]*\bname=["']robots["'])[^>]*\/?>/gi, "")
     .replace(/<link\b(?=[^>]*\brel=["']canonical["'])[^>]*\/?>/gi, "")
     .replace(
-      /<meta\b(?=[^>]*\bproperty=["']og:(?:title|description|url|type)["'])[^>]*\/?>/gi,
+      /<meta\b(?=[^>]*\bproperty=["']og:(?:title|description|url|type|image)["'])[^>]*\/?>/gi,
       "",
     )
     .replace(
-      /<meta\b(?=[^>]*\bname=["']twitter:(?:title|description)["'])[^>]*\/?>/gi,
+      /<meta\b(?=[^>]*\bname=["']twitter:(?:title|description|image)["'])[^>]*\/?>/gi,
       "",
     )
     .replace(/<script\b(?=[^>]*\bdata-route-seo=["']true["'])[^>]*>[\s\S]*?<\/script>/gi, "");
@@ -31,20 +33,28 @@ function renderRoute(route, outputPath) {
   document = document.replace("</head>", `${head}\n  </head>`);
   document = document.replace(
     /<div id="root"\s*>\s*<\/div>/,
-    `<div id="root">${html}</div>`,
+    `<div id="root" data-prerendered-path="${route}">${html}</div>`,
   );
 
   mkdirSync(dirname(outputPath), { recursive: true });
   writeFileSync(outputPath, document);
 }
 
-renderRoute("/", templatePath);
-renderRoute(
-  "/case-study/portfolio",
-  resolve(root, "dist/case-study/portfolio/index.html"),
-);
-renderRoute(
-  "/links",
-  resolve(root, "dist/links/index.html"),
-);
+function getOutputPathForRoute(route) {
+  if (route === "/") {
+    return templatePath;
+  }
+  const cleanRoute = route.replace(/^\/+|\/+$/g, "");
+  return resolve(root, "dist", cleanRoute, "index.html");
+}
+
+for (const route of getPrerenderRoutes()) {
+  renderRoute(route, getOutputPathForRoute(route));
+}
+
+const { sitemapXml, robotsTxt, llmsTxt } = generateStaticArtifacts();
+writeFileSync(resolve(root, "dist/sitemap.xml"), sitemapXml);
+writeFileSync(resolve(root, "dist/robots.txt"), robotsTxt);
+writeFileSync(resolve(root, "dist/llms.txt"), llmsTxt);
+
 rmSync(resolve(root, "dist-ssr"), { recursive: true, force: true });

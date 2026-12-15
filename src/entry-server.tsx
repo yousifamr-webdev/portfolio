@@ -3,13 +3,37 @@ import { StaticRouter } from "react-router-dom";
 import App from "./App";
 import { PersonaProvider } from "./context/PersonaContext";
 import { ThemeProvider } from "./context/ThemeContext";
+import { getCaseStudySlugs } from "./data/caseStudies";
 import {
+  generateLlmsTxt,
+  generateRobotsTxt,
+  generateSitemapXml,
   getCaseStudySeo,
   getHomeSeo,
   getLinksSeo,
   renderHeadTags,
   SITE_URL,
 } from "./utils/seo";
+
+export function getPrerenderRoutes(): string[] {
+  return [
+    "/",
+    "/links",
+    ...getCaseStudySlugs().map((slug) => `/case-study/${slug}`),
+  ];
+}
+
+export function generateStaticArtifacts(): {
+  sitemapXml: string;
+  robotsTxt: string;
+  llmsTxt: string;
+} {
+  return {
+    sitemapXml: generateSitemapXml(getPrerenderRoutes()),
+    robotsTxt: generateRobotsTxt(),
+    llmsTxt: generateLlmsTxt(),
+  };
+}
 
 export function render(url: string): { html: string; head: string } {
   const pathname = new URL(url, SITE_URL).pathname;

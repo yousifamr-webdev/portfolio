@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://yousifamr.vercel.app/sitemap.xml
