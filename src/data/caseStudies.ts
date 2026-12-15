@@ -33,277 +33,312 @@ const caseStudies: CaseStudy[] = [
   {
     slug: "portfolio",
     projectId: "portfolio",
-    title: "A Portfolio That Speaks to Two Audiences",
+    title: "A Portfolio Built for Two Audiences",
     tagline:
-      "One portfolio, two very different readers. How I designed a site that serves clients and recruiters without making either of them search for what matters.",
+      "How I designed an intentional, dual-view portfolio that speaks plainly to clients and technically to recruiters — backed by semantic design tokens, static prerendering, and automated SEO/GEO.",
     meta: {
-      role: "Design, development, and copywriting",
-      timeline: "3 days",
+      role: "Design, engineering & copywriting",
+      timeline: "Ongoing (2026)",
       type: "Personal project · Frontend",
       tools: [
         "React 19",
         "TypeScript",
-        "Vite",
+        "Vite 8",
         "Tailwind CSS",
         "Framer Motion",
+        "React Router",
       ],
     },
     sections: [
       {
-        id: "brief",
-        eyebrow: "Overview",
-        title: "The brief I gave myself",
-        body: [
-          "A portfolio has to do two jobs for two different readers. A recruiter scans for stack, ownership, and availability in under a minute. A potential client wants to know, in plain language, whether a stranger can make their business work better.",
-          "I'm a full-stack developer who came to software from civil engineering, so I also wanted the site itself to be evidence of how I think: structured, deliberate, and precise.",
-        ],
-      },
-      {
-        id: "problem",
-        eyebrow: "Problem",
-        title: "Why one-size-fits-all portfolios fail",
-        body: [
-          "Most portfolios open with the same hero for everyone. Technical terms loses clients, and generic claims loses recruiters. I set six goals:",
-        ],
-        bullets: [
-          "Let each visitor self-identify in one click, then tailor the first screen to them.",
-          "Address clients with clear marketing language, no random technical terms.",
-          "Show recruiters what i do and how i do it, clear and simple without generic claims like 23ms respnse time.",
-          "Keep projects, experience, and skills shared, so there is one source of truth and only the framing changes.",
-          "Feel fast and polished on a mid-range phone, not just a developer laptop.",
-          "Stay maintainable: adding a project should mean editing data, not components.",
-        ],
-      },
-      {
-        id: "audience",
-        eyebrow: "Audience",
-        title: "Letting visitors choose their own path",
-        body: [
-          "The first screen asks one question, \"Who is visiting?\", and the answer shapes everything that follows.",
-        ],
-        decisions: [
-          {
-            decision:
-              "Ask up front with three options: Potential client, Recruiter, Just curious.",
-            why: "Self-selection is more reliable than guessing from a referrer, and it costs one tap. The three answers collapse into two views (showcase and technical), so the content set stays small.",
-            tradeoff:
-              "It adds a step before content. I reduced the cost with a Skip control that defaults to the technical view, an intro that plays theatrically only once per session, and a Mode switcher in the navbar.",
-          },
-          {
-            decision:
-              "Store the persona in sessionStorage instead of localStorage.",
-            why: "A shared device or a returning visitor in a different role should be asked again. Session scope keeps the choice honest.",
-            tradeoff:
-              "Returning visitors see the prompt each new session, so the reopen animation is shortened to keep it painless.",
-          },
-          {
-            decision: "Route \"Just curious\" to the showcase view.",
-            why: "Casual visitors respond better to outcome-led framing than to a spec sheet.",
-          },
-        ],
-      },
-      {
-        id: "content",
-        eyebrow: "Content",
-        title: "Two voices, one source of truth",
-        body: [
-          "The client hero leads with a benefit (\"Your Website Should Work As Hard As You Do\") and three plain-language trust points. The recruiter hero leads with the role title, core stack, resume download, location, timezone, and availability.",
-        ],
-        decisions: [
-          {
-            decision: "Keep one typed data object (portfolioData) behind both views.",
-            why: "Projects, experience, and skills never drift apart. The persona only changes the hero and the navigation labels (About vs Overview).",
-            tradeoff:
-              "Client visitors still see technical stack chips on project cards. I accepted that because the chips double as proof.",
-          },
-          {
-            decision:
-              "Write project descriptions around specifics, such as endpoint counts and schema counts, instead of adjectives.",
-            why: "Recruiters can verify numbers, and clients read the same numbers as scale.",
-          },
-          {
-            decision:
-              "Give section headings a voice: \"Projects with a point of view\", \"The work behind the work\", \"A stack that stays useful\", \"Let's build something durable\".",
-            why: "Distinct headings make the site memorable and signal that the copy was written with intent.",
-          },
-          {
-            decision:
-              "Show experience as short role summaries.",
-            why: "Scannability. The summary answers \"what did you do\". Nobody really reads the detailed descriptions",
-          },
-        ],
-      },
-      {
         id: "identity",
-        eyebrow: "Visual identity",
-        title: "A visual language borrowed from engineering drawings",
+        eyebrow: "Identity & Craft",
+        title: "Standing out from generic templates",
         body: [
-          "My degree is in civil engineering, so the interface borrows from technical drawings: a faint drafting grid behind the page that fades toward the edges on desktop, and soft lift/sink separators between sections like section cuts. The YA monogram, built from my initials, works as the logo, the intro centerpiece, a ghost watermark, and the favicon.",
+          "Most developer portfolios look interchangeable — generic templates, noisy gradients, and dense paragraphs that visitors skim past. I wanted a site that immediately signals intentional craftsmanship and personal ownership, while staying fast and easy to scan.",
+          "The visual identity is anchored by a custom geometric YA monogram, a subtle 80px architectural drafting grid, hairline borders, and directional depth separators between sections.",
         ],
         decisions: [
           {
-            decision:
-              "Default to a dark theme with a lavender accent (#D9B8FF on #0D0D0D), with a light theme in indigo (#263BAA) on slate.",
-            why: "Dark suits a developer audience and lets the accent glow, while the light theme respects visitor preference. Each theme has its own accent so contrast holds in both.",
+            decision: "Dark-first semantic design tokens with full Light Mode",
+            why: "Deep charcoal surfaces with a lavender accent feel focused by default, while a crisp slate-and-cobalt Light Mode supports readers who prefer bright interfaces. All colors flow through CSS custom properties with zero raw hex values in components.",
             tradeoff:
-              "Two palettes to verify. Centralizing them in tokens keeps that manageable.",
-          },
-        
-          {
-            decision:
-              "Animate the monogram from the intro screen into the navbar as a shared element (Framer Motion).",
-            why: "It creates a brand moment that also catches the eye of the visitor and makes his experience memorable.",
+              "Ambient glows and button halos are scoped strictly to Dark Mode so Light Mode surfaces stay clean without purple or cobalt bleed.",
           },
           {
-            decision: "Build the components by hand instead of using a UI kit.",
-            why: "It gives the site a distinct identity and keeps the bundle small.",
+            decision: "System typography with zero external webfonts",
+            why: "Tailwind's native sans-serif and monospace stacks load instantaneously with zero layout shift and keep focus on hierarchy and spacing.",
+            tradeoff:
+              "Relies on strong typographic scale, tracking, and restraint rather than a custom display typeface.",
+          },
+          {
+            decision: "Concise, high-signal sections over exhaustive copy",
+            why: "Visitors scan first and read second. Keeping heroes short and removing verbose benchmark or achievement lists gets people straight to live work.",
           },
         ],
       },
       {
-        id: "interaction",
-        eyebrow: "Interaction",
-        title: "Motion and navigation with a purpose",
-        body: [],
+        id: "intro",
+        eyebrow: "Entry Experience",
+        title: "A short theatrical intro with zero pressure",
+        body: [
+          "Opening with a full-screen persona gate is a deliberate trade-off: instead of dropping everyone onto the same generic landing page, a brief 1.5-second reveal introduces the YA monogram and asks who is visiting.",
+          "To keep friction low, 'Just curious' is highlighted as the zero-pressure default, a subtle 'Skip →' link in the corner routes technical visitors straight to the Recruiter view, and direct links to /links or /case-study/:slug bypass the gate completely.",
+        ],
+        image: {
+          src: "/projects/personal-portfolio/intro-dark.webp",
+          alt: "Full-screen dark intro overlay showing the YA monogram, Who is visiting? heading, and three persona buttons",
+          caption:
+            "The theatrical intro overlay after its 1.5s reveal: highlighted 'Just curious' default and subtle 'Skip →' escape hatch.",
+        },
         decisions: [
-     
           {
-            decision:
-              "Link the hero's featured-project badge to the project card with a scroll-and-highlight effect.",
-            why: "It guides the eye from a claim to the evidence behind it.",
+            decision: "Session-scoped persistence in sessionStorage",
+            why: "Every fresh browser visit experiences the signature intro hook, while page refreshes within the same tab never repeat it.",
             tradeoff:
-              "It uses a window custom event, which is loose coupling, but acceptable at this scale.",
+              "Closing and reopening the browser shows the intro again, which is intentional for a short brand-defining entry.",
           },
           {
-            decision:
-              "Add a keyboard-accessible gallery lightbox with scroll lock and an image-count badge on each card.",
-            why: "Cards stay compact while still signalling that there is more to see.",
-          },
-          {
-            decision:
-              "Reveal content once (viewport once: true) and use a sliding pill for the project filter.",
-            why: "Reveals that replay on every scroll become noise, and the sliding pill gives cheap spatial feedback.",
+            decision: "Global reduced-motion support",
+            why: "Wrapping the app in Framer Motion's MotionConfig reducedMotion='user' and checking prefers-reduced-motion in IntroOverlay skips the 1.5s delay and suppresses scale/slide transforms for motion-sensitive visitors.",
           },
         ],
       },
       {
-        id: "performance",
-        eyebrow: "Performance and accessibility",
-        title: "Built to feel fast on a phone",
-        body: ["Traffic mostly comes from mobile phones nowadays, so i made sure the website feels smooth on your phone."],
+        id: "dual-view",
+        eyebrow: "Dual-View System",
+        title: "Two voices, one coherent portfolio",
+        body: [
+          "Prospective clients want business outcomes, reassurance, and clear next steps without backend jargon. Recruiters and engineering managers want role readiness, core stack clarity, and an immediate resume download.",
+          "Three personas (Recruiter, Potential client, Just curious) map cleanly onto two views — VIEW_TECHNICAL and VIEW_SHOWCASE — switchable anytime from the sticky Navbar. On direct sub-route visits where no persona is stored yet, the Navbar displays a neutral 'Switch View' label.",
+        ],
+        image: {
+          src: "/projects/personal-portfolio/client-hero-dark.webp",
+          alt: "Client view hero in Dark Mode with plain-language headline, portrait, and Grabit featured project card",
+          caption:
+            "VIEW_SHOWCASE (Client / Curious): outcome-focused copy, trust highlights, and a direct featured-project jump to Grabit.",
+        },
         decisions: [
           {
-            decision:
-              "Gate expensive effects by breakpoint: heavy backdrop blur only from the sm breakpoint up, the radial mask on the grid disabled on mobile, and the grid layer promoted with paint containment.",
-            why: "Blur and masks are the most common cause of scroll jank on mid-range phones.",
+            decision: "Persona-aware Hero, Projects, and Contact",
+            why: "Tailors the highest-leverage touchpoints: ClientHero vs RecruiterHero, optional technical descriptions on project cards (falling back to plain-language impact when omitted), and persona-tailored contact copy, intent chips, and WhatsApp greetings.",
+            tradeoff:
+              "ExperienceTimeline and TechStackBento stay shared across both views to avoid maintaining duplicate sections.",
           },
           {
-            decision:
-              "Keep scroll handlers passive and throttled with requestAnimationFrame, updating state only when the value actually changes.",
-            why: "It avoids pointless re-renders during scrolling.",
+            decision: "All projects visible and filterable in both views",
+            why: "Hiding projects per persona risks hiding relevant proof. Visual full-stack projects lead the grid, while category filters (All, Full-Stack, Backend, Frontend) and the zoomable lightbox gallery remain available to everyone.",
+          },
+        ],
+      },
+      {
+        id: "channels",
+        eyebrow: "Conversion & Channels",
+        title: "Frictionless contact and a dedicated /links hub",
+        body: [
+          "Visitors abandon contact pages when forced to switch apps or fill out long forms. The homepage keeps the form strictly to three fields (Name, Email, Message) plus intent chips, alongside one-click Copy Email, Call, and WhatsApp shortcuts.",
+          "For mobile traffic arriving from social media bios, /links provides a standalone chrome-free bio hub with a looping promotional reel, fullscreen player, ghost contact buttons, and a 'See my work →' CTA that lands directly in Client view.",
+        ],
+        image: {
+          src: "/projects/personal-portfolio/recruiter-light.webp",
+          alt: "Recruiter view hero in Light Mode showing cobalt accent buttons, availability badge, and core stack dossier card",
+          caption:
+            "VIEW_TECHNICAL (Recruiter) in Light Mode: crisp slate and cobalt surfaces, resume CTA, and glow-free light elevation.",
+        },
+        decisions: [
+          {
+            decision: "Hardened Web3Forms delivery with honest inline errors",
+            why: "Web3Forms keeps the site 100% static without a custom backend. Moving the key to VITE_WEB3FORMS_ACCESS_KEY, adding a hidden botcheck honeypot, and replacing silent mailto: fallbacks with an accessible inline error banner keeps delivery honest and preserves user input on failure.",
+            tradeoff:
+              "Relies on an external form service rather than a first-party inbox database, with Retry, Copy Email, WhatsApp, and an opt-in Email Client link always one tap away.",
           },
           {
-            decision:
-              "Use modern image formats, lazy loading, async decoding, and a small portrait variant with high fetch priority in the above-the-fold hero.",
-            why: "It protects first paint and Largest Contentful Paint.",
+            decision: "Always-Dark /links page scoped with semantic tokens",
+            why: "A looping video backdrop requires dark contrast regardless of the global Light/Dark toggle. Scoping a local .dark container on /links keeps it Always-Dark while reusing the exact same semantic tokens and PersonalLogo component.",
+          },
+        ],
+      },
+      {
+        id: "architecture",
+        eyebrow: "Architecture & SEO/GEO",
+        title: "Single source of truth, automated at build time",
+        body: [
+          "The entire site runs as a static, build-time prerendered React 19 and Vite 8 application on Vercel — zero backend servers, zero database overhead, and strict TypeScript type-checking wired directly into npm run build.",
+          "All editable content lives in typed modules (portfolioData.ts and caseStudies.ts). At build time, scripts/prerender.mjs dynamically discovers every route and generates static HTML, Schema.org JSON-LD, sitemap.xml, robots.txt, and llms.txt automatically so search engines and AI crawlers never read stale metadata.",
+        ],
+        decisions: [
+          {
+            decision: "Dynamic prerendering + build-time SEO/GEO artifacts",
+            why: "Hand-maintaining JSON-LD, sitemap.xml, and llms.txt caused project names, URLs, and availability status to drift. Generating all of them from portfolioData.ts and caseStudies.ts guarantees canonical consistency on https://yousifamr.com (and preview overrides via VITE_SITE_URL).",
+            tradeoff:
+              "Requires a brief SSR bundle + prerender step during npm run build, adding ~1–2 seconds to build time in exchange for instant static HTML and zero metadata drift.",
           },
           {
-            decision:
-              "Use semantic landmarks, aria-labels, aria-hidden on decorative layers, and honor prefers-reduced-motion in the technical hero.",
-            why: "Accessibility should be built in, not bolted on.",
+            decision: "Mobile reading ergonomics for long-form case studies",
+            why: "Because the desktop sticky 'On this page' sidebar is hidden on mobile, a compact lg:hidden floating TOC drawer and Back-to-top bar lets phone and tablet readers track progress and jump sections effortlessly.",
           },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "grabit",
+    projectId: "grabit-marketplace",
+    title: "Grabit: Decoupled E-Commerce Storefront & Modular NestJS API",
+    tagline:
+      "How I built a fast, branded Next.js 15 shopping storefront alongside a standalone 11-module NestJS, MongoDB, Stripe, and AWS S3 commerce backend — and the practical trade-off behind keeping the live demo decoupled.",
+    meta: {
+      role: "Full-Stack Engineer (Solo)",
+      timeline: "2025",
+      type: "Full-Stack E-Commerce Platform",
+      tools: [
+        "Next.js 15",
+        "NestJS 11",
+        "TypeScript",
+        "MongoDB & Mongoose",
+        "NextAuth",
+        "Zod",
+        "Stripe",
+        "AWS S3",
+        "Redis",
+      ],
+    },
+    sections: [
+      {
+        id: "overview",
+        eyebrow: "Storefront & Brand",
+        title: "Making an online store feel branded, clear, and effortless",
+        body: [
+          "Online shoppers decide within seconds whether a storefront feels trustworthy. Grabit was built to cover the full retail journey — browsing categories and brands, saving wishlists, managing a persistent cart, checking out via cash or card, and tracking order history — without the cluttered feel of a generic template.",
+          "Rather than leaving default UI boilerplate in place, the Next.js 15 storefront pairs a custom Grabit brand kit (deep forest-green and warm-yellow wordmark, icons, and Open Graph assets) with Radix UI primitives and skeleton loading states.",
+        ],
+        image: {
+          src: "/projects/grabit/hero.avif",
+          alt: "Grabit storefront homepage showing the custom forest-green and yellow wordmark, search bar, promotional banner slider, and popular categories strip",
+          caption:
+            "The live Grabit storefront: custom brand kit, promotional hero slider, category discovery, and instant navigation.",
+        },
+        decisions: [
+          {
+            decision: "Custom brand kit + Radix UI primitives over a boxed theme",
+            why: "Combining accessible Radix primitives (dialogs, sheets, alerts, navigation) with Tailwind CSS v4 and a dedicated Grabit visual identity keeps components consistent and keyboard-friendly without fighting opinionated theme overrides.",
+            tradeoff:
+              "Required authoring bespoke brand assets, form layouts, and page skeletons up front instead of dropping in a pre-built storefront template.",
+          },
+          {
+            decision: "Schema-first forms with Zod v4 and React Hook Form",
+            why: "Dedicated Zod schemas validate login, registration, multi-step password recovery, profile updates, and checkout addresses before requests leave the browser, giving immediate field-level feedback.",
+          },
+        ],
+      },
+      {
+        id: "storefront-auth",
+        eyebrow: "Storefront Architecture",
+        title: "Server Actions, NextAuth sessions, and edge route guards",
+        body: [
+          "E-commerce storefronts handle sensitive mutations — adding items to carts, updating quantities, initiating payments, and recovering accounts. Grabit uses Next.js 15 App Router Server Actions paired with NextAuth v4 so authentication tokens stay server-side during cart and checkout mutations.",
+          "A dedicated edge middleware layer intercepts protected routes before rendering, keeping account pages private and preventing users from skipping steps in the password-reset flow.",
+        ],
+        image: {
+          src: "/projects/grabit/login.avif",
+          alt: "Grabit split-panel sign-in page with a deep forest-green brand panel on the left and email/password form on the right",
+          caption:
+            "Split-panel AuthShell paired with NextAuth Credentials authentication and edge middleware route protection.",
+        },
+        decisions: [
+          {
+            decision: "Next.js Server Actions + NextAuth JWT bridge",
+            why: "Cart mutations (add, update quantity, remove, clear) and checkout actions run on the server and resolve the user's token via getMyToken(), keeping auth headers out of client-side fetch calls.",
+            tradeoff:
+              "Adds a server hop for cart updates compared to direct browser-to-API requests, which is worthwhile for cleaner session handling.",
+          },
+          {
+            decision: "Edge middleware guards with reset-step verification",
+            why: "src/middleware.ts blocks unauthenticated access to /cart, /profile, /allorders, and /wishlist, redirects signed-in users away from /login and /register, and gates /forgotpassword/resetpassword behind a resetVerified cookie.",
+          },
+        ],
+      },
+      {
+        id: "backend-architecture",
+        eyebrow: "Modular NestJS API",
+        title: "An 11-module NestJS backend built for the same commerce domain",
+        body: [
+          "Alongside the Next.js storefront, I built a standalone NestJS 11 and MongoDB API (E-Commerce-NestJS-) modeling the complete backend domain: authentication, users, categories, subcategories, brands, products, carts, coupons, orders, wishlists, and saved addresses.",
+          "Each domain owns its own NestJS module, controller, service, and typed DTOs, backed by Mongoose schemas and a shared repository abstraction so query patterns stay uniform across endpoints.",
         ],
         stats: [
-        
+          { value: "11", label: "NestJS domain modules" },
+          { value: "10", label: "Mongoose data models" },
+          { value: "2", label: "Checkout modes (COD & Stripe)" },
+        ],
+        decisions: [
+          {
+            decision: "Generic DBRepo<T> base repository with parallel pagination",
+            why: "Centralizing CRUD helpers, version increments, and a paginate() method that runs find() and countDocuments() via Promise.all eliminates repetitive Mongoose boilerplate across services.",
+            tradeoff:
+              "Complex aggregations or multi-collection lookups still drop down to injected Mongoose models when needed.",
+          },
+          {
+            decision: "Global ResponseInterceptor and strict validation pipes",
+            why: "Normalizing API envelopes through a shared interceptor while validating payloads with class-validator DTOs, Zod schemas, and a dedicated FileValidationPipe keeps controller handlers focused on domain logic.",
+          },
         ],
       },
       {
-        id: "contact",
-        eyebrow: "Contact",
-        title: "A contact flow that matches how people reach out",
+        id: "security-commerce",
+        eyebrow: "Security, Media & Orders",
+        title: "Composable RBAC, AWS S3 uploads, and dual-payment orders",
         body: [
-          "Recruiters and clients contact people differently, so the section offers several channels instead of one form.",
+          "Commerce backends fail when authorization, media handling, or order state transitions are bolted on as afterthoughts. The NestJS API layers composable guards, Redis-backed verification, and cloud object storage directly into its shared infrastructure.",
+          "Orders support both Cash on Delivery (COD) and Stripe Checkout sessions — including server-side coupon totals, Stripe refund handling, owner-scoped order access checks, and soft-delete audit timestamps.",
         ],
+        image: {
+          src: "/projects/grabit/orders.avif",
+          alt: "Grabit Order History screen showing status filter pills (All orders, Paid, Unpaid, Delivered, In transit), order search, and itemized order card #1263",
+          caption:
+            "Order History view with payment and delivery status filters, order search, and itemized purchase breakdown.",
+        },
         decisions: [
           {
-            decision:
-              "Add intent tags to the form: Full-Time Role, Contract / MVP, Backend Architecture, General Inquiry.",
-            why: "Each message arrives pre-sorted, so I can reply with the right context immediately.",
+            decision: "Composable @Auth decorator with JWT + RBAC guards and Redis",
+            why: "Pairing AuthenticationGuard and AuthorizationGuard behind custom decorators (@Auth, @User, @TokenPayload) enforces role-based access cleanly across admin catalog mutations and customer order routes, with Redis supporting OTP and token lifecycle checks.",
           },
           {
-            decision:
-              "Send the form through Web3Forms and fall back to a prefilled mailto link if the request fails.",
-            why: "There is no backend to maintain, and a message is never lost.",
+            decision: "AWS S3 media service + dual COD/Stripe order lifecycle",
+            why: "Offloading product and category imagery to AWS S3 keeps the API stateless, while OrderService handles COD creation, Stripe Checkout sessions, refunds, and soft deletes (deletedAt, deletedBy) without losing order audit trails.",
             tradeoff:
-              "It depends on a third-party endpoint, which the fallback mitigates.",
-          },
-          {
-            decision:
-              "Offer a WhatsApp deep link with a prefilled message, one-click email copy, and clear location, timezone, and response-time details.",
-            why: "WhatsApp is a common channel for clients in my region, and clear logistics remove the back-and-forth.",
+              "Requires managing S3 bucket permissions, Stripe webhook/session configuration, and Redis alongside MongoDB in deployment.",
           },
         ],
       },
       {
-        id: "engineering",
-        eyebrow: "Engineering",
-        title: "Technical decisions",
-        body: [],
+        id: "decoupled-tradeoff",
+        eyebrow: "Architecture Trade-Off",
+        title: "Why the live demo and NestJS API stay decoupled today",
+        body: [
+          "In a live portfolio, reliability matters: recruiters and clients click demo links at any hour and expect real catalog items, instant login, and working checkout flows without cold-starting a paid database or empty seed environment.",
+          "To balance always-on browsing with full-stack proof, the deployed Grabit storefront (grabit-marketplace) currently runs against a hosted public e-commerce sandbox API, while the linked E-Commerce-NestJS- repository houses the complete NestJS, MongoDB, Redis, Stripe, and AWS S3 backend I built for the same domain.",
+        ],
         decisions: [
           {
-            decision: "Build a React 19 + TypeScript + Vite single-page app.",
-            why: "The content is static and the persona is purely a client-side concern, so a server adds nothing. Vite gives instant feedback while building and a static deploy.",
+            decision: "Keep the live storefront on a hosted sandbox API for zero-downtime demos",
+            why: "Guarantees visitors can browse populated products, categories, wishlists, and order history immediately with zero ongoing cloud hosting cost for MongoDB, Redis, and S3.",
             tradeoff:
-              "There is no server-side rendering, so link previews and SEO are weaker. Prerendering and meta tags are on my next-steps list.",
+              "The two repositories are not wired together in production today. Connecting them is a straightforward adapter swap once the NestJS API is deployed with seeded catalog data and aligned auth/cart response contracts.",
           },
-          {
-            decision:
-              "Drive every section, and these case studies, from typed data files.",
-            why: "Adding a project or a case study means adding an object, not editing components.",
-          },
-          {
-            decision:
-              "Use two small React context providers (theme and persona) instead of a state library.",
-            why: "That is all the global state the site has.",
-          },
-          {
-            decision:
-              "Use Tailwind with design tokens, and Framer Motion for the animations CSS can't do cleanly: shared-element transitions and exit animations.",
-            why: "It keeps styling consistent and the motion code readable.",
-          },
-        
         ],
       },
-      // {
-      //   id: "outcomes",
-      //   eyebrow: "Outcomes",
-      //   title: "Results",
-      //   body: [
-      //     "[ADD: what happened after launch, such as feedback, interviews, or inquiries]",
-      //   ],
-      //   stats: [
-      //     { value: "[ADD]", label: "Visits since launch" },
-      //     { value: "[ADD]", label: "Persona split (client / recruiter / curious)" },
-      //     { value: "[ADD]", label: "Contact submissions" },
-      //   ],
-      // },
-      // {
-      //   id: "next",
-      //   eyebrow: "Next",
-      //   title: "What I'd improve next",
-      //   body: [],
-      //   bullets: [
-      //     "Prerender pages and add Open Graph meta tags so shared links show a proper preview.",
-      //     "Track persona selection to find out whether the split matches reality.",
-      //     "Honor reduced-motion preferences across every animation.",
-      //     "Restore the hidden achievement bullets as expandable details on the experience timeline.",
-      //     "Write case studies for the other projects.",
-      //     "Add automated accessibility checks to the build.",
-      //   ],
-      // },
     ],
   },
 ];
+
+export function getAllCaseStudies(): readonly CaseStudy[] {
+  return caseStudies;
+}
+
+export function getCaseStudySlugs(): string[] {
+  return caseStudies.map((caseStudy) => caseStudy.slug);
+}
 
 export function getCaseStudy(slug: string): CaseStudy | undefined {
   return caseStudies.find((caseStudy) => caseStudy.slug === slug);

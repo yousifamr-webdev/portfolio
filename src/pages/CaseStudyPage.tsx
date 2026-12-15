@@ -1,12 +1,13 @@
 import { ArrowDownLeft, ArrowUpRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { MobileCaseStudyNav } from "../components/case-study/MobileCaseStudyNav";
 import {
   getCaseStudy,
   type CaseStudySection,
 } from "../data/caseStudies";
 import { portfolioData } from "../data/portfolioData";
-import { NAVBAR_OFFSET } from "../utils/scroll";
+import { NAVBAR_OFFSET, scrollToElement } from "../utils/scroll";
 import { getCaseStudySeo, updatePageSeo } from "../utils/seo";
 
 function CaseStudyBodySection({
@@ -147,9 +148,18 @@ function CaseStudyNotFound() {
 
 export default function CaseStudyPage({ slug }: { slug: string }) {
   const caseStudy = getCaseStudy(slug);
-  const [activeSection, setActiveSection] = useState(
-    caseStudy?.sections[0]?.id ?? "",
-  );
+  const firstSectionId = caseStudy?.sections[0]?.id ?? "";
+  const [activeSectionState, setActiveSectionState] = useState<{
+    slug: string;
+    sectionId: string;
+  }>({
+    slug,
+    sectionId: firstSectionId,
+  });
+  const activeSection =
+    activeSectionState.slug === slug
+      ? activeSectionState.sectionId
+      : firstSectionId;
   const project = caseStudy
     ? portfolioData.projects.find(
         (portfolioProject) => portfolioProject.id === caseStudy.projectId,
@@ -171,7 +181,10 @@ export default function CaseStudyPage({ slug }: { slug: string }) {
               first.boundingClientRect.top - second.boundingClientRect.top,
           );
         if (visibleSections[0]) {
-          setActiveSection(visibleSections[0].target.id);
+          setActiveSectionState({
+            slug,
+            sectionId: visibleSections[0].target.id,
+          });
         }
       },
       { rootMargin: `-${NAVBAR_OFFSET}px 0px -65% 0px` },
@@ -185,6 +198,14 @@ export default function CaseStudyPage({ slug }: { slug: string }) {
     return () => observer.disconnect();
   }, [slug]);
 
+  const handleSelectSection = (sectionId: string) => {
+    const target = document.getElementById(sectionId);
+    if (target) {
+      scrollToElement(target);
+      setActiveSectionState({ slug, sectionId });
+    }
+  };
+
   return (
     <div className="relative flex min-h-screen flex-col overflow-x-clip bg-canvas text-text-base">
       <div
@@ -192,7 +213,8 @@ export default function CaseStudyPage({ slug }: { slug: string }) {
         className="pointer-events-none fixed inset-0 z-0 bg-architectural-grid [contain:paint] max-sm:[mask-image:none] md:[mask-image:radial-gradient(ellipse_60%_50%_at_50%_40%,#000_60%,transparent_100%)] [transform:translate3d(0,0,0)]"
       />
       {caseStudy ? (
-        <main className="relative z-10 mx-auto w-full max-w-7xl px-4 pb-20 pt-6 sm:px-6 sm:pt-10 md:px-10">
+        <>
+          <main className="relative z-10 mx-auto w-full max-w-7xl px-4 pb-28 pt-6 sm:px-6 sm:pt-10 md:px-10 lg:pb-20">
           <Link
             to="/"
             state={{ scrollTo: "#projects" }}
@@ -290,20 +312,14 @@ export default function CaseStudyPage({ slug }: { slug: string }) {
                     <li key={section.id}>
                       <a
                         href={`#${section.id}`}
+                        aria-current={
+                          activeSection === section.id ? "location" : undefined
+                        }
                         onClick={(event) => {
                           event.preventDefault();
-                          const target = document.getElementById(section.id);
-                          if (target) {
-                            window.scrollTo({
-                              top:
-                                target.getBoundingClientRect().top +
-                                window.scrollY -
-                                NAVBAR_OFFSET,
-                              behavior: "smooth",
-                            });
-                          }
+                          handleSelectSection(section.id);
                         }}
-                        className={`block rounded-lg px-3 py-2 text-xs transition-colors ${
+                        className={`block rounded-lg px-3 py-2 text-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                           activeSection === section.id
                             ? "bg-surface-elevated text-accent"
                             : "text-text-muted hover:text-text-base"
@@ -358,7 +374,14 @@ export default function CaseStudyPage({ slug }: { slug: string }) {
               </div>
             </div>
           </div>
-        </main>
+          </main>
+          <MobileCaseStudyNav
+            key={slug}
+            sections={caseStudy.sections}
+            activeSection={activeSection}
+            onSelectSection={handleSelectSection}
+          />
+        </>
       ) : (
         <CaseStudyNotFound />
       )}
