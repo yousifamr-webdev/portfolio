@@ -36,7 +36,10 @@
 - **DO** include keyboard support (`Enter`/`Space` on interactive non-buttons, `Escape` to close modals) and visible focus rings (`focus-visible:ring-2 focus-visible:ring-accent` or `focus-visible:outline-accent`).
 - **DO** respect `prefers-reduced-motion` for all new animations.
 
-### 1.6 Media & Performance
+### 1.6 Media, Mobile Smoothness & GPU Performance
+- **DO** animate continuous or scroll-adjacent UI strictly on GPU-composited properties (`transform: translate3d(...)`, `opacity`) via lightweight CSS `@keyframes` — avoid JS animation loops or animating layout/paint properties (`top`, `left`, `width`, `height`, `margin`) on mobile.
+- **DO** isolate continuously animating or fixed decorative layers with `contain: layout paint` (or `contain: paint`) and `will-change: transform` sparingly so they never trigger full-page repaints during touch scrolling.
+- **DO NOT** apply `backdrop-blur-*` or large blur-radius glows on mobile viewports (`< sm`), especially on sticky or continuously animating elements — use solid semantic surfaces on mobile and guard `backdrop-blur-*` with `sm:` (`design-system/tokens.md` Section 4).
 - **DO** serve modern image formats (`.avif` or `.webp`) on the site for project covers, galleries, and portraits to keep load speeds fast. Original higher-quality `.png` files and external-use assets (such as `public/ya-logo-watermark-xl-2x.png` for email signatures) are intentionally retained in `public/` as backups — do **not** delete unused media files unless they actively harm the project.
 - **DO** set `loading="lazy"` and `decoding="async"` on below-the-fold images, and `fetchPriority="high"` only on the above-the-fold hero portrait.
 
