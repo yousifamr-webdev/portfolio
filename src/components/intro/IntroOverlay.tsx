@@ -1,4 +1,4 @@
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { BriefcaseBusiness, Compass, Terminal } from "lucide-react";
 import {
   useEffect,
@@ -16,6 +16,7 @@ const useIsomorphicLayoutEffect =
 
 export default function IntroOverlay() {
   const { persona, selectPersona, shouldAnimateIntroExit } = usePersona();
+  const prefersReducedMotion = Boolean(useReducedMotion());
 
   const [isReopening, setIsReopening] = useState(Boolean(persona));
   const [isRevealed, setIsRevealed] = useState(Boolean(persona));
@@ -31,9 +32,15 @@ export default function IntroOverlay() {
   }, []);
 
   useIsomorphicLayoutEffect(() => {
+    const reducedMotionActive =
+      prefersReducedMotion ||
+      (typeof window !== "undefined" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     const hasSeenIntro =
       sessionStorage.getItem(THEATRICAL_INTRO_KEY) === "true";
-    if ((hasSeenIntro && !didStartIntro.current) || persona) {
+
+    if (reducedMotionActive || (hasSeenIntro && !didStartIntro.current) || persona) {
+      sessionStorage.setItem(THEATRICAL_INTRO_KEY, "true");
       setIsReopening(true);
       setIsRevealed(true);
       return;
@@ -43,7 +50,9 @@ export default function IntroOverlay() {
     didStartIntro.current = true;
     const timer = window.setTimeout(() => setIsRevealed(true), 1500);
     return () => window.clearTimeout(timer);
-  }, [persona]);
+  }, [persona, prefersReducedMotion]);
+
+  const skipTheatricalMotion = isReopening || prefersReducedMotion;
 
   const handleSelect = (nextPersona: "client" | "recruiter" | "curious") => {
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -60,15 +69,18 @@ export default function IntroOverlay() {
       aria-label="Welcome screen"
       className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-canvas px-4 sm:px-6 md:px-12"
       exit={
-        shouldAnimateIntroExit
+        shouldAnimateIntroExit && !prefersReducedMotion
           ? { opacity: 0, transition: { duration: 0.25, ease: "easeInOut" } }
-          : { opacity: 0, transition: { duration: 0 } }
+          : { opacity: 0, transition: { duration: prefersReducedMotion ? 0.12 : 0 } }
       }
       initial={{ opacity: 1 }}
     >
       {/* Ambient background glow */}
-      <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-        <div className="h-[500px] w-[500px] rounded-full bg-accent/5 blur-2xl sm:blur-[120px]" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 flex items-center justify-center"
+      >
+        <div className="h-[500px] w-[500px] rounded-full dark:bg-accent/5 blur-2xl sm:blur-[120px]" />
       </div>
 
       {/* Skip button */}
@@ -94,24 +106,27 @@ export default function IntroOverlay() {
           <motion.div
             layout
             layoutId="brand-monogram"
-            initial={isReopening ? false : { scale: 3.8, opacity: 0 }}
+            initial={skipTheatricalMotion ? false : { scale: 3.8, opacity: 0 }}
             animate={{
-              scale: isReopening ? 1 : isRevealed ? 1 : 1.38,
+              scale: skipTheatricalMotion ? 1 : isRevealed ? 1 : 1.38,
               opacity: 1,
             }}
             transition={{
               layout: springTransition,
               default: springTransition,
-              scale: isReopening
+              scale: skipTheatricalMotion
                 ? springTransition
                 : isRevealed
                   ? springTransition
                   : { duration: 0.85, ease: [0.16, 1, 0.3, 1] },
-              opacity: { duration: isReopening ? 0.2 : 0.65, ease: "easeOut" },
+              opacity: { duration: skipTheatricalMotion ? 0.15 : 0.65, ease: "easeOut" },
             }}
             className="relative flex shrink-0 transform-gpu items-center justify-center text-accent will-change-transform"
           >
-            <div className="pointer-events-none absolute h-32 w-32 rounded-full bg-accent/20 blur-2xl" />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute h-32 w-32 rounded-full dark:bg-accent/20 blur-2xl"
+            />
             <PersonalLogo
               tight
               aria-label="Yousif Amr Monogram"
@@ -123,19 +138,19 @@ export default function IntroOverlay() {
             {isRevealed && (
               <motion.div
                 layout
-                initial={isReopening ? { opacity: 0 } : { opacity: 0, y: 12 }}
+                initial={skipTheatricalMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
                 transition={{
                   layout: springTransition,
                   opacity: {
-                    duration: isReopening ? 0.2 : 0.6,
-                    delay: isReopening ? 0 : 0.15,
+                    duration: skipTheatricalMotion ? 0.15 : 0.6,
+                    delay: skipTheatricalMotion ? 0 : 0.15,
                     ease: "easeOut",
                   },
                   y: {
-                    duration: isReopening ? 0.2 : 0.6,
-                    delay: isReopening ? 0 : 0.15,
+                    duration: skipTheatricalMotion ? 0.15 : 0.6,
+                    delay: skipTheatricalMotion ? 0 : 0.15,
                     ease: "easeOut",
                   },
                 }}
@@ -155,11 +170,12 @@ export default function IntroOverlay() {
         {/* Subtle Architectural Divider */}
         {isRevealed && (
           <motion.div
-            initial={isReopening ? { opacity: 0 } : { opacity: 0, scaleY: 0 }}
+            aria-hidden="true"
+            initial={skipTheatricalMotion ? { opacity: 0 } : { opacity: 0, scaleY: 0 }}
             animate={{ opacity: 1, scaleY: 1 }}
             transition={{
-              duration: isReopening ? 0.2 : 0.4,
-              delay: isReopening ? 0 : 0.2,
+              duration: skipTheatricalMotion ? 0.15 : 0.4,
+              delay: skipTheatricalMotion ? 0 : 0.2,
             }}
             className="hidden md:block h-64 w-[1px] bg-gradient-to-b from-transparent via-border to-transparent"
           />
@@ -170,16 +186,16 @@ export default function IntroOverlay() {
           {isRevealed && (
             <motion.div
               initial={
-                isReopening
+                skipTheatricalMotion
                   ? { opacity: 0, x: 0 }
                   : { opacity: 0, x: 36 }
               }
               animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 20 }}
+              exit={{ opacity: 0, x: prefersReducedMotion ? 0 : 20 }}
               transition={{
                 ...springTransition,
-                delay: isReopening ? 0 : 0.1,
-                opacity: { duration: isReopening ? 0.2 : 0.4 },
+                delay: skipTheatricalMotion ? 0 : 0.1,
+                opacity: { duration: skipTheatricalMotion ? 0.15 : 0.4 },
               }}
               className="flex w-full max-w-xl flex-col items-center text-center"
             >
@@ -191,8 +207,12 @@ export default function IntroOverlay() {
                 {/* Potential client */}
                 <motion.button
                   type="button"
-                  whileHover={{ scale: 1.03, borderColor: "var(--accent)" }}
-                  whileTap={{ scale: 0.97 }}
+                  whileHover={
+                    prefersReducedMotion
+                      ? undefined
+                      : { scale: 1.03, borderColor: "var(--accent)" }
+                  }
+                  whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
                   onClick={() => handleSelect("client")}
                   className="group flex w-full items-center justify-center gap-1.5 sm:gap-2.5 rounded-full border border-border/80 bg-surface/70 py-3 sm:py-3.5 px-2 sm:px-4 text-xs sm:text-sm md:text-base font-semibold text-text-base sm:backdrop-blur-md shadow-sm transition-colors hover:border-accent hover:bg-surface-elevated hover:text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent whitespace-nowrap cursor-pointer"
                 >
@@ -203,8 +223,12 @@ export default function IntroOverlay() {
                 {/* Recruiter */}
                 <motion.button
                   type="button"
-                  whileHover={{ scale: 1.03, borderColor: "var(--accent)" }}
-                  whileTap={{ scale: 0.97 }}
+                  whileHover={
+                    prefersReducedMotion
+                      ? undefined
+                      : { scale: 1.03, borderColor: "var(--accent)" }
+                  }
+                  whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
                   onClick={() => handleSelect("recruiter")}
                   className="group flex w-full items-center justify-center gap-1.5 sm:gap-2.5 rounded-full border border-border/80 bg-surface/70 py-3 sm:py-3.5 px-2 sm:px-4 text-xs sm:text-sm md:text-base font-semibold text-text-base sm:backdrop-blur-md shadow-sm transition-colors hover:border-accent hover:bg-surface-elevated hover:text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent whitespace-nowrap cursor-pointer"
                 >
@@ -216,10 +240,10 @@ export default function IntroOverlay() {
                 <div className="col-span-2 flex justify-center w-full">
                   <motion.button
                     type="button"
-                    whileHover={{ scale: 1.04 }}
-                    whileTap={{ scale: 0.96 }}
+                    whileHover={prefersReducedMotion ? undefined : { scale: 1.04 }}
+                    whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
                     onClick={() => handleSelect("curious")}
-                    className="flex w-[calc(50%-5px)] sm:w-[calc(50%-7px)] items-center justify-center gap-1.5 sm:gap-2.5 rounded-full border border-accent bg-accent py-3 sm:py-3.5 px-2 sm:px-4 text-xs sm:text-sm md:text-base font-bold text-accent-contrast shadow-[0_0_30px_rgba(217,184,255,0.35)] transition-opacity hover:opacity-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent whitespace-nowrap cursor-pointer"
+                    className="flex w-[calc(50%-5px)] sm:w-[calc(50%-7px)] items-center justify-center gap-1.5 sm:gap-2.5 rounded-full border border-accent bg-accent py-3 sm:py-3.5 px-2 sm:px-4 text-xs sm:text-sm md:text-base font-bold text-accent-contrast dark:shadow-[0_0_30px_rgba(217,184,255,0.35)] transition-opacity hover:opacity-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent whitespace-nowrap cursor-pointer"
                   >
                     <Compass className="h-4 w-4 sm:h-[18px] sm:w-[18px] shrink-0" />
                     <span>Just curious</span>

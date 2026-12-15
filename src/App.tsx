@@ -1,4 +1,4 @@
-import { AnimatePresence, LayoutGroup } from "framer-motion";
+import { AnimatePresence, LayoutGroup, MotionConfig } from "framer-motion";
 import type { ReactElement } from "react";
 import { Route, Routes, useLocation, useParams } from "react-router-dom";
 import Footer from "./components/footer/Footer";
@@ -13,10 +13,12 @@ import { Analytics } from "@vercel/analytics/react";
 
 function App(): ReactElement {
   return (
-    <LayoutGroup>
-      <SiteShell />
-      <Analytics/>
-    </LayoutGroup>
+    <MotionConfig reducedMotion="user">
+      <LayoutGroup>
+        <SiteShell />
+        <Analytics />
+      </LayoutGroup>
+    </MotionConfig>
   );
 }
 

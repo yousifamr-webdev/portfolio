@@ -8,13 +8,8 @@ import {
 } from "lucide-react";
 import type { MouseEvent } from "react";
 import { portfolioData } from "../../data/portfolioData";
+import { springTransition } from "../../utils/motion";
 import { scrollToElement } from "../../utils/scroll";
-
-const springTransition = {
-  type: "spring" as const,
-  stiffness: 240,
-  damping: 24,
-};
 
 export default function RecruiterHero() {
   const shouldReduceMotion = useReducedMotion();
@@ -54,7 +49,7 @@ export default function RecruiterHero() {
         aria-hidden="true"
         className="pointer-events-none absolute right-[18%] top-[22%] -translate-y-1/2"
       >
-        <div className="h-[280px] w-[280px] rounded-full bg-accent/8 blur-2xl sm:h-[420px] sm:w-[420px] sm:blur-[120px]" />
+        <div className="h-[280px] w-[280px] rounded-full dark:bg-accent/8 blur-2xl sm:h-[420px] sm:w-[420px] sm:blur-[120px]" />
       </div>
 
       <div className="relative grid items-center gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
@@ -79,7 +74,7 @@ export default function RecruiterHero() {
             <a
               href="/Yousif_Amr_Resume.pdf"
               download="Yousif_Amr_Resume.pdf"
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3.5 text-sm font-semibold text-accent-contrast shadow-[0_0_24px_rgba(217,184,255,0.22)] transition-opacity duration-200 hover:opacity-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3.5 text-sm font-semibold text-accent-contrast dark:shadow-[0_0_24px_rgba(217,184,255,0.22)] transition-opacity duration-200 hover:opacity-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas cursor-pointer"
             >
               <ArrowDownToLine size={16} aria-hidden="true" />
               <span>Download Resume</span>
@@ -123,7 +118,10 @@ export default function RecruiterHero() {
           className="relative mx-auto w-full max-w-md lg:max-w-none"
         >
           <div className="relative overflow-hidden rounded-[2rem] border border-border/80 bg-surface/60 p-5 shadow-2xl sm:rounded-[2.25rem] sm:p-6 sm:backdrop-blur-xl">
-            <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-accent/10 blur-2xl" />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full dark:bg-accent/10 blur-2xl"
+            />
 
             <div className="flex items-center gap-4 sm:gap-5 border-b border-border/60 pb-5">
               <div className="group relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl border border-border/80 bg-canvas shadow-md sm:h-28 sm:w-28">
@@ -134,12 +132,15 @@ export default function RecruiterHero() {
                   className="aspect-square h-full w-full object-cover object-top contrast-105 transition-transform duration-500 group-hover:scale-105"
                   fetchPriority="high"
                 />
-                <div className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-border/40" />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-border/40"
+                />
               </div>
 
               <div className="min-w-0 flex-1">
                 <div className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-surface px-2.5 py-0.5 text-[10px] font-medium text-text-muted">
-                  <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+                  <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent" />
                   <span>{recruiter.availabilityBadge}</span>
                 </div>
 

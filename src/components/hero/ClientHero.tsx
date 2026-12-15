@@ -7,13 +7,8 @@ import {
 } from "lucide-react";
 import { Fragment, type MouseEvent } from "react";
 import { portfolioData } from "../../data/portfolioData";
+import { springTransition } from "../../utils/motion";
 import { scrollToElement } from "../../utils/scroll";
-
-const springTransition = {
-  type: "spring" as const,
-  stiffness: 180,
-  damping: 22,
-};
 
 export default function ClientHero() {
   const { showcase } = portfolioData;
@@ -60,8 +55,11 @@ export default function ClientHero() {
   return (
     <div className="relative mx-auto max-w-7xl px-4 pb-20 pt-3 sm:px-6 sm:pb-24 sm:pt-6 md:px-10 md:pt-8 lg:pt-8">
       {/* Ambient background glow */}
-      <div className="pointer-events-none absolute left-1/4 top-1/4 -translate-x-1/2 -translate-y-1/2">
-        <div className="h-[320px] w-[320px] rounded-full bg-accent/10 blur-2xl sm:h-[480px] sm:w-[480px] sm:blur-[130px]" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/4 top-1/4 -translate-x-1/2 -translate-y-1/2"
+      >
+        <div className="h-[320px] w-[320px] rounded-full dark:bg-accent/10 blur-2xl sm:h-[480px] sm:w-[480px] sm:blur-[130px]" />
       </div>
 
       <section className="grid items-center gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
@@ -96,7 +94,7 @@ export default function ClientHero() {
             <a
               href="#projects"
               onClick={(e) => handleScrollTo(e, "projects")}
-              className="group inline-flex items-center justify-center rounded-xl bg-accent px-6 py-3.5 text-sm font-semibold text-accent-contrast shadow-[0_0_24px_rgba(217,184,255,0.3)] transition-opacity hover:opacity-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer"
+              className="group inline-flex items-center justify-center rounded-xl bg-accent px-6 py-3.5 text-sm font-semibold text-accent-contrast dark:shadow-[0_0_24px_rgba(217,184,255,0.3)] transition-opacity hover:opacity-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer"
             >
               <span>{showcase.primaryCta}</span>
               <ArrowDown
@@ -147,7 +145,10 @@ export default function ClientHero() {
                 fetchPriority="high"
                 className="aspect-[4/4.2] h-full w-full object-cover object-top contrast-105 transition-[filter] duration-700 hover:grayscale-0"
               />
-              <div className="pointer-events-none absolute inset-0 dark:bg-gradient-to-t dark:from-canvas dark:via-canvas/20 dark:to-transparent dark:to-50%" />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 dark:bg-gradient-to-t dark:from-canvas dark:via-canvas/20 dark:to-transparent dark:to-50%"
+              />
 
               {/* Floating Featured Case Study Badge */}
               <a

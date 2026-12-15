@@ -31,7 +31,10 @@ export default function ExperienceTimeline() {
             className="group relative pb-14 last:pb-2 sm:pb-16"
           >
             {/* Precision Architectural Node Indicator */}
-            <span className="absolute -left-[1.95rem] top-1.5 flex h-3.5 w-3.5 items-center justify-center rounded-full border border-accent/80 bg-canvas ring-4 ring-canvas transition-transform duration-300 group-hover:scale-125 sm:-left-[2.85rem] sm:top-2 sm:h-4 sm:w-4 md:-left-[3.35rem]">
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -left-[1.95rem] top-1.5 flex h-3.5 w-3.5 items-center justify-center rounded-full border border-accent/80 bg-canvas ring-4 ring-canvas transition-transform duration-300 group-hover:scale-125 sm:-left-[2.85rem] sm:top-2 sm:h-4 sm:w-4 md:-left-[3.35rem]"
+            >
               <span className="h-1.5 w-1.5 rounded-full bg-accent" />
             </span>
 

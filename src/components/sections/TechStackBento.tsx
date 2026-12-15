@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   Code2,
   Database,
@@ -24,14 +24,19 @@ const bentoSpanClasses = [
 ];
 
 export default function TechStackBento() {
+  const shouldReduceMotion = Boolean(useReducedMotion());
+
   return (
     <section
       className="relative mx-auto max-w-7xl overflow-hidden px-4 pb-16 pt-4 sm:px-6 sm:pb-20 sm:pt-6 md:px-10 md:pb-24 md:pt-8"
       id="skills"
     >
       {/* Ambient background glow */}
-      <div className="pointer-events-none absolute left-1/2 top-1/3 -translate-x-1/2 -translate-y-1/2">
-        <div className="h-[260px] w-[300px] rounded-full bg-accent/5 blur-2xl sm:h-[380px] sm:w-[600px] sm:blur-[130px]" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 top-1/3 -translate-x-1/2 -translate-y-1/2"
+      >
+        <div className="h-[260px] w-[300px] rounded-full dark:bg-accent/5 blur-2xl sm:h-[380px] sm:w-[600px] sm:blur-[130px]" />
       </div>
 
       {/* Header */}
@@ -63,11 +68,14 @@ export default function TechStackBento() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-60px" }}
               transition={{ duration: 0.45, delay: index * 0.08 }}
-              whileHover={{ y: -4 }}
+              whileHover={shouldReduceMotion ? undefined : { y: -4 }}
               className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-border/80 bg-surface/60 p-5 sm:backdrop-blur-md transition-colors hover:border-accent/60 hover:bg-surface-elevated/70 sm:rounded-[2rem] sm:p-7 md:p-8 ${spanClass}`}
             >
               {/* Corner glow on hover */}
-              <div className="pointer-events-none absolute -right-16 -top-16 h-36 w-36 rounded-full bg-accent/0 blur-2xl transition-colors duration-300 group-hover:bg-accent/10" />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-16 -top-16 h-36 w-36 rounded-full bg-transparent blur-2xl transition-colors duration-300 dark:group-hover:bg-accent/10"
+              />
 
               <div>
                 {/* Header row: Icon & category index */}
