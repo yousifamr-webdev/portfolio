@@ -1,12 +1,14 @@
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, BookOpen, Images } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { usePersona } from "../../context/PersonaContext";
 import {
   portfolioData,
   type Project,
   type ProjectCategory,
 } from "../../data/portfolioData";
+import { snappyPillSpring } from "../../utils/motion";
 import { scrollToElement } from "../../utils/scroll";
 import { GitHubIcon } from "../ui/SocialIcons";
 import { ProjectGalleryModal } from "../ui/ProjectGalleryModal";
@@ -15,6 +17,8 @@ type ProjectFilter = "All" | ProjectCategory;
 const filters: ProjectFilter[] = ["All", "Full-Stack", "Backend", "Frontend"];
 
 export default function ProjectsSection() {
+  const { view } = usePersona();
+  const shouldReduceMotion = Boolean(useReducedMotion());
   const [filter, setFilter] = useState<ProjectFilter>("All");
   const [wigglingProjectId, setWigglingProjectId] = useState<string | null>(
     null,
@@ -159,7 +163,7 @@ export default function ProjectsSection() {
                 {isActive && (
                   <motion.div
                     layoutId="active-project-filter"
-                    transition={{ type: "spring", stiffness: 350, damping: 30 }}
+                    transition={snappyPillSpring}
                     className="absolute inset-0 rounded-full border border-border bg-surface-elevated shadow-sm"
                   />
                 )}
@@ -188,6 +192,10 @@ export default function ProjectsSection() {
             project.gallery && project.gallery.length > 0
               ? project.gallery
               : [project.image];
+          const description =
+            view === "VIEW_TECHNICAL"
+              ? project.technicalImpact?.trim() || project.impact
+              : project.impact;
 
           return (
             <motion.article
@@ -197,7 +205,7 @@ export default function ProjectsSection() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-60px" }}
               animate={
-                isWiggling
+                isWiggling && !shouldReduceMotion
                   ? {
                       rotate: [0, -1.8, 1.8, -1.2, 1.2, -0.5, 0.5, 0],
                       scale: [1, 1.02, 1.02, 1.01, 1],
@@ -205,14 +213,14 @@ export default function ProjectsSection() {
                   : undefined
               }
               transition={
-                isWiggling
+                isWiggling && !shouldReduceMotion
                   ? { duration: 0.75, ease: "easeInOut" }
                   : { duration: 0.45, delay: index * 0.06 }
               }
-              whileHover={{ y: -4 }}
+              whileHover={shouldReduceMotion ? undefined : { y: -4 }}
               className={`group relative flex flex-col overflow-hidden rounded-2xl border bg-surface/60 p-4 sm:backdrop-blur-md transition-colors duration-300 scroll-mt-28 sm:rounded-3xl sm:p-6 md:p-7 ${cardClass} ${
                 isWiggling
-                  ? "border-accent bg-surface-elevated shadow-[0_0_35px_rgba(217,184,255,0.35)] ring-2 ring-accent/40"
+                  ? "border-accent bg-surface-elevated dark:shadow-[0_0_35px_rgba(217,184,255,0.35)] ring-2 ring-accent/40"
                   : "border-border/80 hover:border-accent/60 hover:bg-surface-elevated/70"
               }`}
             >
@@ -238,7 +246,10 @@ export default function ProjectsSection() {
                       decoding="async"
                       className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover/img:scale-105"
                     />
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-60 transition-opacity group-hover/img:opacity-80" />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-60 transition-opacity group-hover/img:opacity-80"
+                    />
 
                     <div className="absolute bottom-3 right-3 flex items-center gap-1.5 rounded-lg border border-accent/15 shadow-lg sm:backdrop-blur-lg transition-colors duration-100 hover:border-accent hover:bg-surface-elevated bg-surface-elevated px-2.5 py-1 text-[11px] font-medium text-accent">
                       <Images size={13} className="text-accent" />
@@ -285,7 +296,7 @@ export default function ProjectsSection() {
                       hasCompactStack ? "line-clamp-4" : ""
                     }`}
                   >
-                    {project.impact}
+                    {description}
                   </p>
                 </div>
 

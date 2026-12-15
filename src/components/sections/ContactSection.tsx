@@ -1,40 +1,53 @@
 import { motion, AnimatePresence } from "framer-motion";
 import {
+  AlertCircle,
   ArrowUpRight,
   Check,
   CheckCircle2,
   Clock,
   Copy,
   Loader2,
+  Mail,
   MapPin,
   Phone,
+  RotateCcw,
   Send,
 } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
+import { usePersona } from "../../context/PersonaContext";
 import { portfolioData } from "../../data/portfolioData";
-import { LinkedInIcon } from "../ui/SocialIcons";
+import { WhatsAppIcon } from "../ui/SocialIcons";
 
-const INTENT_TAGS = [
-  "Full-Time Role",
-  "Contract / MVP",
-  "Backend Architecture",
-  "General Inquiry",
-] as const;
-
-type IntentTag = (typeof INTENT_TAGS)[number];
+type ContactViewKey = "showcase" | "technical";
 type FormStatus = "idle" | "submitting" | "success" | "error";
 
 export default function ContactSection() {
+  const { view } = usePersona();
+  const contactKey: ContactViewKey =
+    view === "VIEW_SHOWCASE" ? "showcase" : "technical";
+  const activeContact = portfolioData.contact[contactKey];
+
   const [isCopied, setIsCopied] = useState(false);
-  const [selectedIntent, setSelectedIntent] =
-    useState<IntentTag>("Full-Time Role");
+  const [selection, setSelection] = useState<{
+    key: ContactViewKey;
+    intent: string;
+  }>({
+    key: contactKey,
+    intent: activeContact.defaultIntent,
+  });
+  const selectedIntent =
+    selection.key === contactKey
+      ? selection.intent
+      : activeContact.defaultIntent;
+  const formRef = useRef<HTMLFormElement>(null);
   const [status, setStatus] = useState<FormStatus>("idle");
-  const [, setErrorMessage] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
+  const [fallbackMailtoUrl, setFallbackMailtoUrl] = useState("");
 
   const phoneNumber = portfolioData.identity.phone;
   const cleanWhatsAppNumber = phoneNumber.replace(/\D/g, ""); // "201094005690"
   const whatsappUrl = `https://wa.me/${cleanWhatsAppNumber}?text=${encodeURIComponent(
-    "Hi Yousif, I'd like to discuss a project / role.",
+    activeContact.whatsappGreeting,
   )}`;
 
   const copyEmail = () => {
@@ -46,10 +59,26 @@ export default function ContactSection() {
       });
   };
 
+  const buildMailtoUrl = (formData: FormData) => {
+    const name = String(formData.get("name") ?? "").trim();
+    const email = String(formData.get("email") ?? "").trim();
+    const message = String(formData.get("message") ?? "").trim();
+
+    const subject = encodeURIComponent(
+      `[${selectedIntent}] Inquiry from ${name || "Portfolio Visitor"}`,
+    );
+    const body = encodeURIComponent(
+      `Hi Yousif,\n\n${message}\n\n---\nSender: ${name}\nEmail: ${email}\nTopic: ${selectedIntent}`,
+    );
+
+    return `mailto:${portfolioData.identity.email}?subject=${subject}&body=${body}`;
+  };
+
   const handleSendMessage = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setStatus("submitting");
     setErrorMessage("");
+    setFallbackMailtoUrl("");
 
     const form = event.currentTarget;
     const formData = new FormData(form);
@@ -57,8 +86,20 @@ export default function ContactSection() {
     // Append metadata
     formData.append("topic", selectedIntent);
 
-    // Submit using the configured Web3Forms access key (contact@yousifamr.com).
-    formData.append("access_key", "052945b6-0721-41f4-a6b9-7b5668b2b47c");
+    const accessKey =
+      (import.meta.env.VITE_WEB3FORMS_ACCESS_KEY as string | undefined)?.trim() ??
+      "";
+
+    if (!accessKey) {
+      setStatus("error");
+      setErrorMessage(
+        "Direct form delivery is temporarily unavailable. You can retry or reach out directly using one of the options below.",
+      );
+      setFallbackMailtoUrl(buildMailtoUrl(formData));
+      return;
+    }
+
+    formData.append("access_key", accessKey);
 
     try {
       const response = await fetch("https://api.web3forms.com/submit", {
@@ -66,36 +107,35 @@ export default function ContactSection() {
         body: formData,
       });
 
-      const data = await response.json();
+      if (!response.ok) {
+        throw new Error("Non-OK response");
+      }
+
+      const data = (await response.json()) as {
+        success?: boolean;
+        message?: string;
+      };
 
       if (data.success) {
         setStatus("success");
+        setErrorMessage("");
+        setFallbackMailtoUrl("");
         form.reset();
       } else {
-        // Fallback to mailto if API key is not yet configured
-        triggerMailtoFallback(formData);
-        setStatus("success");
+        setStatus("error");
+        setErrorMessage(
+          data.message ||
+            "Your message couldn't be delivered right now. Please retry or use one of the direct contact options below.",
+        );
+        setFallbackMailtoUrl(buildMailtoUrl(formData));
       }
     } catch {
-      // Graceful offline fallback
-      triggerMailtoFallback(formData);
-      setStatus("success");
+      setStatus("error");
+      setErrorMessage(
+        "We couldn't reach the delivery service. Your message is still here — retry or use a direct option below.",
+      );
+      setFallbackMailtoUrl(buildMailtoUrl(formData));
     }
-  };
-
-  const triggerMailtoFallback = (formData: FormData) => {
-    const name = formData.get("name") as string;
-    const email = formData.get("email") as string;
-    const message = formData.get("message") as string;
-
-    const subject = encodeURIComponent(
-      `[${selectedIntent}] Inquiry from ${name}`,
-    );
-    const body = encodeURIComponent(
-      `Hi Yousif,\n\n${message}\n\n---\nSender: ${name}\nEmail: ${email}\nTopic: ${selectedIntent}`,
-    );
-
-    window.location.href = `mailto:${portfolioData.identity.email}?subject=${subject}&body=${body}`;
   };
 
   return (
@@ -104,8 +144,11 @@ export default function ContactSection() {
       id="contact"
     >
       {/* Background ambient lighting */}
-      <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-        <div className="h-[300px] w-[300px] rounded-full bg-accent/5 blur-2xl sm:h-[420px] sm:w-[650px] sm:blur-[140px]" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+      >
+        <div className="h-[300px] w-[300px] rounded-full dark:bg-accent/5 blur-2xl sm:h-[420px] sm:w-[650px] sm:blur-[140px]" />
       </div>
 
       <div className="relative overflow-hidden rounded-2xl border border-border/80 bg-surface/70 p-5 sm:rounded-3xl sm:p-8 sm:backdrop-blur-xl md:p-12 lg:rounded-[2.5rem] lg:p-16">
@@ -119,13 +162,11 @@ export default function ContactSection() {
               </div>
 
               <h2 className="mt-4 text-2xl font-bold tracking-tight text-text-base sm:mt-5 sm:text-4xl md:text-5xl">
-                Let&apos;s build something durable.
+                {activeContact.headline}
               </h2>
 
               <p className="mt-3 max-w-md text-sm leading-relaxed text-text-muted sm:mt-5 sm:text-base">
-                Available for full-time backend and full-stack engineering
-                roles, technical contracting, and scalable product
-                architectures.
+                {activeContact.description}
               </p>
 
               {/* Status & Logistics Details */}
@@ -163,7 +204,7 @@ export default function ContactSection() {
               <button
                 type="button"
                 onClick={copyEmail}
-                className="group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-xs font-semibold text-accent-contrast shadow-[0_0_24px_rgba(217,184,255,0.25)] transition-opacity hover:opacity-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:w-auto sm:px-5 sm:py-3 sm:text-sm"
+                className="group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-xs font-semibold text-accent-contrast dark:shadow-[0_0_24px_rgba(217,184,255,0.25)] transition-opacity hover:opacity-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:w-auto sm:px-5 sm:py-3 sm:text-sm"
               >
                 {isCopied ? <Check size={16} /> : <Copy size={16} />}
                 <span>{isCopied ? "Email Copied!" : "Copy Email Address"}</span>
@@ -185,15 +226,7 @@ export default function ContactSection() {
                 rel="noreferrer"
                 className="group inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-surface-elevated/70 px-4 py-2.5 text-xs font-medium text-text-base transition-colors hover:border-accent hover:text-accent sm:w-auto sm:px-5 sm:py-3 sm:text-sm"
               >
-                {/* Precision-centered WhatsApp icon matching theme text-accent */}
-                <svg
-                  viewBox="0 0 448 512"
-                  fill="currentColor"
-                  className="h-4 w-4 text-accent transition-transform duration-200"
-                  aria-hidden="true"
-                >
-                  <path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z" />
-                </svg>
+                <WhatsAppIcon className="h-4 w-4 text-accent transition-transform duration-200" />
                 <span>WhatsApp</span>
                 <ArrowUpRight
                   size={14}
@@ -243,24 +276,36 @@ export default function ContactSection() {
                 </motion.div>
               ) : (
                 <form
+                  ref={formRef}
                   key="contact-form"
                   className="grid gap-4 sm:gap-5"
                   onSubmit={handleSendMessage}
                 >
+                  {/* Web3Forms zero-friction honeypot */}
+                  <input
+                    type="checkbox"
+                    name="botcheck"
+                    className="hidden"
+                    tabIndex={-1}
+                    aria-hidden="true"
+                    autoComplete="off"
+                  />
                   {/* Intent Filter Chips */}
                   <div>
                     <span id="inquiry-topic" className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-text-muted sm:text-xs sm:tracking-[0.2em]">
                       I&apos;m inquiring about
                     </span>
                     <div role="group" aria-labelledby="inquiry-topic" className="mt-2.5 flex flex-wrap gap-1.5 sm:mt-3 sm:gap-2">
-                      {INTENT_TAGS.map((tag) => {
+                      {activeContact.intentTags.map((tag) => {
                         const isSelected = selectedIntent === tag;
                         return (
                           <button
                             key={tag}
                             type="button"
                             aria-pressed={isSelected}
-                            onClick={() => setSelectedIntent(tag)}
+                            onClick={() =>
+                              setSelection({ key: contactKey, intent: tag })
+                            }
                             className={`rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors sm:px-3.5 sm:py-1.5 sm:text-xs ${
                               isSelected
                                 ? "border-accent bg-accent text-accent-contrast shadow-sm"
@@ -300,21 +345,87 @@ export default function ContactSection() {
 
                   {/* Message Field */}
                   <label className="grid gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-text-muted sm:gap-2 sm:text-xs sm:tracking-[0.16em]">
-                    Project or Role Details
+                    {activeContact.messageLabel}
                     <textarea
                       name="message"
                       required
                       rows={4}
-                      placeholder="Tell me about what you're building, scope, timelines, or specifications..."
+                      placeholder={activeContact.messagePlaceholder}
                       className="w-full resize-none rounded-xl border border-border/80 bg-canvas/80 p-3 font-sans text-xs text-text-base placeholder:font-normal placeholder:tracking-normal placeholder:text-text-muted/40 outline-none transition-colors focus:border-accent focus:bg-canvas focus:ring-1 focus:ring-accent/40 sm:p-4 sm:text-sm"
                     />
                   </label>
+
+                  {/* Honest Inline Error Banner */}
+                  {status === "error" && (
+                    <div
+                      role="alert"
+                      className="rounded-xl border border-red-500/40 bg-red-500/10 p-3.5 text-xs text-text-base sm:p-4"
+                    >
+                      <div className="flex items-start gap-2.5">
+                        <AlertCircle
+                          size={16}
+                          className="mt-0.5 shrink-0 text-red-500 dark:text-red-400"
+                          aria-hidden="true"
+                        />
+                        <div className="flex-1">
+                          <p className="font-semibold text-text-base">
+                            Couldn&apos;t send message
+                          </p>
+                          <p className="mt-1 leading-relaxed text-text-muted">
+                            {errorMessage}
+                          </p>
+                          <div className="mt-3 flex flex-wrap items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => formRef.current?.requestSubmit()}
+                              className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-[11px] font-semibold text-text-base transition-colors hover:border-accent hover:text-accent cursor-pointer"
+                            >
+                              <RotateCcw size={12} aria-hidden="true" />
+                              <span>Retry</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={copyEmail}
+                              className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-[11px] font-medium text-text-base transition-colors hover:border-accent hover:text-accent cursor-pointer"
+                            >
+                              {isCopied ? (
+                                <Check size={12} aria-hidden="true" />
+                              ) : (
+                                <Copy size={12} aria-hidden="true" />
+                              )}
+                              <span>
+                                {isCopied ? "Email Copied!" : "Copy Email"}
+                              </span>
+                            </button>
+                            <a
+                              href={whatsappUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-[11px] font-medium text-text-base transition-colors hover:border-accent hover:text-accent"
+                            >
+                              <WhatsAppIcon className="h-3 w-3 text-accent" />
+                              <span>WhatsApp</span>
+                            </a>
+                            {fallbackMailtoUrl && (
+                              <a
+                                href={fallbackMailtoUrl}
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-[11px] font-medium text-text-base transition-colors hover:border-accent hover:text-accent"
+                              >
+                                <Mail size={12} aria-hidden="true" />
+                                <span>Open Email Client</span>
+                              </a>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
 
                   {/* Submit CTA */}
                   <button
                     type="submit"
                     disabled={status === "submitting"}
-                    className="group inline-flex items-center justify-center gap-2 rounded-xl bg-accent py-3 text-xs font-semibold text-accent-contrast shadow-[0_0_24px_rgba(217,184,255,0.3)] transition-opacity hover:opacity-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-70 sm:py-3.5 sm:text-sm cursor-pointer"
+                    className="group inline-flex items-center justify-center gap-2 rounded-xl bg-accent py-3 text-xs font-semibold text-accent-contrast dark:shadow-[0_0_24px_rgba(217,184,255,0.3)] transition-opacity hover:opacity-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-70 sm:py-3.5 sm:text-sm cursor-pointer"
                   >
                     {status === "submitting" ? (
                       <>

@@ -5,6 +5,7 @@ export interface Project {
   title: string;
   category: ProjectCategory;
   impact: string;
+  technicalImpact?: string;
   stack: string[];
   image: string;
   imageLabel: string;
@@ -26,6 +27,16 @@ export interface SkillCategory {
   name: "Frontend" | "Backend" | "Databases" | "Dev Tools/Cloud";
   description: string;
   skills: string[];
+}
+
+export interface ContactPersonaCopy {
+  headline: string;
+  description: string;
+  messageLabel: string;
+  messagePlaceholder: string;
+  whatsappGreeting: string;
+  intentTags: readonly string[];
+  defaultIntent: string;
 }
 
 export interface PortfolioData {
@@ -69,6 +80,10 @@ export interface PortfolioData {
   };
   links: {
     tagline: string;
+  };
+  contact: {
+    showcase: ContactPersonaCopy;
+    technical: ContactPersonaCopy;
   };
   projects: Project[];
   experience: Experience[];
@@ -138,11 +153,46 @@ export const portfolioData: PortfolioData = {
   links: {
     tagline: "Your digital partner — from idea to launch.",
   },
+  contact: {
+    showcase: {
+      headline: "Let's bring your idea to life.",
+      description:
+        "Tell me about your business or website idea. I handle everything from design to launch — no technical jargon required.",
+      messageLabel: "Tell Me About Your Project",
+      messagePlaceholder:
+        "Share a bit about your business, what you'd like to build, and any timeline you have in mind...",
+      whatsappGreeting: "Hi Yousif, I'd love to discuss a project idea.",
+      intentTags: [
+        "Start a Project",
+        "E-Commerce Store",
+        "Landing Page",
+        "General Inquiry",
+      ],
+      defaultIntent: "Start a Project",
+    },
+    technical: {
+      headline: "Let's build something durable.",
+      description:
+        "Available for full-time backend and full-stack engineering roles, technical contracting, and scalable product architectures.",
+      messageLabel: "Project or Role Details",
+      messagePlaceholder:
+        "Tell me about what you're building, scope, timelines, or specifications...",
+      whatsappGreeting: "Hi Yousif, I'd like to discuss a project / role.",
+      intentTags: [
+        "Full-Time Role",
+        "Contract / MVP",
+        "Backend Architecture",
+        "General Inquiry",
+      ],
+      defaultIntent: "Full-Time Role",
+    },
+  },
   projects: [
     {
       id: "grabit-marketplace",
       title: "Grabit",
       category: "Full-Stack",
+      caseStudySlug: "grabit",
       impact:
         "A complete online store where customers can browse products, save favorites, apply discount coupons, and check out securely—complete with order tracking and easy product management.",
       stack: [

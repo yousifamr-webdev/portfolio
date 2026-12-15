@@ -2,19 +2,17 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   BriefcaseBusiness,
   Compass,
-  Menu,
   Moon,
   RefreshCw,
   Sun,
   Terminal,
-  X,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { usePersona } from "../../context/PersonaContext";
 import { useTheme } from "../../context/ThemeContext";
 import { getNavigationLinks } from "../../data/navigation";
-import { springTransition } from "../../utils/motion";
+import { snappyPillSpring, springTransition } from "../../utils/motion";
 import { scrollToElement } from "../../utils/scroll";
 import { PersonalLogo } from "../ui/Logo";
 import { HamburgerButton } from "../ui/HamburgerButton";
@@ -142,10 +140,10 @@ export default function Navbar() {
 
   const CurrentPersonaIcon = persona
     ? personaConfig[persona].icon
-    : Terminal;
+    : RefreshCw;
   const currentPersonaLabel = persona
     ? personaConfig[persona].label
-    : "Explorer";
+    : null;
 
   return (
     <header className="sticky top-0 z-40 w-full">
@@ -215,7 +213,7 @@ export default function Navbar() {
                         transition={
                           isCaseStudy
                             ? { duration: 0 }
-                            : { type: "spring", stiffness: 350, damping: 30 }
+                            : snappyPillSpring
                         }
                         className="absolute inset-0 rounded-full border border-border bg-surface-elevated shadow-sm"
                       />
@@ -236,10 +234,18 @@ export default function Navbar() {
                 className="group hidden items-center gap-2.5 rounded-full border border-border/70 bg-surface/60 py-1.5 pl-3 pr-3 text-xs sm:backdrop-blur-md transition-colors hover:border-accent hover:bg-surface-elevated sm:flex"
               >
                 <span className="text-text-muted">
-                  Mode:{" "}
-                  <strong className="font-semibold text-text-base">
-                    {currentPersonaLabel}
-                  </strong>
+                  {currentPersonaLabel ? (
+                    <>
+                      Mode:{" "}
+                      <strong className="font-semibold text-text-base">
+                        {currentPersonaLabel}
+                      </strong>
+                    </>
+                  ) : (
+                    <strong className="font-semibold text-text-base">
+                      Switch View
+                    </strong>
+                  )}
                 </span>
                 <div className="flex h-5 w-5 items-center justify-center rounded-full bg-surface text-text-muted transition-colors group-hover:text-accent">
                   <RefreshCw
@@ -327,15 +333,25 @@ export default function Navbar() {
                   <div className="flex items-center gap-2.5">
                     <CurrentPersonaIcon size={16} className="text-accent" />
                     <span>
-                      Viewing as:{" "}
-                      <strong className="font-semibold text-accent">
-                        {currentPersonaLabel}
-                      </strong>
+                      {currentPersonaLabel ? (
+                        <>
+                          Viewing as:{" "}
+                          <strong className="font-semibold text-accent">
+                            {currentPersonaLabel}
+                          </strong>
+                        </>
+                      ) : (
+                        <strong className="font-semibold text-accent">
+                          Switch View
+                        </strong>
+                      )}
                     </span>
                   </div>
-                  <span className="text-xs uppercase tracking-wider text-text-muted">
-                    Change
-                  </span>
+                  {currentPersonaLabel && (
+                    <span className="text-xs uppercase tracking-wider text-text-muted">
+                      Change
+                    </span>
+                  )}
                 </motion.button>
               </div>
           </motion.div>
