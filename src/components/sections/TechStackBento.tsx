@@ -7,6 +7,7 @@ import {
   Terminal,
 } from "lucide-react";
 import { portfolioData } from "../../data/portfolioData";
+import { SectionEyebrow } from "../ui/SectionEyebrow";
 
 const iconMap: Record<string, typeof Code2> = {
   Frontend: Code2,
@@ -41,9 +42,7 @@ export default function TechStackBento() {
 
       {/* Header */}
       <div className="relative z-10 flex flex-col items-start">
-        <div className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-surface-elevated/60 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-accent sm:backdrop-blur-sm sm:px-3.5 sm:py-1.5 sm:text-xs sm:tracking-[0.24em]">
-          <span>Toolkit &amp; Architecture</span>
-        </div>
+        <SectionEyebrow>Toolkit &amp; Architecture</SectionEyebrow>
 
         <h2 className="mt-3 text-2xl font-bold tracking-tight text-text-base sm:mt-4 sm:text-4xl md:text-5xl">
           A stack that stays useful.

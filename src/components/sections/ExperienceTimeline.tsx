@@ -1,6 +1,7 @@
 // src/components/sections/ExperienceTimeline.tsx
 import { motion } from "framer-motion";
 import { portfolioData } from "../../data/portfolioData";
+import { SectionEyebrow } from "../ui/SectionEyebrow";
 
 export default function ExperienceTimeline() {
   return (
@@ -10,9 +11,7 @@ export default function ExperienceTimeline() {
     >
       {/* Header */}
       <div className="flex flex-col items-start">
-        <div className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-surface-elevated/60 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.24em] text-accent sm:backdrop-blur-sm">
-          <span>Track Record</span>
-        </div>
+        <SectionEyebrow>Track Record</SectionEyebrow>
 
         <h2 className="mt-4 text-2xl font-bold tracking-tight text-text-base sm:text-4xl md:text-5xl">
           The work behind the work.

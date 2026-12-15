@@ -9,6 +9,7 @@ import { Fragment, type MouseEvent } from "react";
 import { portfolioData } from "../../data/portfolioData";
 import { springTransition } from "../../utils/motion";
 import { scrollToElement } from "../../utils/scroll";
+import { SectionEyebrow } from "../ui/SectionEyebrow";
 
 export default function ClientHero() {
   const { showcase } = portfolioData;
@@ -71,9 +72,7 @@ export default function ClientHero() {
           className="flex flex-col items-start"
         >
           {/* Eyebrow */}
-          <div className="inline-flex items-center gap-2.5 rounded-full border border-border/80 bg-surface-elevated/60 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.24em] text-accent sm:backdrop-blur-sm">
-            <span>{showcase.eyebrow}</span>
-          </div>
+          <SectionEyebrow>{showcase.eyebrow}</SectionEyebrow>
 
           {/* Value Proposition Headline */}
           <h1 className="mt-5 text-3xl font-bold leading-[1.1] tracking-tight text-text-base sm:text-5xl md:text-[3.4rem] lg:text-[3.4rem]">

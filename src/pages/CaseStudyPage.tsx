@@ -2,6 +2,7 @@ import { ArrowDownLeft, ArrowUpRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { MobileCaseStudyNav } from "../components/case-study/MobileCaseStudyNav";
+import { SectionEyebrow } from "../components/ui/SectionEyebrow";
 import {
   getCaseStudy,
   type CaseStudySection,
@@ -124,9 +125,7 @@ function CaseStudyBodySection({
 function CaseStudyNotFound() {
   return (
     <main className="relative z-10 mx-auto flex min-h-[65vh] max-w-3xl flex-col items-center justify-center px-6 py-20 text-center">
-      <span className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-surface-elevated/60 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-accent sm:backdrop-blur-sm">
-        Case Study
-      </span>
+      <SectionEyebrow>Case Study</SectionEyebrow>
       <h1 className="mt-5 text-3xl font-bold tracking-tight text-text-base sm:text-5xl">
         Case study not found
       </h1>
@@ -225,9 +224,7 @@ export default function CaseStudyPage({ slug }: { slug: string }) {
           </Link>
 
           <div className="mt-8 rounded-2xl border border-border/80 bg-surface/60 p-5 sm:backdrop-blur-md sm:rounded-3xl sm:p-8 lg:p-12">
-            <span className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-surface-elevated/60 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-accent sm:backdrop-blur-sm">
-              Case Study
-            </span>
+            <SectionEyebrow>Case Study</SectionEyebrow>
             <h1 className="mt-5 max-w-4xl text-3xl font-bold tracking-tight text-text-base sm:text-5xl md:text-6xl">
               {caseStudy.title}
             </h1>

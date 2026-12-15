@@ -10,6 +10,7 @@ import type { MouseEvent } from "react";
 import { portfolioData } from "../../data/portfolioData";
 import { springTransition } from "../../utils/motion";
 import { scrollToElement } from "../../utils/scroll";
+import { SectionEyebrow } from "../ui/SectionEyebrow";
 
 export default function RecruiterHero() {
   const shouldReduceMotion = useReducedMotion();
@@ -55,9 +56,7 @@ export default function RecruiterHero() {
       <div className="relative grid items-center gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
         {/* Left Column: Role & Hiring Conversion Actions */}
         <motion.div {...leftAnimation} className="flex flex-col items-start">
-          <div className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-surface-elevated/60 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-accent sm:backdrop-blur-sm">
-            <span>{recruiter.eyebrow}</span>
-          </div>
+          <SectionEyebrow>{recruiter.eyebrow}</SectionEyebrow>
 
           <h1
             id="recruiter-hero-heading"

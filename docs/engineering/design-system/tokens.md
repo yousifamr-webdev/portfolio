@@ -34,7 +34,7 @@ The portfolio intentionally uses Tailwind's default system font stacks (`font-sa
 | **Display / Hero H1** | `text-3xl sm:text-5xl md:text-[3.4rem]` or `text-[clamp(2.5rem,6vw,4.5rem)] font-bold leading-[1.05–1.1] tracking-tight` | Primary hero headlines |
 | **Section H2** | `text-2xl sm:text-4xl md:text-5xl font-bold tracking-tight text-text-base` | Major section titles |
 | **Card / Item H3** | `text-lg sm:text-xl md:text-2xl font-bold tracking-tight text-text-base` | Project, skill category, timeline titles |
-| **Eyebrow Pill** | `text-[11px] sm:text-xs font-semibold uppercase tracking-[0.2em–0.24em] text-accent` | Section & hero category badges |
+| **Section Eyebrow** | `SectionEyebrow` (`src/components/ui/SectionEyebrow.tsx`): `h-3.5 w-[2px] rounded-full bg-accent` vertical accent bar + `text-[11px] sm:text-xs font-semibold uppercase tracking-[0.2em–0.24em] text-accent` | Hero, section & case-study eyebrow labels (no rounded pill box) |
 | **Body Copy** | `text-sm sm:text-base leading-relaxed sm:leading-8 text-text-muted` | Descriptions and summaries |
 | **Monospace Metadata** | `font-mono text-xs font-medium text-text-muted` | Section indices (`01`, `02`), timeline dates, counters |
 | **Brand Wordmark** | `uppercase tracking-[0.32em–0.42em] [word-spacing:-0.22em]` | `YOUSIF AMR` / `Web Development` lockup |
