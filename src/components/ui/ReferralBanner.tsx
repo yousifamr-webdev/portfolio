@@ -8,9 +8,11 @@ const MARQUEE_REPEAT_COUNT = 4;
 
 function MarqueeItem({
   referralCode,
+  discountPercent,
   isHidden,
 }: {
   referralCode: string;
+  discountPercent: number;
   isHidden?: boolean;
 }) {
   return (
@@ -27,8 +29,10 @@ function MarqueeItem({
         ·
       </span>
       <span className="text-text-muted">
-        <strong className="font-semibold text-text-base">10% off</strong> your
-        first project
+        <strong className="font-semibold text-text-base">
+          {discountPercent}% off
+        </strong>{" "}
+        your first project
       </span>
       <span className="pl-4 text-text-muted opacity-40" aria-hidden="true">
         •
@@ -38,12 +42,22 @@ function MarqueeItem({
 }
 
 export default function ReferralBanner() {
-  const { referralCode, isBannerDismissed, dismissBanner } = useReferral();
+  const {
+    referralCode,
+    referralDiscountPercent,
+    isBannerDismissed,
+    dismissBanner,
+  } = useReferral();
   const { view } = usePersona();
   const location = useLocation();
   const navigate = useNavigate();
 
-  if (!referralCode || isBannerDismissed || view !== "VIEW_SHOWCASE") {
+  if (
+    !referralCode ||
+    referralDiscountPercent === null ||
+    isBannerDismissed ||
+    view !== "VIEW_SHOWCASE"
+  ) {
     return null;
   }
 
@@ -70,7 +84,7 @@ export default function ReferralBanner() {
         <button
           type="button"
           onClick={handleClaim}
-          aria-label={`Referral applied (${referralCode}): 10% off your first project. Jump to contact section to claim.`}
+          aria-label={`Referral applied (${referralCode}): ${referralDiscountPercent}% off your first project. Jump to contact section to claim.`}
           className="relative flex h-full min-w-0 flex-1 items-center overflow-hidden text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent cursor-pointer"
         >
           <span className="referral-marquee-track items-center whitespace-nowrap">
@@ -80,6 +94,7 @@ export default function ReferralBanner() {
                 <MarqueeItem
                   key={`a-${index}`}
                   referralCode={referralCode}
+                  discountPercent={referralDiscountPercent}
                   isHidden={index > 0}
                 />
               ))}
@@ -90,6 +105,7 @@ export default function ReferralBanner() {
                 <MarqueeItem
                   key={`b-${index}`}
                   referralCode={referralCode}
+                  discountPercent={referralDiscountPercent}
                   isHidden
                 />
               ))}

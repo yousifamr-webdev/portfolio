@@ -12,6 +12,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { usePersona } from "./PersonaContext";
 import {
   clearStoredReferral,
+  getReferralDiscountPercent,
   readBannerDismissed,
   readStoredReferral,
   sanitizeReferralCode,
@@ -21,6 +22,7 @@ import {
 
 interface ReferralContextValue {
   referralCode: string | null;
+  referralDiscountPercent: number | null;
   isBannerDismissed: boolean;
   applyReferralCode: (rawCode: string) => string | null;
   clearReferralCode: () => void;
@@ -130,9 +132,15 @@ export function ReferralProvider({ children }: { children: ReactNode }) {
     setIsBannerDismissed(true);
   }, []);
 
+  const referralDiscountPercent = useMemo(
+    () => getReferralDiscountPercent(referralCode),
+    [referralCode],
+  );
+
   const value = useMemo(
     () => ({
       referralCode,
+      referralDiscountPercent,
       isBannerDismissed,
       applyReferralCode,
       clearReferralCode,
@@ -144,6 +152,7 @@ export function ReferralProvider({ children }: { children: ReactNode }) {
       dismissBanner,
       isBannerDismissed,
       referralCode,
+      referralDiscountPercent,
     ],
   );
 

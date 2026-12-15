@@ -28,7 +28,12 @@ type FormStatus = "idle" | "submitting" | "success" | "error";
 
 export default function ContactSection() {
   const { view } = usePersona();
-  const { referralCode, applyReferralCode, clearReferralCode } = useReferral();
+  const {
+    referralCode,
+    referralDiscountPercent,
+    applyReferralCode,
+    clearReferralCode,
+  } = useReferral();
   const contactKey: ContactViewKey =
     view === "VIEW_SHOWCASE" ? "showcase" : "technical";
   const isShowcase = contactKey === "showcase";
@@ -400,26 +405,27 @@ export default function ContactSection() {
                   {/* Client-View Referral Code Fallback / Applied Indicator */}
                   {isShowcase && (
                     <div className="text-xs">
-                      {activeReferralCode ? (
-                        <div className="flex items-center justify-between gap-2 rounded-xl border border-accent/30 bg-accent/5 px-3 py-2">
-                          <span className="inline-flex items-center gap-1.5 text-text-muted">
+                      {activeReferralCode && referralDiscountPercent !== null ? (
+                        <div className="flex items-center justify-between gap-2 py-0.5">
+                          <span className="inline-flex min-w-0 items-center gap-1.5 text-text-muted">
                             <Tag
-                              size={13}
+                              size={12}
                               className="shrink-0 text-accent"
                               aria-hidden="true"
                             />
-                            <span>Referral code</span>
                             <strong className="font-mono font-semibold text-accent">
                               {activeReferralCode}
                             </strong>
-                            <span>applied</span>
+                            <span aria-hidden="true">·</span>
+                            <span>{referralDiscountPercent}% off</span>
                           </span>
                           <button
                             type="button"
                             onClick={clearReferralCode}
-                            className="text-[11px] font-medium text-text-muted transition-colors hover:text-text-base focus:outline-none focus-visible:underline cursor-pointer"
+                            aria-label="Remove referral code"
+                            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-text-muted transition-colors hover:bg-surface-elevated hover:text-text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer"
                           >
-                            Remove
+                            <X size={13} aria-hidden="true" />
                           </button>
                         </div>
                       ) : isReferralInputOpen ? (

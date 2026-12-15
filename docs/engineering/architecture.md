@@ -73,7 +73,7 @@ flowchart TD
     │   ├── portfolioData.ts         # Primary typed content source
     │   ├── caseStudies.ts           # Case study articles (portfolio & grabit slugs grounded in confirmed docs/repos)
     │   ├── navigation.ts            # Persona-aware navbar/footer links
-    │   └── referrals.ts             # Static allowlist of active client referral codes (P008)
+    │   └── referrals.ts             # Static map of active client referral codes & discount % (P008)
     ├── pages/
     │   ├── PortfolioHome.tsx        # Main portfolio page (Hero + 4 sections)
     │   ├── LinksPage.tsx            # Standalone /links promo reel & bio page

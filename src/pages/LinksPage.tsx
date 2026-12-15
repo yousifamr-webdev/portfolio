@@ -49,7 +49,7 @@ function FacebookOutlineIcon({ className = "h-5 w-5" }: { className?: string }) 
 
 function LinksPage() {
   const { selectPersona } = usePersona();
-  const { referralCode } = useReferral();
+  const { referralCode, referralDiscountPercent } = useReferral();
   const [isReelOpen, setIsReelOpen] = useState(false);
   const modalVideoRef = useRef<HTMLVideoElement | null>(null);
   const { identity } = portfolioData;
@@ -165,13 +165,13 @@ function LinksPage() {
             </p>
           </header>
 
-          {referralCode && (
+          {referralCode && referralDiscountPercent !== null && (
             <div
               role="status"
-              className="mx-auto inline-flex items-center gap-1.5 rounded-full border border-accent/40 bg-surface/80 px-3 py-1 text-xs font-medium text-text-base backdrop-blur-sm"
+              className="mx-auto inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-text-base"
             >
               <Tag className="h-3 w-3 shrink-0 text-accent" aria-hidden="true" />
-              <span>10% off applied</span>
+              <span>{referralDiscountPercent}% off applied</span>
               <span className="text-text-muted" aria-hidden="true">
                 ·
               </span>

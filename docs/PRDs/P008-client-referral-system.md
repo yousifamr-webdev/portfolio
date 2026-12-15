@@ -17,12 +17,12 @@ Referrals and payouts (referrer commission of 10% of the amount actually paid, m
 ## 2. Confirmed Decisions
 
 1. **Client Offer & Understated Framing**:
-   - Referred clients receive **10% off** their first project (no bundled "freebie" like basic SEO, keeping the positioning confident and credible for high-value clients).
+   - Standard friend referral codes give **10% off** the client's first project; high-profile VIP referrals (`VIP20`) give **20% off** (no bundled "freebie" like basic SEO, keeping the positioning confident and credible for high-value clients).
    - **Never visible publicly**: Visitors without an active referral code—and visitors in `VIEW_TECHNICAL` (Recruiter view)—must never see any discount copy or referral banner.
-2. **Code Format, Static Allowlist & Generic Banner**:
-   - Codes follow a readable friend-name + number convention (e.g., `AHMED10`, `KENZY10`, `AHMED42`).
-   - Valid codes are maintained in a plain static allowlist (`src/data/referrals.ts`). Input is trimmed and uppercased before matching; unknown or arbitrary codes (e.g., `?ref=lmao`) are silently ignored on URL load and rejected with an inline error in the manual contact-form fallback.
-   - No backend, database, or friend-name map: valid codes render a generic confirmation banner (`Referral applied (<CODE>) · 10% off your first project`).
+2. **Code Format, Static Discount Map & Generic Banner**:
+   - Codes follow a readable name/tier + discount convention (e.g., `BESHOY10`, `AHMAD10`, `KENZY10`, `YAHIA10`, `ARSANY10`, `HASSAN10` at 10%, and `VIP20` at 20%).
+   - Valid codes and their discount percentages are maintained in a static typed map (`src/data/referrals.ts`). Input is trimmed and uppercased before matching; unknown or arbitrary codes (e.g., `?ref=lmao`) are silently ignored on URL load and rejected with an inline error in the manual contact-form fallback.
+   - No backend, database, or friend-name map: valid codes render a generic confirmation banner (`Referral applied (<CODE>) · <X>% off your first project`) and `/links` pill (`<X>% off applied · <CODE>`), while WhatsApp & Web3Forms keep attribution clean as `Referral code: <CODE>`.
 3. **Global URL Capture, Clean URL & 30-Day Persistence**:
    - `?ref=<CODE>` is captured on any route, supporting both `yousifamr.com/?ref=<CODE>` and `yousifamr.com/links?ref=<CODE>`.
    - Once captured, `?ref=` is stripped from the browser URL bar (preserving any other query params/hash).
@@ -45,7 +45,7 @@ Referrals and payouts (referrer commission of 10% of the amount actually paid, m
 
 ## 3. Current Implementation & Observed Drift
 
-- **Implemented in**: `src/data/referrals.ts`, `src/utils/referral.ts`, `src/context/ReferralContext.tsx`, `src/components/ui/ReferralBanner.tsx`, `src/App.tsx`, `src/components/navigation/Navbar.tsx`, `src/index.css`, `src/pages/LinksPage.tsx`, `src/components/sections/ContactSection.tsx` (completed via [TA023](../engineering/tasks/TA023-add-referral-state-and-url-capture.md), [TA024](../engineering/tasks/TA024-add-referral-banner-and-links-pill.md), [TA025](../engineering/tasks/TA025-integrate-referral-into-contact-form-and-whatsapp.md), [TA026](../engineering/tasks/TA026-add-referral-code-allowlist.md), and [TA027](../engineering/tasks/TA027-redesign-referral-banner-sticky-marquee.md)).
+- **Implemented in**: `src/data/referrals.ts`, `src/utils/referral.ts`, `src/context/ReferralContext.tsx`, `src/components/ui/ReferralBanner.tsx`, `src/App.tsx`, `src/components/navigation/Navbar.tsx`, `src/index.css`, `src/pages/LinksPage.tsx`, `src/components/sections/ContactSection.tsx` (completed via [TA023](../engineering/tasks/TA023-add-referral-state-and-url-capture.md), [TA024](../engineering/tasks/TA024-add-referral-banner-and-links-pill.md), [TA025](../engineering/tasks/TA025-integrate-referral-into-contact-form-and-whatsapp.md), [TA026](../engineering/tasks/TA026-add-referral-code-allowlist.md), [TA027](../engineering/tasks/TA027-redesign-referral-banner-sticky-marquee.md), [TA030](../engineering/tasks/TA030-fix-links-referral-first-click-navigation.md), and [TA031](../engineering/tasks/TA031-support-per-code-referral-discounts-and-vip20.md)).
 - **SEO & GEO/AIO Exclusion Verified**: Prerendered HTML (`dist/index.html`, `dist/links/index.html`) and `dist/llms.txt` contain zero referral or discount copy.
 
 ---

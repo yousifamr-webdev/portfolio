@@ -1,4 +1,4 @@
-import { VALID_REFERRAL_CODES } from "../data/referrals";
+import { REFERRAL_DISCOUNTS } from "../data/referrals";
 
 export const REFERRAL_STORAGE_KEY = "portfolio-referral";
 export const REFERRAL_DISMISSED_KEY = "portfolio-referral-banner-dismissed";
@@ -6,10 +6,16 @@ export const REFERRAL_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
 const REFERRAL_CODE_PATTERN = /^[A-Z0-9_-]{2,20}$/;
 
-const VALID_REFERRAL_CODE_SET = new Set(
-  VALID_REFERRAL_CODES.map((code) => code.trim().toUpperCase()).filter((code) =>
-    REFERRAL_CODE_PATTERN.test(code),
-  ),
+const VALID_REFERRAL_DISCOUNT_MAP = new Map<string, number>(
+  Object.entries(REFERRAL_DISCOUNTS)
+    .map(([code, discount]) => [code.trim().toUpperCase(), discount] as const)
+    .filter(
+      ([code, discount]) =>
+        REFERRAL_CODE_PATTERN.test(code) &&
+        Number.isFinite(discount) &&
+        discount > 0 &&
+        discount <= 100,
+    ),
 );
 
 interface StoredReferral {
@@ -21,7 +27,15 @@ export function sanitizeReferralCode(raw: string | null | undefined): string | n
   if (!raw) return null;
   const normalized = raw.trim().toUpperCase();
   if (!REFERRAL_CODE_PATTERN.test(normalized)) return null;
-  return VALID_REFERRAL_CODE_SET.has(normalized) ? normalized : null;
+  return VALID_REFERRAL_DISCOUNT_MAP.has(normalized) ? normalized : null;
+}
+
+export function getReferralDiscountPercent(
+  code: string | null | undefined,
+): number | null {
+  const sanitized = sanitizeReferralCode(code);
+  if (!sanitized) return null;
+  return VALID_REFERRAL_DISCOUNT_MAP.get(sanitized) ?? null;
 }
 
 export function readStoredReferral(now: number = Date.now()): string | null {
