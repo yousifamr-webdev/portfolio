@@ -9,9 +9,9 @@ description: >-
   assumptions whenever issues or drifts appear, verifies via CLI builds and browser
   checks for UI tasks, audits and syncs all affected guiding documents (PRDs, TDRs,
   READMEs, architecture, database, design system, and governance docs) so none sit
-  stale, syncs task status, and keeps git clean of automatic commits. Activate ONLY
-  when the user explicitly invokes /implement-task or names a specific TAXXX task to
-  implement.
+  stale, syncs task status, and keeps git clean of automatic commits. Invoke
+  automatically whenever implementing a planned TAXXX task (as well as when the user
+  explicitly invokes /implement-task).
 ---
 
 # Implement Task (`implement-task`)
@@ -20,7 +20,7 @@ Execute a single `Ready` `TAXXX` engineering task from `docs/engineering/tasks/`
 
 ## Strict Boundaries
 
-- **Single task & explicit activation**: Implement strictly **one** `TAXXX` task per invocation. Activate only when the user explicitly invokes `/implement-task` or names a specific `TAXXX` task to implement. If no task ID is provided, ask the user which `Ready` (or paused `In Progress`) `TAXXX` task to implement and stop.
+- **Single task & automatic activation**: Implement strictly **one** `TAXXX` task per invocation. Invoke automatically whenever implementing a planned `TAXXX` task (or when the user explicitly invokes `/implement-task`). If no task ID is provided, ask the user which `Ready` (or paused `In Progress`) `TAXXX` task to implement and stop.
 - **`Ready` status gate**: Only tasks with `Status: Ready` may begin implementation (`Status: In Progress` is allowed **only** when resuming a paused task after confirming current working-tree state). Hard-block `Draft`, `Done`, and `Cancelled` tasks.
 - **Dependencies gate**: If any `TAXXX` task listed under `Dependencies` is not `Done`, **hard-stop**, report the blocking tasks and their statuses, and require explicit user confirmation before proceeding out of order.
 - **Zero assumptions & business-case fidelity**: Implement strictly in alignment with `## What`, `## Why` (business case), `### Guardrails`, `docs/engineering/architecture.md`, `docs/engineering/database.md`, `docs/engineering/design-system/*`, and confirmed `docs/PRDs/` + `docs/TDRs/`. Never invent copy, UX behavior, schemas, or silent workarounds, and never silently override locked `Confirmed` PRD/TDR decisions.

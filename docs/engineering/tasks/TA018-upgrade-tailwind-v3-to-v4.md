@@ -61,7 +61,7 @@ The portfolio currently runs Tailwind CSS `3.4.17` alongside Vite 8 (`8.2.2`). `
 ## Open Questions
 
 *(Added after reverting the initial v4 attempt on 2026-12-15)*
-- In Tailwind CSS v3, hex CSS variables (`var(--bg-surface)`, `var(--accent)`, `var(--border-color)`) could not resolve `/opacity` modifiers, so ~116 pre-existing `/opacity` classes (`bg-surface/60`, `bg-surface-elevated/50`, `border-border/80`, `dark:bg-accent/5`, `dark:bg-accent/10`, `dark:bg-accent/20`, etc.) rendered as solid/inert in v3. Upgrading to Tailwind v4 activates all 116 via `color-mix(in oklab, ...)` at once, visibly changing card translucency, tinted borders, and ambient purple glows.
+- In Tailwind CSS v3, hex CSS variables (`var(--bg-surface)`, `var(--accent)`, `var(--border-color)`) could not resolve `/opacity` modifiers, so ~116+ pre-existing `/opacity` classes (`bg-surface/60`, `bg-surface-elevated/50`, `border-border/80`, `dark:bg-accent/5`, `dark:bg-accent/10`, `dark:bg-accent/20`, plus referral UI classes in `ReferralBanner.tsx`, `ContactSection.tsx`, and `LinksPage.tsx`) rendered as solid/inert in v3. Upgrading to Tailwind v4 activates all of them via `color-mix(in oklab, ...)` at once, visibly changing card translucency, tinted borders, and ambient purple glows.
 - Before re-attempting `TA018`, which pre-existing `/opacity` classes should be:
   1. **Removed** (e.g., ambient `dark:bg-accent/*` radial glow layers),
   2. **Made solid** (e.g., `bg-surface/60` → `bg-surface`, `bg-surface-elevated/50` → `bg-surface-elevated`), or
