@@ -52,52 +52,60 @@ export function ReferralProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  // Capture ?ref= query parameter on any route, persist, clean URL, and bypass intro on /
+  // Capture ?ref= synchronously before paint so IntroOverlay never flashes on /?ref=
   useIsomorphicLayoutEffect(() => {
     if (!location.search) return;
 
     const params = new URLSearchParams(location.search);
     if (!params.has("ref")) return;
 
-    const rawRef = params.get("ref");
-    const sanitized = sanitizeReferralCode(rawRef);
+    const sanitized = sanitizeReferralCode(params.get("ref"));
+    if (!sanitized) return;
 
-    if (sanitized) {
-      writeStoredReferral(sanitized);
-      setReferralCode(sanitized);
-      writeBannerDismissed(false);
-      setIsBannerDismissed(false);
+    writeStoredReferral(sanitized);
+    setReferralCode(sanitized);
+    writeBannerDismissed(false);
+    setIsBannerDismissed(false);
 
-      // Landing on / with a valid referral link skips IntroOverlay into Client view
-      const isHomeRoute =
-        location.pathname === "/" ||
-        (!location.pathname.startsWith("/case-study/") &&
-          location.pathname !== "/links" &&
-          location.pathname !== "/links/");
+    // Landing on / with a valid referral link skips IntroOverlay into Client view
+    const isHomeRoute =
+      location.pathname === "/" ||
+      (!location.pathname.startsWith("/case-study/") &&
+        location.pathname !== "/links" &&
+        location.pathname !== "/links/");
 
-      if (isHomeRoute && persona === null) {
-        selectPersona("client");
-      }
-
-      params.delete("ref");
-      const nextSearch = params.toString();
-      navigate(
-        {
-          pathname: location.pathname,
-          search: nextSearch ? `?${nextSearch}` : "",
-          hash: location.hash,
-        },
-        { replace: true, state: location.state },
-      );
+    if (isHomeRoute && persona === null) {
+      selectPersona("client");
     }
+  }, [location.pathname, location.search, persona, selectPersona]);
+
+  // Strip ?ref= in useEffect (after BrowserRouter's useLayoutEffect attaches history.listen)
+  // and exclude persona from deps so persona selection on /links never cancels Link navigation.
+  useEffect(() => {
+    if (!location.search) return;
+
+    const params = new URLSearchParams(location.search);
+    if (!params.has("ref")) return;
+
+    const sanitized = sanitizeReferralCode(params.get("ref"));
+    if (!sanitized) return;
+
+    params.delete("ref");
+    const nextSearch = params.toString();
+    navigate(
+      {
+        pathname: location.pathname,
+        search: nextSearch ? `?${nextSearch}` : "",
+        hash: location.hash,
+      },
+      { replace: true, state: location.state },
+    );
   }, [
     location.hash,
     location.pathname,
     location.search,
     location.state,
     navigate,
-    persona,
-    selectPersona,
   ]);
 
   const applyReferralCode = useCallback((rawCode: string): string | null => {
