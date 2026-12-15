@@ -52,7 +52,7 @@ Each PRD owns one independent product decision and tracks its unresolved assumpt
 | **P004** | [Projects Showcase & Interactive Gallery](./PRDs/P004-projects-showcase-and-interactive-gallery.md) | `Confirmed` | Asymmetric Bento project grid, category filters, featured project focus, and interactive lightbox gallery modal. |
 | **P005** | [Frictionless Contact & Lead Capture](./PRDs/P005-frictionless-contact-and-lead-capture.md) | `Confirmed` | Multi-channel contact (in-site form, copy email, phone, WhatsApp) minimizing friction and social anxiety. |
 | **P006** | [Links Bio & Promo Reel Page (`/links`)](./PRDs/P006-links-bio-and-promo-reel-page.md) | `Confirmed` | Mobile-first social bio landing page with looping promo reel, fullscreen player, direct client-view CTA, and contact shortcuts. |
-| **P007** | [Case Studies System (`/case-study/:slug`)](./PRDs/P007-case-studies-system.md) | `Confirmed` | Deep-dive project writeup system for the portfolio and future projects; current `portfolio` content is explicitly marked outdated. |
+| **P007** | [Case Studies System (`/case-study/:slug`)](./PRDs/P007-case-studies-system.md) | `Confirmed` | Deep-dive hybrid case study system with desktop/mobile TOC; `portfolio` (`TA016`) and `grabit` (`TA017`) case studies authored and prerendered. |
 
 ---
 

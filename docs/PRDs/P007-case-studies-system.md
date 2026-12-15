@@ -10,8 +10,6 @@
 
 Short project cards on the homepage are intentionally scannable, which means they cannot tell the full engineering or product story behind flagship work. The Case Studies system provides dedicated long-form pages (`/case-study/:slug`) where interested recruiters or clients can explore architecture, decisions, trade-offs, and outcomes in depth.
 
-> **IMPORTANT WARNING**: The existing `portfolio` case study content in `src/data/caseStudies.ts` is **outdated and incomplete**. It MUST NOT be treated as an authoritative source of project decisions. All authoritative decisions live in `docs/PRDs/` and `docs/TDRs/`.
-
 ---
 
 ## 2. Confirmed Decisions
@@ -41,11 +39,13 @@ Short project cards on the homepage are intentionally scannable, which means the
 
 ## 3. Current Implementation & Observed Drift
 
-- **Implemented in**: `src/pages/CaseStudyPage.tsx`, `src/data/caseStudies.ts`, `src/utils/seo.ts`, `scripts/prerender.mjs`.
+- **Implemented in**: `src/pages/CaseStudyPage.tsx`, `src/components/case-study/MobileCaseStudyNav.tsx`, `src/data/caseStudies.ts`, `src/utils/seo.ts`, `scripts/prerender.mjs`.
+- **Implemented enhancements**:
+  - Mobile/tablet (`lg:hidden`) floating TOC drawer + Back-to-top bar, `scrollToElement()` adoption, and slug-change `activeSection` reset implemented by `TA015`.
 - **Observed drift (do not edit yet)**:
-  - Only one slug (`portfolio`) exists today, and its content in `src/data/caseStudies.ts` is **outdated**.
-  - `scripts/prerender.mjs` and `public/sitemap.xml` hardcode `/case-study/portfolio` instead of dynamically iterating over all registered slugs in `caseStudies.ts`.
-  - When arriving directly on `/case-study/:slug` in a fresh session (`persona === null`), Navbar displays `Mode: Explorer` (fallback label) instead of a defined persona.
+  - ~~Only one slug (`portfolio`) exists today, and its content in `src/data/caseStudies.ts` is **outdated**.~~ — **Resolved by `TA016` & `TA017`**: `portfolio` was rewritten in the concise 5-section hybrid format grounded in `P001`–`P007` and `T001`–`T005` (`TA016`), and the `grabit` case study (`slug: "grabit"`) has been authored from owner-verified repo facts with `caseStudySlug: "grabit"` wired on `"grabit-marketplace"` (`TA017`).
+  - ~~`scripts/prerender.mjs` and `public/sitemap.xml` hardcode `/case-study/portfolio`~~ — **Resolved by `TA013` & `TA014`** (dynamic slug discovery via `getPrerenderRoutes()` and build-time `dist/sitemap.xml` + `dist/llms.txt` generation).
+  - ~~When arriving directly on `/case-study/:slug` in a fresh session (`persona === null`), Navbar displays `Mode: Explorer` (fallback label) instead of a defined persona.~~ — **Resolved by `TA008`** (now displays `"Switch View"` on both desktop and mobile).
 
 ---
 

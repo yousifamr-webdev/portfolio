@@ -13,7 +13,6 @@
    - Product decisions live in `docs/PRDs/PXXX-*.md`.
    - Technical decisions live in `docs/TDRs/TXXX-*.md`.
    - Architecture, database (future), visual standards, and planned tasks (`TAXXX`) live in `docs/engineering/`.
-   - **Never rely on `src/data/caseStudies.ts` (specifically the `portfolio` case study) as a source of truth** — it is known to be outdated until rewritten under `P007`.
 3. **Update Docs With Every Decision**
    - When an Open Question is answered, move it into the **Confirmed Decisions** section of the relevant PRD/TDR and remove it from Open Questions.
    - When adding a new feature or changing an architectural choice, create or update the corresponding `PXXX` / `TXXX` document before or alongside the code change.
@@ -43,7 +42,7 @@ Before editing any code in this repository, an AI agent MUST:
   - Preserve system typography as approved (do not add external webfonts unless a PRD decision changes this).
   - Preserve the custom `YA` geometric monogram (`PersonalLogo` / `WatermarkMonogram`).
 - **Dual-View Awareness (`P002`, `P003`)**: Respect the distinction between `VIEW_TECHNICAL` (`recruiter`) and `VIEW_SHOWCASE` (`client` / `curious`). Never bleed technical jargon into client-facing copy.
-- **Single Source of Truth (`T003`, `T005`)**: Portfolio projects, identity, skills, and experience belong in `src/data/portfolioData.ts`. Do not duplicate or diverge metadata across `index.html`, `public/llms.txt`, or components without keeping them synchronized.
+- **Single Source of Truth (`T003`, `T005`)**: Portfolio projects, identity, skills, and experience belong in `src/data/portfolioData.ts`. Do not duplicate metadata across `index.html`, `src/utils/seo.ts`, or components; `dist/sitemap.xml`, `dist/llms.txt`, `dist/robots.txt`, and homepage JSON-LD are generated at build time from `portfolioData.ts` and `caseStudies.ts`.
 
 ---
 
@@ -60,7 +59,7 @@ Before editing any code in this repository, an AI agent MUST:
 - **Engineering Tasks (`docs/engineering/tasks/`)**: `TA001`, `TA002`, `TA003`, ... (`TAXXX-short-kebab-slug.md`), indexed in `docs/engineering/tasks/README.md`.
   - Use `.agents/skills/plan-task/SKILL.md` (`plan-task`) whenever planning, scoping, splitting, or updating tasks (strictly one problem per task, zero assumptions, `What` / `Why` / `How` in sequence, mandatory architecture + database + similar-task checks, and keeping affected PRDs/TDRs updated whenever confirmed decisions change).
   - Use `.agents/skills/groom-task/SKILL.md` (`/groom-task`) when explicitly grooming a single `TAXXX` task against the live codebase and current docs from product and technical perspectives (updating `Last Groomed`, demoting stale tasks to `Draft` with `## Open Questions`, syncing confirmed PRD/TDR changes, and auto-splitting newly uncovered problems).
-  - Use `.agents/skills/implement-task/SKILL.md` (`/implement-task`) when explicitly implementing a single `Ready` `TAXXX` task (or resuming a paused `In Progress` task) — enforcing `Status` and `Dependencies` gates, running a live-codebase & business-case pre-flight audit, pausing with a Drift Analysis instead of assuming when issues arise, verifying via CLI + browser checks for UI tasks, syncing `Status` and resolved debt notes, and leaving git commits to the user.
+  - Use `.agents/skills/implement-task/SKILL.md` (`/implement-task`) when explicitly implementing a single `Ready` `TAXXX` task (or resuming a paused `In Progress` task) — enforcing `Status` and `Dependencies` gates, running a live-codebase & business-case pre-flight audit, pausing with a Drift Analysis instead of assuming when issues arise, verifying via CLI + browser checks for UI tasks, auditing and syncing all affected guiding documents (PRDs, TDRs, READMEs, engineering/design-system docs, and governance files) alongside task `Status`, and leaving git commits to the user.
   - **Allowed Task Statuses**:
     - `Draft` — Has unresolved `## Open Questions`. **Do not implement** a `Draft` task until all open questions are answered, removed, and the status is promoted to `Ready`.
     - `Ready` — Confirmed and ready for implementation.
@@ -75,5 +74,5 @@ Before editing any code in this repository, an AI agent MUST:
 
 When code changes are authorized:
 - Run `npm run typecheck`, `npm run lint`, and `npm run build` (which includes type-checking, client build, SSR bundle, and static prerendering) to verify zero regressions.
-- Never silently delete or alter routes (`/`, `/links`, `/case-study/:slug`) without checking `scripts/prerender.mjs`, `public/sitemap.xml`, and `src/utils/seo.ts`.
+- Never silently delete or alter routes (`/`, `/links`, `/case-study/:slug`) without checking `scripts/prerender.mjs`, `src/entry-server.tsx`, and `src/utils/seo.ts`.
 - Do not commit or push automatically after edits; use `.agents/skills/commit-push/SKILL.md` (`/commit-push`) only when explicitly requested to screen secrets, verify documentation freshness, stage, author Conventional Commits, verify, and push changes safely.

@@ -1,6 +1,6 @@
 # TA010: Unify Motion Tokens & Reduced-Motion Accessibility
 
-- **Status**: `Ready`
+- **Status**: `Done`
 - **Last Groomed**: `Not groomed`
 - **Database Impact**: `None (static site — no database)`
 - **Dependencies**: [TA001](./TA001-add-strict-typescript-typechecking.md)
@@ -43,7 +43,7 @@ Currently `IntroOverlay` still waits `1500ms` even when the user enables OS redu
 - Keep normal `1500ms` theatrical intro timing unchanged when reduced motion is **off** (`P002`).
 
 ### Verification
-- [ ] With OS/DevTools `prefers-reduced-motion: reduce` enabled, `IntroOverlay` shows `"Who is visiting?"` choices immediately (no `1500ms` delay) and motion transforms/wiggles are suppressed.
-- [ ] With reduced motion off, normal intro reveal (`1500ms`), `brand-monogram` morph, and sliding filter/nav pills work smoothly.
-- [ ] Zero local `springTransition` redefinitions remain outside `src/utils/motion.ts`.
-- [ ] `npm run typecheck`, `npm run lint`, and `npm run build` pass cleanly.
+- [x] With OS/DevTools `prefers-reduced-motion: reduce` enabled, `IntroOverlay` shows `"Who is visiting?"` choices immediately (no `1500ms` delay) and motion transforms/wiggles are suppressed. *(Confirmed by owner.)*
+- [x] With reduced motion off, normal intro reveal (`1500ms`), `brand-monogram` morph, and sliding filter/nav pills work smoothly.
+- [x] Zero local `springTransition` redefinitions remain outside `src/utils/motion.ts`.
+- [x] `npm run typecheck`, `npm run lint`, and `npm run build` pass cleanly.

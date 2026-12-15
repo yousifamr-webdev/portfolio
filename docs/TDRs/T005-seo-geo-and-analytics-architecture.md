@@ -17,14 +17,15 @@ The owner intentionally invested in both **SEO** (traditional search engines) an
 1. **Route-Level SEO Metadata (`src/utils/seo.ts`)**:
    - Centralizes `getHomeSeo()`, `getLinksSeo()`, and `getCaseStudySeo(slug)`.
    - Renders head tags at build time via `renderHeadTags(seo)` (during `scripts/prerender.mjs`) and updates `document.head` dynamically on client-side navigation via `updatePageSeo(seo)`.
-   - Supports `SITE_URL` override via `import.meta.env.VITE_SITE_URL` (defaults to `https://yousifamr.vercel.app`).
+   - Supports `SITE_URL` override via `import.meta.env.VITE_SITE_URL` (defaults to `https://yousifamr.com`).
 2. **Structured Data (JSON-LD)**:
-   - `index.html` embeds a Schema.org `@graph` (`Person`, `WebSite`, `ProfilePage`, `ItemList` of `SoftwareSourceCode`).
+   - `getHomeSeo()` dynamically generates the homepage Schema.org `@graph` (`Person`, `WebSite`, `ProfilePage`, `ItemList` of `SoftwareSourceCode`) directly from `src/data/portfolioData.ts` (injected at build time and on client navigation with `data-route-seo="true"`).
    - Case studies inject route-specific `TechArticle` + `BreadcrumbList` JSON-LD tagged with `data-route-seo="true"`.
-3. **Crawler & AI Discovery Files (`public/`)**:
-   - `public/robots.txt` — Allows all crawlers and points to `sitemap.xml`.
-   - `public/sitemap.xml` — Lists canonical routes (`/`, `/case-study/portfolio/`, `/links`).
-   - `public/llms.txt` — Concise Markdown summary of identity, stack, projects, case studies, experience, and contact info for LLM crawlers.
+3. **Crawler & AI Discovery Files (Build-Generated into `dist/`)**:
+   - Generated at build time by `scripts/prerender.mjs` via `generateStaticArtifacts()` (`src/entry-server.tsx` → `src/utils/seo.ts`), with stale hand-maintained `public/` copies removed:
+     - `dist/robots.txt` — Allows all crawlers and points `Sitemap:` to `<SITE_URL>/sitemap.xml`.
+     - `dist/sitemap.xml` — Lists canonical routes from `getPrerenderRoutes()` (`/`, `/links`, `/case-study/<slug>`) with no trailing slashes on sub-routes.
+     - `dist/llms.txt` — Concise Markdown summary of identity, availability, stack, projects, case studies, experience, and contact info generated directly from `portfolioData.ts` and `caseStudies.ts`.
 4. **Analytics**:
    - `@vercel/analytics/react` (`<Analytics />` in `src/App.tsx`) for lightweight, privacy-friendly traffic analytics.
    - Keep basic pageviews only for now, with the option to add lightweight custom events for Intro persona choices in a future iteration.
@@ -37,15 +38,7 @@ The owner intentionally invested in both **SEO** (traditional search engines) an
 
 ## 3. Observed Drift (Single Source of Truth Violations)
 
-Currently, project and profile metadata is duplicated across **3 separate places** that are out of sync:
-
-| Data Point | `src/data/portfolioData.ts` | `index.html` (JSON-LD) | `public/llms.txt` |
-| :--- | :--- | :--- | :--- |
-| Flagship E-Commerce Name | `Grabit` | `E-Commerce Platform` (stale) | `E-Commerce Platform` (stale) |
-| Flagship E-Commerce URL | `https://grabit-marketplace.vercel.app` | `https://e-commerce-green-ten-54.vercel.app` (stale) | `https://e-commerce-green-ten-54.vercel.app` (stale) |
-| `Rivu` Project | Present | Missing | Missing |
-| Availability Status | `"Available to start immediately"` (in `RecruiterHero`) | Not specified | Says `"does not specify a current availability status"` |
-| Trailing Slash Consistency | `vercel.json` sets `trailingSlash: false` | Canonical `/` | `sitemap.xml` & `llms.txt` use `/case-study/portfolio/` (with trailing slash) |
+~~Previously, project and profile metadata was duplicated across `index.html`, `public/llms.txt`, and `public/sitemap.xml` with stale project names/URLs, missing `Rivu` and availability status, trailing-slash mismatches, and legacy `yousifamr.vercel.app` canonicals.~~ — **Resolved by `TA014`**: all SEO/GEO metadata and artifacts (`dist/index.html` JSON-LD, `dist/sitemap.xml`, `dist/robots.txt`, `dist/llms.txt`) are now generated automatically at build time from `src/data/portfolioData.ts` and `src/data/caseStudies.ts` using canonical `https://yousifamr.com` (overridable via `VITE_SITE_URL`).
 
 ---
 

@@ -1,6 +1,6 @@
 # TA008: Fix Navbar Null-Persona Fallback Label on Sub-Routes
 
-- **Status**: `Draft`
+- **Status**: `Done`
 - **Last Groomed**: `Not groomed`
 - **Database Impact**: `None (static site — no database)`
 - **Dependencies**: [TA001](./TA001-add-strict-typescript-typechecking.md)
@@ -10,7 +10,7 @@
 
 ## What
 
-Replace the undefined `"Mode: Explorer"` fallback label in `src/components/navigation/Navbar.tsx` when `persona === null` (for example, direct navigation to `/case-study/:slug` in a fresh session) with an owner-confirmed neutral label, and clean up any unused icon imports (`Menu`, `X`) in `Navbar.tsx`.
+Replace the undefined `"Mode: Explorer"` fallback label in `src/components/navigation/Navbar.tsx` when `persona === null` (for example, direct navigation to `/case-study/:slug` in a fresh session) with the confirmed neutral label `"Switch View"`, and clean up any unused icon imports (`Menu`, `X`) in `Navbar.tsx`.
 
 ## Why
 
@@ -19,7 +19,7 @@ Direct visits to `/case-study/:slug` bypass `IntroOverlay`, leaving `persona ===
 ## How
 
 ### Approach
-1. Update the `persona === null` fallback label in both desktop and mobile persona switcher controls in `src/components/navigation/Navbar.tsx` using the owner-confirmed neutral label.
+1. Update the `persona === null` fallback label in both desktop and mobile persona switcher controls in `src/components/navigation/Navbar.tsx` to `"Switch View"`.
 2. Remove unused icon imports (`Menu`, `X`) in `src/components/navigation/Navbar.tsx` if still present.
 3. Update the resolved drift note in `docs/PRDs/P007-case-studies-system.md`.
 
@@ -33,10 +33,6 @@ Direct visits to `/case-study/:slug` bypass `IntroOverlay`, leaving `persona ===
 - Preserve `layoutId="brand-monogram"`, `layoutId="active-nav-pill"`, and `layoutId="active-nav-pill-case-study"` shared-element transitions (`design-system/usage.md`).
 
 ### Verification
-- [ ] Opening `/case-study/portfolio` in a fresh tab (empty `sessionStorage`) displays the confirmed neutral switcher label instead of `"Mode: Explorer"`.
-- [ ] Selecting a persona updates the Navbar label cleanly to `Recruiter`, `Client`, or `Curious`.
-- [ ] Verified on desktop and mobile drawer in Dark Mode and Light Mode; `npm run typecheck`, `npm run lint`, and `npm run build` pass cleanly.
-
-## Open Questions
-
-- What exact neutral label should the Navbar persona switcher show when `persona === null` on direct sub-route visits (e.g., `"Switch View"`, `"Choose View"`, or another preferred phrase)?
+- [x] Opening `/case-study/portfolio` in a fresh tab (empty `sessionStorage`) displays `"Switch View"` instead of `"Mode: Explorer"`.
+- [x] Selecting a persona updates the Navbar label cleanly to `Recruiter`, `Client`, or `Curious`.
+- [x] Verified on desktop and mobile drawer in Dark Mode and Light Mode; `npm run typecheck`, `npm run lint`, and `npm run build` pass cleanly.

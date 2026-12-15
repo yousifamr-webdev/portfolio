@@ -1,6 +1,6 @@
 # TA013: Automate Dynamic Case Study Route Prerendering
 
-- **Status**: `Ready`
+- **Status**: `Done`
 - **Last Groomed**: `Not groomed`
 - **Database Impact**: `None (static site — no database)`
 - **Dependencies**: [TA001](./TA001-add-strict-typescript-typechecking.md)
@@ -38,6 +38,6 @@ Export all registered case study slugs from `src/data/caseStudies.ts` (surfaced 
 - Keep case study prose authoring in [TA016](./TA016-rewrite-portfolio-case-study.md) and [TA017](./TA017-author-grabit-case-study.md).
 
 ### Verification
-- [ ] Running `npm run build` dynamically prerenders `/`, `/links`, and every slug exported by `src/data/caseStudies.ts` with zero hardcoded case study paths in `scripts/prerender.mjs`.
-- [ ] Temporarily registering a test slug in `src/data/caseStudies.ts` automatically produces `dist/case-study/<slug>/index.html` on `npm run build`.
-- [ ] `npm run typecheck`, `npm run lint`, and `npm run build` pass cleanly.
+- [x] Running `npm run build` dynamically prerenders `/`, `/links`, and every slug exported by `src/data/caseStudies.ts` with zero hardcoded case study paths in `scripts/prerender.mjs`.
+- [x] Temporarily registering a test slug in `src/data/caseStudies.ts` automatically produces `dist/case-study/<slug>/index.html` on `npm run build`.
+- [x] `npm run typecheck`, `npm run lint`, and `npm run build` pass cleanly.

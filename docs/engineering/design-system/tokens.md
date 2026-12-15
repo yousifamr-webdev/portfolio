@@ -58,7 +58,7 @@ The portfolio intentionally uses Tailwind's default system font stacks (`font-sa
 - **Primary Card Surface**: `border border-border/80 bg-surface/60 sm:backdrop-blur-md`
 - **Hover Card Elevation**: `hover:border-accent/60 hover:bg-surface-elevated/70`
 - **Elevated Pill / Badge**: `border border-border/80 bg-surface-elevated/60 sm:backdrop-blur-sm`
-- **Ambient Radial Glows**: Large blurred `bg-accent/5` or `bg-accent/10` circles (`blur-2xl sm:blur-[120px–140px]`, `pointer-events-none`) placed behind key focal areas.
+- **Ambient Radial Glows (Dark Mode Only)**: Large blurred `dark:bg-accent/5`, `dark:bg-accent/8`, `dark:bg-accent/10`, or `dark:bg-accent/20` circles (`blur-2xl sm:blur-[120px–140px]`, `pointer-events-none`, `aria-hidden="true"`) placed behind key focal areas — strictly `dark:`-scoped so Light Mode stays glow-free.
 - **Mobile Performance Rule**: Heavy `backdrop-blur-*` utilities are prefixed with `sm:` on cards and pills to prevent mobile GPU jank.
 
 ---
@@ -69,7 +69,7 @@ Defined in `src/utils/motion.ts` and key interactive components:
 
 | Token / Pattern | Values | Usage |
 | :--- | :--- | :--- |
-| **Shared `springTransition`** | `{ type: "spring", stiffness: 160, damping: 24 }` | Intro layout, `brand-monogram` shared-element morph |
-| **Snappy Pill Spring** | `{ type: "spring", stiffness: 350, damping: 30 }` | Active Navbar pill (`active-nav-pill`), Project filter pill (`active-project-filter`) |
+| **Shared `springTransition`** | `{ type: "spring", stiffness: 160, damping: 24 }` | Intro layout, `brand-monogram` shared-element morph, `ClientHero`, `RecruiterHero` (`src/utils/motion.ts`) |
+| **Shared `snappyPillSpring`** | `{ type: "spring", stiffness: 350, damping: 30 }` | Active Navbar pill (`active-nav-pill`), Project filter pill (`active-project-filter`) (`src/utils/motion.ts`) |
 | **Scroll Reveal** | `initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-60px" }}` | Section cards (projects, skills) |
 | **Shared `layoutId` Keys** | `"brand-monogram"`, `"active-nav-pill"`, `"active-nav-pill-case-study"`, `"active-project-filter"` | Must remain unique across mounted trees inside `<LayoutGroup>` |

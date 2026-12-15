@@ -26,7 +26,7 @@ Visitors arriving from social media bios (Instagram, Facebook, TikTok, etc.) are
 4. **Direct Client Funnel CTA**:
    - Primary CTA (`See my work →`) calls `selectPersona("client")` and navigates directly to `/`, bypassing the intro gate and landing the visitor in `VIEW_SHOWCASE`.
 5. **Instant Contact & Social Shortcuts**:
-   - Ghost contact row: `WhatsApp` (with a client-oriented pre-filled greeting message), `Email`, `Call`.
+   - Ghost contact row: `WhatsApp` (with the shared client pre-filled greeting `"Hi Yousif, I'd love to discuss a project idea."`), `Email`, `Call`.
    - **Visual Spacing Fix (Cleanup Phase)**: Keep the contact buttons transparent (ghost style), but size buttons tightly to their content (`w-fit`) with equal spacing between them rather than `flex-1` (which currently makes visual gaps look uneven due to differing word lengths between `WhatsApp` and `Call`).
    - Social profile icon row: `LinkedIn`, `GitHub`, `Instagram`, `Facebook`.
 6. **Always-Dark Theme & Intentional Icon Styling**:
@@ -37,10 +37,10 @@ Visitors arriving from social media bios (Instagram, Facebook, TikTok, etc.) are
 
 ## 3. Current Implementation & Observed Drift
 
-- **Implemented in**: `src/pages/LinksPage.tsx`, `src/App.tsx`, `scripts/prerender.mjs`, `public/sitemap.xml`, `public/links/reel.mp4`, `public/links/reel-poster.webp`.
+- **Implemented in**: `src/pages/LinksPage.tsx`, `src/App.tsx`, `scripts/prerender.mjs`, `src/utils/seo.ts`, `public/links/reel.mp4`, `public/links/reel-poster.webp`.
 - **Observed drift (do not edit yet)**:
-  - **Hardcoded Hex Colors**: `LinksPage.tsx` uses hardcoded hex values (`#070709`, `#0D0D0D`, `#D9B8FF`, `#F2F2F2`, `#BDBDC6`) instead of semantic design tokens (`bg-canvas`, `bg-accent`, `text-text-base`, etc.).
-  - **Duplicate Inline SVGs**: Defines local `LinkedInOutlineIcon`, `GitHubOutlineIcon`, `InstagramOutlineIcon`, `FacebookOutlineIcon`, and an inline `YA` SVG instead of reusing `PersonalLogo` and `SocialIcons.tsx`.
+  - ~~**Hardcoded Hex Colors**: `LinksPage.tsx` uses hardcoded hex values (`#070709`, `#0D0D0D`, `#D9B8FF`, `#F2F2F2`, `#BDBDC6`) instead of semantic design tokens (`bg-canvas`, `bg-accent`, `text-text-base`, etc.).~~ — **Resolved by `TA012`** (Always-Dark `.dark` root container with zero raw hex colors).
+  - ~~**Duplicate Inline SVGs**: Defines local `LinkedInOutlineIcon`, `GitHubOutlineIcon`, `InstagramOutlineIcon`, `FacebookOutlineIcon`, and an inline `YA` SVG instead of reusing `PersonalLogo` and `SocialIcons.tsx`.~~ — **Resolved by `TA012`** (`PersonalLogo` and shared `WhatsAppIcon` reused; the 4 bespoke outline social icons are intentionally retained per Confirmed Decision #6, and ghost contact buttons now use `w-fit` with equal gaps and the shared client WhatsApp greeting).
   - ~~**Tagline Copy**~~ — **Resolved by `TA003`**: `"Your digital partner — from idea to launch."` is now sourced from `portfolioData.links.tagline` in `LinksPage.tsx` and `getLinksSeo()`.
 
 ---

@@ -9,7 +9,7 @@
 
 ### 1.1 Colors & Theming
 - **DO** use semantic Tailwind classes (`bg-canvas`, `bg-surface`, `bg-surface-elevated`, `text-text-base`, `text-text-muted`, `bg-accent`, `text-accent`, `text-accent-contrast`, `border-border`).
-- **DO NOT** hardcode hex color values (e.g., `#0D0D0D`, `#D9B8FF`, `#F2F2F2`) in JSX components. *(Existing raw hex in `LinksPage.tsx` will be migrated to dark-scoped design tokens during cleanup per `P006`.)*
+- **DO NOT** hardcode hex color values (e.g., `#0D0D0D`, `#D9B8FF`, `#F2F2F2`) in JSX components. *(All routes including Always-Dark `/links` now use semantic design tokens.)*
 - **DO NOT** apply colored accent glows in Light Mode — scope glow shadows to Dark Mode (`dark:`) only (`T002`).
 - **DO** test every UI change in both **Dark Mode** (default) and **Light Mode**.
 

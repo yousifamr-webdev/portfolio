@@ -62,7 +62,20 @@ Verify every applicable category before completing Step 5:
 
 ---
 
-## 4. Implementation Summary Format (Chat Output)
+## 4. Guiding Documents Freshness & Wiring Audit (Step 6)
+
+Run this audit against **every file actually modified, created, or deleted** (`git status` / `git diff --stat`) before closing the task — even if the task spec did not list doc files under `### Likely Affected Files`:
+
+- [ ] **PRDs (`docs/PRDs/PXXX-*.md`)**: Checked every PRD in `Related Docs` and any PRD overlapping the changed features/routes/copy. Updated resolved drift/debt notes, "planned" vs shipped state notes, and referenced paths/symbols without silently altering locked `Confirmed Decisions`.
+- [ ] **TDRs (`docs/TDRs/TXXX-*.md`)**: Checked every TDR in `Related Docs` and any TDR overlapping the changed stack, styling/tokens, data layer/state, contact form, or SEO/GEO/analytics. Updated resolved debt, current vs planned implementation notes, env vars, scripts, and file paths.
+- [ ] **Engineering & Design System Docs**: Checked `docs/engineering/architecture.md` (directory tree, routing/shell matrix, build/prerender pipeline, technical debt inventory), `docs/engineering/database.md`, and `docs/engineering/design-system/` (`overview.md`, `tokens.md`, `usage.md`) when UI, styling, tokens, or motion changed.
+- [ ] **READMEs, Indexes & Root Governance**: Checked `docs/README.md` (directory structure, PRD/TDR statuses, summaries, links), `docs/engineering/tasks/README.md` (`Status` parity), root `README.md` (scripts, setup, env vars, stack/structure), `AGENTS.md` (rules, verification commands, workflow pointers), and any affected `.agents/skills/` files.
+- [ ] **Cross-Document Wiring & Links**: Verified all relative markdown links, `Related Docs` pointers, file paths, and status fields across touched docs resolve accurately and contain no stale "planned / TODO / known drift" notes for work just completed.
+- [ ] **Sibling Task Awareness**: Checked if any sibling `TAXXX` task under `docs/engineering/tasks/` is newly unblocked or references changed paths/symbols, and noted it in the final summary (without silently editing unrelated tasks).
+
+---
+
+## 5. Implementation Summary Format (Chat Output)
 
 Keep the completion report concise, concrete, and high-signal:
 
@@ -75,6 +88,6 @@ Keep the completion report concise, concrete, and high-signal:
   - CLI: `typecheck` *(if present)*, `lint`, `build` results
   - Browser / Task Checks: <specific checks verified, or `N/A (non-UI task)`>
   - Pending Manual Checks: <`None` or exact items needing user confirmation before marking `Done`>
-- **Docs Updated**: <debt/drift notes cleared, task checkboxes updated, or `None`>
-- **Out-of-Scope Issues Noted**: <`None` or concise bullets offering to plan separate `TAXXX` task(s) via `plan-task`>
+- **Guiding Docs Audited & Synced**: <list of PRDs/TDRs/READMEs/engineering/design-system/governance docs updated & wired, or `Audited all relevant guiding docs — none stale`>
+- **Out-of-Scope Issues / Sibling Tasks Noted**: <`None` or concise bullets noting unblocked/impacted sibling `TAXXX` tasks or offering to plan separate `TAXXX` task(s) via `plan-task`>
 ```

@@ -1,6 +1,6 @@
 # TA014: Automate Build-Time SEO/GEO Artifacts & Canonical Domain Migration
 
-- **Status**: `Ready`
+- **Status**: `Done`
 - **Last Groomed**: `Not groomed`
 - **Database Impact**: `None (static site — no database)`
 - **Dependencies**: [TA001](./TA001-add-strict-typescript-typechecking.md), [TA003](./TA003-centralize-editable-copy-in-portfolio-data.md), [TA013](./TA013-dynamic-case-study-prerendering.md)
@@ -44,8 +44,8 @@ Metadata is currently hand-duplicated across `index.html`, `public/llms.txt`, an
 - Do **not** rewrite case study article prose in this task (handled in [TA016](./TA016-rewrite-portfolio-case-study.md) and [TA017](./TA017-author-grabit-case-study.md)).
 
 ### Verification
-- [ ] `dist/index.html` contains valid Schema.org `@graph` JSON-LD reflecting `Grabit` (`https://grabit-marketplace.vercel.app`), `Rivu`, and all current projects/skills with canonical `https://yousifamr.com`.
-- [ ] Generated `dist/sitemap.xml`, `dist/llms.txt`, and `dist/robots.txt` contain zero references to `yousifamr.vercel.app` or stale `E-Commerce Platform` / `e-commerce-green-ten-54.vercel.app`, include availability status and `Rivu`, and omit trailing slashes on sub-routes.
-- [ ] Building with `VITE_SITE_URL=https://preview.example.com` updates canonical URLs, `robots.txt`, `sitemap.xml`, `llms.txt`, and JSON-LD consistently.
-- [ ] Client-side navigation across `/`, `/links`, `/case-study/<slug>`, and an unknown `/case-study/missing` route updates `<title>`, canonical `<link>`, `robots`, and `data-route-seo` JSON-LD cleanly.
-- [ ] `npm run typecheck`, `npm run lint`, and `npm run build` pass cleanly.
+- [x] `dist/index.html` contains valid Schema.org `@graph` JSON-LD reflecting `Grabit` (`https://grabit-marketplace.vercel.app`), `Rivu`, and all current projects/skills with canonical `https://yousifamr.com`.
+- [x] Generated `dist/sitemap.xml`, `dist/llms.txt`, and `dist/robots.txt` contain zero references to `yousifamr.vercel.app` or stale `E-Commerce Platform` / `e-commerce-green-ten-54.vercel.app`, include availability status and `Rivu`, and omit trailing slashes on sub-routes.
+- [x] Building with `VITE_SITE_URL=https://preview.example.com` updates canonical URLs, `robots.txt`, `sitemap.xml`, `llms.txt`, and JSON-LD consistently.
+- [x] Client-side navigation across `/`, `/links`, `/case-study/<slug>`, and an unknown `/case-study/missing` route updates `<title>`, canonical `<link>`, `robots`, and `data-route-seo` JSON-LD cleanly.
+- [x] `npm run typecheck`, `npm run lint`, and `npm run build` pass cleanly.

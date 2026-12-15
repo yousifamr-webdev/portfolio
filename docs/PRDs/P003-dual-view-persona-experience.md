@@ -27,9 +27,9 @@ Offering a dual-view experience is a signature differentiator that gives each au
 3. **Short, High-Signal Heroes**:
    - Both heroes must remain concise so visitors immediately transition into viewing projects.
 4. **Navbar Persona Switcher**:
-   - Visitors can see their active mode (`Recruiter`, `Client`, `Curious`) and switch views at any time from the Navbar (desktop pill and mobile drawer).
+   - Visitors can see their active mode (`Recruiter`, `Client`, `Curious`) and switch views at any time from the Navbar (desktop pill and mobile drawer). When `persona === null` on direct sub-route visits, display the neutral fallback label `"Switch View"`.
 5. **Confirmed Expansion Scope (Cleanup/Future Phase)**:
-   - Extend persona-aware copy and defaults to `ContactSection` (client-friendly headline/subcopy + tailored intent chips & default selection vs recruiter defaults) and `ProjectsSection` (plain-language client impact vs technical engineering highlights).
+   - Extend persona-aware copy and defaults to `ContactSection` (client-friendly headline/subcopy + tailored intent chips & default selection vs recruiter defaults) and `ProjectsSection` (optional custom technical description in `VIEW_TECHNICAL` that falls back to the client description whenever omitted; section eyebrow `"Selected Work"` and heading `"Projects with a point of view."` stay shared across both views).
    - Keep `ExperienceTimeline` and `TechStackBento` shared across views.
    - Keep `client` and `curious` identical in `VIEW_SHOWCASE` (differing only in the Navbar active mode label).
 6. **No URL Query-Param View Overrides**:
@@ -39,11 +39,12 @@ Offering a dual-view experience is a signature differentiator that gives each au
 
 ## 3. Current Implementation & Observed Drift
 
-- **Implemented in**: `src/context/PersonaContext.tsx`, `src/pages/PortfolioHome.tsx`, `src/components/hero/ClientHero.tsx`, `src/components/hero/RecruiterHero.tsx`, `src/data/navigation.ts`.
+- **Implemented in**: `src/context/PersonaContext.tsx`, `src/pages/PortfolioHome.tsx`, `src/components/hero/ClientHero.tsx`, `src/components/hero/RecruiterHero.tsx`, `src/components/sections/ProjectsSection.tsx`, `src/components/sections/ContactSection.tsx`, `src/data/navigation.ts`.
 - **Observed drift (do not edit yet)**:
   - ~~`portfolioData.ts` defines `showcase.title` and `showcase.description` with technical language (*"Architecting Scalable Backend Systems..."*), which `ClientHero.tsx` ignores in favor of hardcoded client-friendly copy.~~ — **Resolved by `TA003`**.
   - ~~`portfolioData.ts` defines `recruiter.metrics[]`, which is currently unused in `RecruiterHero.tsx`.~~ — **Resolved by `TA003`**.
-  - `ContactSection.tsx` currently uses recruiter-oriented copy and defaults to `"Full-Time Role"` regardless of persona.
+  - ~~`ProjectsSection.tsx` ignores persona view for project descriptions.~~ — **Resolved by `TA006`**: `Project.technicalImpact` is now supported in `VIEW_TECHNICAL` with automatic fallback to `project.impact` when omitted, while keeping the section eyebrow and heading shared.
+  - ~~`ContactSection.tsx` currently uses recruiter-oriented copy and defaults to `"Full-Time Role"` regardless of persona.~~ — **Resolved by `TA007`**.
   - When `persona === null` (e.g., SSR/prerender or direct load before selection), `PortfolioHome` defaults to `<RecruiterHero />` because `view !== "VIEW_SHOWCASE"`.
 
 ---

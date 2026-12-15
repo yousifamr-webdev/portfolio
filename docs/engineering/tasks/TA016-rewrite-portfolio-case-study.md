@@ -1,9 +1,9 @@
 # TA016: Rewrite the `portfolio` Case Study from Confirmed Docs
 
-- **Status**: `Draft`
+- **Status**: `Done`
 - **Last Groomed**: `Not groomed`
 - **Database Impact**: `None (static site — no database)`
-- **Dependencies**: [TA003](./TA003-centralize-editable-copy-in-portfolio-data.md), [TA013](./TA013-dynamic-case-study-prerendering.md), [TA014](./TA014-automate-seo-geo-and-canonical-domain.md), [TA015](./TA015-add-mobile-case-study-navigation.md)
+- **Dependencies**: [TA003](./TA003-centralize-editable-copy-in-portfolio-data.md), [TA006](./TA006-persona-aware-projects-section.md)–[TA012](./TA012-align-links-page-with-design-system.md) *(for fresh UI screenshots)*, [TA013](./TA013-dynamic-case-study-prerendering.md), [TA014](./TA014-automate-seo-geo-and-canonical-domain.md), [TA015](./TA015-add-mobile-case-study-navigation.md)
 - **Related Docs**: [P001](../../PRDs/P001-brand-differentiation-and-visual-identity.md)–[P007](../../PRDs/P007-case-studies-system.md), [T001](../../TDRs/T001-frontend-stack-and-static-prerendering.md)–[T005](../../TDRs/T005-seo-geo-and-analytics-architecture.md), [AGENTS.md](../../../AGENTS.md), [System Architecture](../architecture.md), [Database](../database.md)
 
 ---
@@ -19,13 +19,13 @@ The existing `portfolio` entry in `src/data/caseStudies.ts` is explicitly marked
 ## How
 
 ### Approach
-1. Rewrite the `portfolio` entry in `src/data/caseStudies.ts` using the confirmed **hybrid accessible style** (`P007` Confirmed Decision #5): lead each section with plain-language problem/outcome framing, followed by structured technical `Decision / Why / Trade-off` blocks covering:
+1. Rewrite the `portfolio` entry in `src/data/caseStudies.ts` using the confirmed header metadata (`Role`: `"Design, engineering & copywriting"`, `Timeline`: `"Ongoing (2026)"`, `Type`: `"Personal project · Frontend"`) and the confirmed **hybrid accessible style** (`P007` Confirmed Decision #5): lead each section with plain-language problem/outcome framing, followed by structured technical `Decision / Why / Trade-off` blocks covering:
    - Anti-"AI slop" identity, custom `YA` monogram, dark-first semantic tokens & Light Mode (`P001`, `T002`).
    - Theatrical intro UX trade-off (`1500ms` reveal, `Just curious` default, `Skip →` to Recruiter, `sessionStorage`, reduced motion) (`P002`).
    - Dual-view persona experience (`VIEW_TECHNICAL` vs `VIEW_SHOWCASE`) (`P003`).
    - Static typed single-source-of-truth architecture, dynamic build-time prerendering, automated SEO/GEO, and Web3Forms delivery (`P005`, `P006`, `T001`, `T003`, `T004`, `T005`).
 2. Keep the writeup concise and scannable (~5–6 tight sections) while remaining substantive for human readers, search engines, and AI crawlers (`P007` Confirmed Decision #6).
-3. Audit `public/projects/personal-portfolio/` per the owner's confirmed screenshot plan below: use `.webp`/`.avif` for included figures and delete unreferenced legacy `.png`/`.svg` assets (`design-system/usage.md` Section 1.6).
+3. Capture fresh screenshots of the updated UI (after `TA006`–`TA012` land) in `.webp`/`.avif` for the included figures and delete unreferenced legacy `.png`/`.svg` assets in `public/projects/personal-portfolio/` (`design-system/usage.md` Section 1.6).
 4. Remove outdated-case-study warnings from `docs/PRDs/P007-case-studies-system.md`, `docs/engineering/architecture.md`, and `AGENTS.md` once the rewrite lands.
 
 ### Likely Affected Files
@@ -41,11 +41,6 @@ The existing `portfolio` entry in `src/data/caseStudies.ts` is explicitly marked
 - Do **not** include the `Grabit` case study here — it is scoped separately in [TA017](./TA017-author-grabit-case-study.md).
 
 ### Verification
-- [ ] `/case-study/portfolio` reflects only confirmed decisions from `P001`–`P007` and `T001`–`T005` in the concise hybrid format with zero outdated claims or broken figure URLs.
-- [ ] `npm run build` prerenders `dist/case-study/portfolio/index.html` with valid `TechArticle` + `BreadcrumbList` JSON-LD and updates `sitemap.xml` and `llms.txt`.
-- [ ] Verified on desktop and mobile (including mobile TOC from [TA015](./TA015-add-mobile-case-study-navigation.md)) in Dark and Light modes; `npm run typecheck`, `npm run lint`, and `npm run build` pass cleanly.
-
-## Open Questions
-
-- What exact header metadata (`Role`, `Timeline`, `Type`) should the rewritten `portfolio` case study display?
-- Should we capture fresh screenshots of the updated UI (after `TA003`–`TA012` land) for the `portfolio` case study figures, or reuse a subset of existing screenshots in `public/projects/personal-portfolio/`?
+- [x] `/case-study/portfolio` reflects only confirmed decisions from `P001`–`P007` and `T001`–`T005` in the concise hybrid format with zero outdated claims or broken figure URLs.
+- [x] `npm run build` prerenders `dist/case-study/portfolio/index.html` with valid `TechArticle` + `BreadcrumbList` JSON-LD and updates `sitemap.xml` and `llms.txt`.
+- [x] Verified on desktop and mobile (including mobile TOC from [TA015](./TA015-add-mobile-case-study-navigation.md)) in Dark and Light modes; `npm run typecheck`, `npm run lint`, and `npm run build` pass cleanly.

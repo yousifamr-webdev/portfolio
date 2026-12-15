@@ -1,6 +1,6 @@
 # TA007: Make `ContactSection` Copy & Intent Chips Persona-Aware
 
-- **Status**: `Draft`
+- **Status**: `Done`
 - **Last Groomed**: `Not groomed`
 - **Database Impact**: `None (static site — no database)`
 - **Dependencies**: [TA001](./TA001-add-strict-typescript-typechecking.md), [TA003](./TA003-centralize-editable-copy-in-portfolio-data.md)
@@ -19,7 +19,9 @@ Adapt `src/components/sections/ContactSection.tsx` and `src/data/portfolioData.t
 ## How
 
 ### Approach
-1. Add typed persona-specific contact config (`VIEW_SHOWCASE` vs `VIEW_TECHNICAL`) in `src/data/portfolioData.ts` covering headline, subcopy, message label/placeholder, pre-filled WhatsApp greeting, intent chip options, and default chip once the open questions below are confirmed.
+1. Add typed persona-specific contact config (`VIEW_SHOWCASE` vs `VIEW_TECHNICAL`) in `src/data/portfolioData.ts`:
+   - **`VIEW_SHOWCASE` (`client` / `curious`)**: client-friendly headline, subcopy, message placeholder, pre-filled WhatsApp greeting (`"Hi Yousif, I'd love to discuss a project idea."` — shared with `/links` in `TA012`), intent chips (`"Start a Project"`, `"E-Commerce Store"`, `"Landing Page"`, `"General Inquiry"`), and default chip `"Start a Project"`.
+   - **`VIEW_TECHNICAL` (`recruiter`)**: preserve existing headline (`"Let's build something durable."`), subcopy (`"Available for full-time backend and full-stack engineering roles, technical contracting, and scalable product architectures."`), WhatsApp greeting (`"Hi Yousif, I'd like to discuss a project / role."`), intent chips (`"Full-Time Role"`, `"Contract / MVP"`, `"Backend Architecture"`, `"General Inquiry"`), and default chip `"Full-Time Role"`.
 2. Read active `view` from `usePersona()` in `src/components/sections/ContactSection.tsx` and render the corresponding copy, WhatsApp link greeting, and intent chips.
 3. Reset `selectedIntent` automatically to the active view's default chip whenever the visitor switches personas via the Navbar switcher.
 4. Clear the persona-awareness drift notes in `docs/PRDs/P003-dual-view-persona-experience.md` and `docs/PRDs/P005-frictionless-contact-and-lead-capture.md`.
@@ -36,13 +38,7 @@ Adapt `src/components/sections/ContactSection.tsx` and `src/data/portfolioData.t
 - Do **not** mix Web3Forms delivery hardening, honeypot spam protection, or error UI changes here — those belong in [TA009](./TA009-harden-contact-form-web3forms-delivery.md).
 
 ### Verification
-- [ ] In `VIEW_SHOWCASE` (`client` / `curious`), `ContactSection` shows approved client-friendly copy, intent chips, default selection, and client WhatsApp greeting with zero `"Full-Time Role"` default or backend jargon.
-- [ ] In `VIEW_TECHNICAL` (`recruiter`), `ContactSection` shows technical/recruiter copy and defaults to `"Full-Time Role"`.
-- [ ] Switching personas via the Navbar immediately updates `ContactSection` copy and resets `selectedIntent` to the new view's default chip.
-- [ ] Verified in Dark Mode and Light Mode; `npm run typecheck`, `npm run lint`, and `npm run build` pass cleanly.
-
-## Open Questions
-
-- What exact inquiry intent chip labels (and default selected chip) do you want for `VIEW_SHOWCASE` (`client` / `curious`)?
-- What exact pre-filled WhatsApp greeting message do you want for `VIEW_SHOWCASE` (and should `/links` in [TA012](./TA012-align-links-page-with-design-system.md) reuse the same client greeting)?
-- Should the existing `VIEW_TECHNICAL` (`recruiter`) intent chips and headline stay as-is, or do you want any wording adjustments?
+- [x] In `VIEW_SHOWCASE` (`client` / `curious`), `ContactSection` shows client-friendly copy, intent chips (`"Start a Project"` default, `"E-Commerce Store"`, `"Landing Page"`, `"General Inquiry"`), and WhatsApp greeting `"Hi Yousif, I'd love to discuss a project idea."` with zero `"Full-Time Role"` default or backend jargon.
+- [x] In `VIEW_TECHNICAL` (`recruiter`), `ContactSection` preserves the existing technical/recruiter headline, subcopy, WhatsApp greeting, and chips with `"Full-Time Role"` as default.
+- [x] Switching personas via the Navbar immediately updates `ContactSection` copy and resets `selectedIntent` to the new view's default chip.
+- [x] Verified in Dark Mode and Light Mode; `npm run typecheck`, `npm run lint`, and `npm run build` pass cleanly.

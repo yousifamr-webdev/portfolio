@@ -1,6 +1,6 @@
 # TA009: Harden Contact Form Delivery, Spam Protection & Error UI
 
-- **Status**: `Ready`
+- **Status**: `Done`
 - **Last Groomed**: `Not groomed`
 - **Database Impact**: `None (static site — no database)`
 - **Dependencies**: [TA001](./TA001-add-strict-typescript-typechecking.md), [TA007](./TA007-persona-aware-contact-section.md)
@@ -43,9 +43,9 @@ Hardcoding the Web3Forms key in source hurts environment configurability, omitti
 - Remember to configure `VITE_WEB3FORMS_ACCESS_KEY` in Vercel Production + Preview environment variables before deploying.
 
 ### Verification
-- [ ] No hardcoded Web3Forms access key exists in `src/`; submission reads `import.meta.env.VITE_WEB3FORMS_ACCESS_KEY`.
-- [ ] Hidden `botcheck` honeypot exists in the form markup and is excluded from keyboard tab order and screen readers.
-- [ ] Successful Web3Forms submission clears inputs and shows `"Message Dispatched!"`.
-- [ ] Simulated network/API failure (or missing env key) shows the inline `role="alert"` error banner without opening `mailto:` or showing `"Message Dispatched!"`, keeps user inputs intact, and offers Retry + Copy Email + WhatsApp + manual Email Client links.
-- [ ] `ContactSection.tsx` uses shared `WhatsAppIcon` with zero unused imports or dead state.
-- [ ] Verified in Dark Mode and Light Mode; `npm run typecheck`, `npm run lint`, and `npm run build` pass cleanly.
+- [x] No hardcoded Web3Forms access key exists in `src/`; submission reads `import.meta.env.VITE_WEB3FORMS_ACCESS_KEY`.
+- [x] Hidden `botcheck` honeypot exists in the form markup and is excluded from keyboard tab order and screen readers.
+- [x] Successful Web3Forms submission clears inputs and shows `"Message Dispatched!"`. *(Confirmed by owner.)*
+- [x] Simulated network/API failure (or missing env key) shows the inline `role="alert"` error banner without opening `mailto:` or showing `"Message Dispatched!"`, keeps user inputs intact, and offers Retry + Copy Email + WhatsApp + manual Email Client links.
+- [x] `ContactSection.tsx` uses shared `WhatsAppIcon` with zero unused imports or dead state.
+- [x] Verified in Dark Mode and Light Mode; `npm run typecheck`, `npm run lint`, and `npm run build` pass cleanly.

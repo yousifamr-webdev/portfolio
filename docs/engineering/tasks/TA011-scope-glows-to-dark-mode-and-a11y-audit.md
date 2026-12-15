@@ -1,6 +1,6 @@
 # TA011: Scope Ambient Glows Strictly to Dark Mode & Audit Decorative A11y
 
-- **Status**: `Ready`
+- **Status**: `Done`
 - **Last Groomed**: `Not groomed`
 - **Database Impact**: `None (static site — no database)`
 - **Dependencies**: [TA001](./TA001-add-strict-typescript-typechecking.md)
@@ -41,7 +41,7 @@ Several buttons, cards, and backgrounds currently apply Dark Mode lavender glow 
 - Do **not** upgrade Tailwind CSS here — v4 migration is scoped in [TA018](./TA018-upgrade-tailwind-v3-to-v4.md).
 
 ### Verification
-- [ ] In Light Mode, primary buttons, ambient backgrounds, and focused project cards render cleanly with zero lavender (`rgba(217,184,255,...)`) or cobalt ambient glows.
-- [ ] In Dark Mode, subtle dark-scoped glows remain intact.
-- [ ] Decorative glows and dividers carry `aria-hidden="true"` and `pointer-events-none`, and image loading attributes match `design-system/usage.md` Section 1.6.
-- [ ] `npm run typecheck`, `npm run lint`, and `npm run build` pass cleanly.
+- [x] In Light Mode, primary buttons, ambient backgrounds, and focused project cards render cleanly with zero lavender (`rgba(217,184,255,...)`) or cobalt ambient glows.
+- [x] In Dark Mode, subtle dark-scoped glows remain intact.
+- [x] Decorative glows and dividers carry `aria-hidden="true"` and `pointer-events-none`, and image loading attributes match `design-system/usage.md` Section 1.6.
+- [x] `npm run typecheck`, `npm run lint`, and `npm run build` pass cleanly.

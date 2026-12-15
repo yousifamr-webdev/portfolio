@@ -27,7 +27,9 @@ Modern visitors often abandon contact pages due to friction, low attention spans
 4. **Minimum-Friction 3-Field Form**:
    - Keep the form strictly to 3 fields (`Name`, `Email`, `Message`) plus intent chips — do not add extra fields like phone/WhatsApp that increase form friction.
 5. **Persona-Aware Copy & Intent Chips (Cleanup Phase)**:
-   - Adapt the contact headline, description, intent chips, and default selected chip between `VIEW_SHOWCASE` (client-friendly options) and `VIEW_TECHNICAL` (recruiter/engineering options).
+   - Adapt the contact headline, description, WhatsApp greeting, intent chips, and default selected chip between `VIEW_SHOWCASE` and `VIEW_TECHNICAL`:
+     - **`VIEW_SHOWCASE` (`client` / `curious`)**: chips `"Start a Project"` (default), `"E-Commerce Store"`, `"Landing Page"`, `"General Inquiry"`; pre-filled WhatsApp greeting `"Hi Yousif, I'd love to discuss a project idea."` (shared with `/links`).
+     - **`VIEW_TECHNICAL` (`recruiter`)**: preserve existing headline (`"Let's build something durable."`), subcopy, WhatsApp greeting, and chips (`"Full-Time Role"` default, `"Contract / MVP"`, `"Backend Architecture"`, `"General Inquiry"`).
 6. **Honest Error State (Cleanup Phase)**:
    - Never silently trigger `mailto:` while displaying `"Message Dispatched!"`. On submission failure, show a clear inline error state with Retry and one-click fallback links (Copy Email / WhatsApp / Email Client).
 
@@ -37,9 +39,9 @@ Modern visitors often abandon contact pages due to friction, low attention spans
 
 - **Implemented in**: `src/components/sections/ContactSection.tsx`, `src/components/footer/Footer.tsx`.
 - **Observed drift (do not edit yet)**:
-  - **Not Persona-Aware**: `ContactSection` always displays recruiter-heavy copy (*"Available for full-time backend and full-stack engineering roles, technical contracting, and scalable product architectures"*) and defaults `selectedIntent` to `"Full-Time Role"` even in `VIEW_SHOWCASE` (`client` / `curious`).
-  - **Silent `mailto:` Fallback**: If the Web3Forms API fails, `ContactSection` silently opens the user's `mailto:` client AND still displays `"Message Dispatched!"` success UI (which contradicts the zero-context-switch goal if the API fails).
-  - **Minor code clutter**: Unused `errorMessage` state and unused `LinkedInIcon` import in `ContactSection.tsx`, plus inline WhatsApp SVG instead of importing `WhatsAppIcon` from `SocialIcons.tsx`.
+  - ~~**Not Persona-Aware**: `ContactSection` always displays recruiter-heavy copy (*"Available for full-time backend and full-stack engineering roles, technical contracting, and scalable product architectures"*) and defaults `selectedIntent` to `"Full-Time Role"` even in `VIEW_SHOWCASE` (`client` / `curious`).~~ — **Resolved by `TA007`**.
+  - ~~**Silent `mailto:` Fallback**: If the Web3Forms API fails, `ContactSection` silently opens the user's `mailto:` client AND still displays `"Message Dispatched!"` success UI (which contradicts the zero-context-switch goal if the API fails).~~ — **Resolved by `TA009`** (replaced with an honest inline `role="alert"` error banner offering Retry, Copy Email, WhatsApp, and an opt-in pre-filled Email Client link while preserving entered inputs).
+  - ~~**Minor code clutter**: Unused `errorMessage` state and unused `LinkedInIcon` import in `ContactSection.tsx`, plus inline WhatsApp SVG instead of importing `WhatsAppIcon` from `SocialIcons.tsx`.~~ — **Resolved by `TA009`**.
 
 ---
 

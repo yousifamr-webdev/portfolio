@@ -1,6 +1,6 @@
 # System Architecture
 
-- **Last Updated**: 2026-12-14
+- **Last Updated**: 2026-12-15
 - **Related TDRs**: [T001](../TDRs/T001-frontend-stack-and-static-prerendering.md), [T002](../TDRs/T002-styling-and-design-tokens-architecture.md), [T003](../TDRs/T003-static-typed-data-layer-and-client-state.md), [T004](../TDRs/T004-contact-form-delivery-web3forms.md), [T005](../TDRs/T005-seo-geo-and-analytics-architecture.md)
 
 ---
@@ -15,7 +15,7 @@ flowchart TD
         TC["npm run typecheck (tsc --noEmit, strict)"]
         V1["vite build (Client Bundle -> dist/)"]
         V2["vite build --ssr (src/entry-server.tsx -> dist-ssr/)"]
-        PR["scripts/prerender.mjs (Renders /, /links, /case-study/portfolio)"]
+        PR["scripts/prerender.mjs (Renders /, /links, /case-study/slug)"]
         TC --> V1 --> V2 --> PR
     end
 
@@ -51,14 +51,15 @@ flowchart TD
 ```text
 ├── .agents/skills/                  # Workspace AI agent skills (plan-task, groom-task, implement-task, commit-push)
 ├── AGENTS.md                        # Mandatory AI agent governance rules
+├── .env.example                     # Public client env var template (VITE_WEB3FORMS_ACCESS_KEY, VITE_SITE_URL)
 ├── docs/                            # PRDs, TDRs, Engineering, Design System & Tasks (TAXXX)
-├── index.html                       # HTML shell, favicon, base OG & JSON-LD
+├── index.html                       # HTML shell, favicon, base OG metadata (route SEO & JSON-LD injected at build time)
 ├── vercel.json                      # Trailing slash config + SPA fallback rewrite
 ├── tailwind.config.js               # Semantic CSS-var color mappings, darkMode: class
 ├── eslint.config.js                 # ESLint 9 flat config
 ├── scripts/
 │   └── prerender.mjs                # Static HTML prerendering script
-├── public/                          # Static assets (portraits, project media, resume PDF, reel.mp4, SEO files)
+├── public/                          # Static assets (portraits, project media, resume PDF, reel.mp4)
 └── src/
     ├── main.tsx                     # Client entry (hydration + providers)
     ├── entry-server.tsx             # SSR entry for build-time prerendering
@@ -69,13 +70,14 @@ flowchart TD
     │   └── ThemeContext.tsx         # Dark/Light theme state (localStorage)
     ├── data/
     │   ├── portfolioData.ts         # Primary typed content source
-    │   ├── caseStudies.ts           # Case study articles (portfolio slug currently outdated)
+    │   ├── caseStudies.ts           # Case study articles (portfolio & grabit slugs grounded in confirmed docs/repos)
     │   └── navigation.ts            # Persona-aware navbar/footer links
     ├── pages/
     │   ├── PortfolioHome.tsx        # Main portfolio page (Hero + 4 sections)
     │   ├── LinksPage.tsx            # Standalone /links promo reel & bio page
     │   └── CaseStudyPage.tsx        # Long-form /case-study/:slug reader
     ├── components/
+    │   ├── case-study/              # MobileCaseStudyNav.tsx (mobile TOC drawer + back-to-top)
     │   ├── intro/IntroOverlay.tsx   # Fullscreen theatrical persona gate
     │   ├── navigation/Navbar.tsx    # Sticky nav, scroll-spy, persona switcher, theme toggle
     │   ├── hero/                    # ClientHero.tsx (VIEW_SHOWCASE), RecruiterHero.tsx (VIEW_TECHNICAL)
@@ -99,7 +101,7 @@ Managed inside `SiteShell` (`src/App.tsx`):
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `/` (and `*`) | `PortfolioHome` | Shown until persona selected (`!isIntroComplete`) | Shown once `persona !== null` | Always mounted (behind `inert` when intro active) | Yes (`dist/index.html`) |
 | `/links` | `LinksPage` | Bypassed | Hidden | Hidden | Yes (`dist/links/index.html`) |
-| `/case-study/:slug` | `CaseStudyPage` | Bypassed | Shown | Shown | Only `/case-study/portfolio` (hardcoded) |
+| `/case-study/:slug` | `CaseStudyPage` | Bypassed | Shown | Shown | Yes (`dist/case-study/<slug>/index.html`, dynamic) |
 
 ---
 
@@ -127,13 +129,13 @@ Managed inside `SiteShell` (`src/App.tsx`):
 
 1. ~~**Missing TypeScript Compiler Setup**~~ (`T001`) — **Resolved by `TA001`**: `typescript` is a devDependency, a strict root `tsconfig.json` covers `src/`, and `npm run build` runs `npm run typecheck` (`tsc --noEmit`) before bundling.
 2. ~~**Broken Featured Project Reference**~~ (`P004`, `T003`) — **Resolved by `TA002`**: `featuredProject.projectId` is now `"grabit-marketplace"`.
-3. **SEO/GEO Single Source of Truth Drift** (`T005`): `index.html` JSON-LD and `public/llms.txt` contain stale project names/URLs and omit `Rivu`.
-4. **Outdated Case Study Content** (`P007`): `src/data/caseStudies.ts` (`portfolio`) is outdated and does not reflect current architecture/decisions.
-5. **Hardcoded Prerender Routes** (`T001`, `P007`): `scripts/prerender.mjs` and `public/sitemap.xml` hardcode `/case-study/portfolio`.
+3. ~~**SEO/GEO Single Source of Truth Drift**~~ (`T005`) — **Resolved by `TA014`**: Canonical domain migrated to `https://yousifamr.com` (with `VITE_SITE_URL` override); homepage JSON-LD, `dist/sitemap.xml`, `dist/robots.txt`, and `dist/llms.txt` are now generated at build time from `portfolioData.ts` and `caseStudies.ts`, and stale `public/` SEO files were removed.
+4. ~~**Outdated Case Study Content**~~ (`P007`) — **Resolved by `TA016`**: Rewrote `src/data/caseStudies.ts` (`portfolio`) in the concise 5-section hybrid format grounded in confirmed `P001`–`P007` and `T001`–`T005`, with fresh `.webp` screenshots and legacy asset cleanup.
+5. ~~**Hardcoded Prerender Routes**~~ (`T001`, `P007`) — **Resolved by `TA013` & `TA014`**: `scripts/prerender.mjs` dynamically discovers all case study slugs via `getPrerenderRoutes()` and generates `dist/sitemap.xml`, `dist/robots.txt`, and `dist/llms.txt` automatically.
 6. ~~**Commented-Out Legacy Code** (`P001`)~~ — **Resolved by `TA004`**: Removed `flagshipBenchmarks` and dead icon imports from `RecruiterHero.tsx` and the commented `achievements` block + `ArrowRight` import from `ExperienceTimeline.tsx`.
 7. **Unused Fields & Assets**:
    - ~~Unused `showcase.title`, `showcase.description`, `recruiter.metrics` in `portfolioData.ts`~~ — **Resolved by `TA003`** (along with `experience[].achievements`, and Hero/Footer/`/links` copy centralized in `portfolioData.ts`).
    - ~~Duplicate `.png` alongside `.avif`/`.webp` in `public/projects/` (`forthmark`, `grabit`, `rivu`)~~ — **Intentionally kept (Owner Decision)**: `.png` files serve as high-quality original backups (`TA005` cancelled).
    - ~~Potentially unused `public/ya-logo-watermark-xl-2x.png`, `public/projects/place_holder.webp`, and `framework.webp` files~~ — **Intentionally kept (Owner Decision)**: `ya-logo-watermark-xl-2x.png` is used for email signatures, and unused media assets are not deleted unless they actively harm the project (`TA005` cancelled).
-8. **Token & Icon Duplication in `/links`** (`P006`, `T002`): `LinksPage.tsx` hardcodes hex colors and inline SVGs instead of using design tokens and shared UI components.
-9. **Contact Form Error Handling & Hardcoded Key** (`P005`, `T004`): `ContactSection.tsx` hardcodes Web3Forms `access_key`, silently falls back to `mailto:` while showing `"Message Dispatched!"`, and contains unused `errorMessage` state and `LinkedInIcon` import.
+8. ~~**Token & Icon Duplication in `/links`** (`P006`, `T002`)~~ — **Resolved by `TA012`**: `LinksPage.tsx` now uses a local `.dark` container with semantic design tokens (zero raw hex colors), reuses `PersonalLogo` and `WhatsAppIcon`, sizes ghost contact buttons with `w-fit` + equal gaps, and attaches the shared client WhatsApp greeting.
+9. ~~**Contact Form Error Handling & Hardcoded Key** (`P005`, `T004`)~~ — **Resolved by `TA009`**: `ContactSection.tsx` now reads `VITE_WEB3FORMS_ACCESS_KEY` (documented in `.env.example`), includes a hidden `botcheck` honeypot, renders an honest `role="alert"` inline error banner with Retry + direct fallback links, uses shared `WhatsAppIcon`, and removes dead imports/state.

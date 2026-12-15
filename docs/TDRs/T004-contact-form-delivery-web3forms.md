@@ -15,18 +15,18 @@ The contact form submission mechanism in `src/components/sections/ContactSection
 ## 2. Current Implementation
 
 - **Endpoint**: `POST https://api.web3forms.com/submit` directly from the browser using `FormData`.
-- **Payload**: `name`, `email`, `message`, `topic` (selected intent chip), and `access_key`.
-- **Credential Handling**: `access_key` (`052945b6-0721-41f4-a6b9-7b5668b2b47c`) is hardcoded directly in `src/components/sections/ContactSection.tsx`. (Note: Web3Forms access keys are designed to be public client-side identifiers, though hardcoding reduces configurability across environments.)
-- **Fallback Behavior**: On non-success API response or network exception, calls `triggerMailtoFallback(formData)` (which navigates `window.location.href` to a `mailto:` URL) and still sets `status = "success"`.
-- **Spam Protection**: None configured (no honeypot field, no rate limiting, no server-side validation).
+- **Payload**: `name`, `email`, `message`, `topic` (selected intent chip), `botcheck` (hidden honeypot checkbox), and `access_key`.
+- **Credential Handling**: `access_key` is read from `import.meta.env.VITE_WEB3FORMS_ACCESS_KEY` (documented in root `.env.example`, configured in Vercel Production + Preview env vars). If missing/empty at runtime, submission transitions cleanly into the inline error state without firing an invalid request.
+- **Error & Fallback Behavior**: On missing key, non-OK HTTP status, `{ success: false }`, or network error, keeps all form inputs intact and renders an accessible `role="alert"` inline error banner offering **Retry**, **Copy Email**, **WhatsApp**, and an opt-in pre-filled **Open Email Client** (`mailto:`) link — never silently redirecting or faking `"Message Dispatched!"`.
+- **Spam Protection**: Hidden zero-friction Web3Forms `botcheck` checkbox (`tabIndex={-1}`, `aria-hidden="true"`, visually hidden).
 
 ---
 
 ## 3. Observed Risks & Technical Debt
 
-1. **No Spam Protection**: Public Web3Forms endpoints without a `botcheck` honeypot or Turnstile/reCAPTCHA can attract automated spam submissions.
-2. **Misleading Error Handling**: Falling back to `mailto:` while displaying `"Message Dispatched!"` can mislead users who don't have a desktop email client configured.
-3. **Hardcoded Key**: Moving the key to `import.meta.env.VITE_WEB3FORMS_ACCESS_KEY` (if Web3Forms is kept) separates config from source code.
+1. ~~**No Spam Protection**~~ — **Resolved by `TA009`**: Added hidden Web3Forms `botcheck` honeypot checkbox.
+2. ~~**Misleading Error Handling**~~ — **Resolved by `TA009`**: Replaced silent `mailto:` redirect + fake success screen with an honest `role="alert"` inline error banner.
+3. ~~**Hardcoded Key**~~ — **Resolved by `TA009`**: Moved `access_key` to `import.meta.env.VITE_WEB3FORMS_ACCESS_KEY` and documented it in `.env.example`.
 
 ---
 

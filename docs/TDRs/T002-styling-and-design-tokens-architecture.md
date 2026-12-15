@@ -38,10 +38,10 @@ The portfolio requires a distinctive, cohesive dark-first visual identity with f
 
 ## 3. Observed Technical Debt & Drift
 
-- `src/pages/LinksPage.tsx` bypasses semantic tokens and hardcodes hex values (`#070709`, `#0D0D0D`, `#D9B8FF`, `#F2F2F2`, `#BDBDC6`) and duplicates social/logo SVGs.
-- `ClientHero.tsx` and `RecruiterHero.tsx` define local `springTransition` constants with slightly different stiffness/damping instead of importing a shared token from `src/utils/motion.ts`.
-- `useReducedMotion()` is checked in `RecruiterHero.tsx`, but not consistently across `IntroOverlay.tsx`, `ClientHero.tsx`, `ProjectsSection.tsx`, `ExperienceTimeline.tsx`, `TechStackBento.tsx`, or `ContactSection.tsx`.
-- Hover/focus glow shadows occasionally hardcode `rgba(217,184,255,...)` (dark-mode lavender) even when Light Mode (`#263BAA` cobalt) is active.
+- ~~`src/pages/LinksPage.tsx` bypasses semantic tokens and hardcodes hex values (`#070709`, `#0D0D0D`, `#D9B8FF`, `#F2F2F2`, `#BDBDC6`) and duplicates social/logo SVGs.~~ — **Resolved by `TA012`** (`/links` now uses a local `.dark` container with semantic tokens and shared `PersonalLogo`, while intentionally retaining its 4 bespoke outline social icons per `P006`).
+- ~~`ClientHero.tsx` and `RecruiterHero.tsx` define local `springTransition` constants with slightly different stiffness/damping instead of importing a shared token from `src/utils/motion.ts`.~~ — **Resolved by `TA010`** (`springTransition` and `snappyPillSpring` are now centralized in `src/utils/motion.ts`).
+- ~~`useReducedMotion()` is checked in `RecruiterHero.tsx`, but not consistently across `IntroOverlay.tsx`, `ClientHero.tsx`, `ProjectsSection.tsx`, `ExperienceTimeline.tsx`, `TechStackBento.tsx`, or `ContactSection.tsx`.~~ — **Resolved by `TA010`** (root wrapped in `<MotionConfig reducedMotion="user">`, `IntroOverlay` skips the `1500ms` delay under `prefers-reduced-motion: reduce`, and imperative hover/wiggle transforms degrade cleanly).
+- ~~Hover/focus glow shadows occasionally hardcode `rgba(217,184,255,...)` (dark-mode lavender) even when Light Mode (`#263BAA` cobalt) is active.~~ — **Resolved by `TA011`** (all lavender glow shadows and ambient radial accent glows are now strictly `dark:`-scoped, with `aria-hidden="true"` and `pointer-events-none` on decorative layers).
 
 ---
 

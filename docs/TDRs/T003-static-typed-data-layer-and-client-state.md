@@ -16,7 +16,7 @@ As a personal portfolio with low update frequency and zero multi-user write work
 
 1. **Static Typed Data Modules (`src/data/`)**:
    - `src/data/portfolioData.ts` — Identity (name, email, phone, socials), recruiter profile data, showcase profile data, `projects[]`, `experience[]`, `skillCategories[]`.
-   - `src/data/caseStudies.ts` — Structured case study documents keyed by slug (`getCaseStudy(slug)`). Currently contains only `portfolio` (outdated).
+   - `src/data/caseStudies.ts` — Structured case study documents keyed by slug (`getCaseStudy(slug)`, `getAllCaseStudies()`, `getCaseStudySlugs()`). Currently contains the rewritten `portfolio` case study (`TA016`).
    - `src/data/navigation.ts` — Persona-dependent navigation link arrays (`recruiterLinks` vs `showcaseLinks`).
 2. **Client State Contexts (`src/context/`)**:
    - `PersonaContext.tsx`:
@@ -36,9 +36,8 @@ As a personal portfolio with low update frequency and zero multi-user write work
   - Removed unused `showcase.title`, `showcase.description`, `recruiter.metrics`, and `experience[].achievements` from `PortfolioData` and `portfolioData`.
 - ~~**Broken ID Reference**~~ — **Resolved by `TA002`**:
   - `showcase.featuredProject.projectId` now matches the renamed `"grabit-marketplace"` project (previously `"ecommerce-nestjs"`).
-- **Hardcoded Copy Outside Data Layer** *(partially resolved by `TA003`)*:
-  - Hero copy (`ClientHero.tsx`, `RecruiterHero.tsx`), `LinksPage.tsx` tagline (and `getLinksSeo()`), and `Footer.tsx` tagline/colophon/location/source URL are now centralized in `portfolioData.ts`.
-  - Remaining: `ContactSection.tsx` copy/intent tags (tracked under `TA007`).
+- ~~**Hardcoded Copy Outside Data Layer**~~ — **Resolved by `TA003` & `TA007`**:
+  - Hero copy (`ClientHero.tsx`, `RecruiterHero.tsx`), `LinksPage.tsx` tagline (and `getLinksSeo()`), `Footer.tsx` tagline/colophon/location/source URL, and `ContactSection.tsx` persona-specific copy, WhatsApp greetings, and intent chips are now centralized in `portfolioData.ts`.
 
 ---
 

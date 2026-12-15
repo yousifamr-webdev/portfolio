@@ -7,9 +7,11 @@ description: >-
   business case. Enforces Status and Dependencies gates, runs a pre-flight drift audit
   before touching code, pauses with a structured Drift Analysis instead of making
   assumptions whenever issues or drifts appear, verifies via CLI builds and browser
-  checks for UI tasks, syncs task status and resolved debt notes, and keeps git clean
-  of automatic commits. Activate ONLY when the user explicitly invokes /implement-task
-  or names a specific TAXXX task to implement.
+  checks for UI tasks, audits and syncs all affected guiding documents (PRDs, TDRs,
+  READMEs, architecture, database, design system, and governance docs) so none sit
+  stale, syncs task status, and keeps git clean of automatic commits. Activate ONLY
+  when the user explicitly invokes /implement-task or names a specific TAXXX task to
+  implement.
 ---
 
 # Implement Task (`implement-task`)
@@ -23,6 +25,7 @@ Execute a single `Ready` `TAXXX` engineering task from `docs/engineering/tasks/`
 - **Dependencies gate**: If any `TAXXX` task listed under `Dependencies` is not `Done`, **hard-stop**, report the blocking tasks and their statuses, and require explicit user confirmation before proceeding out of order.
 - **Zero assumptions & business-case fidelity**: Implement strictly in alignment with `## What`, `## Why` (business case), `### Guardrails`, `docs/engineering/architecture.md`, `docs/engineering/database.md`, `docs/engineering/design-system/*`, and confirmed `docs/PRDs/` + `docs/TDRs/`. Never invent copy, UX behavior, schemas, or silent workarounds, and never silently override locked `Confirmed` PRD/TDR decisions.
 - **Single-problem scope**: Keep code changes strictly scoped to the active `TAXXX` task. Never silently fix unrelated bugs or auto-create tasks for separate issues: note non-blocking unrelated findings in the final summary (offering to plan them via `plan-task`), and pause to ask if a separate issue blocks the current task.
+- **No stale guiding documents**: Always audit and sync every guiding document that was or might have been affected by the implementation (PRDs, TDRs, READMEs, `docs/engineering/*`, `AGENTS.md`, and cross-doc links/indexes) so no documentation sits stale — while never silently overriding locked `Confirmed Decisions` without user approval.
 - **Git hands-off**: Do **not** create git branches, stage files, or commit automatically. Leave all changes in the working tree for user review unless the user explicitly requests git actions.
 
 ## Workflow
@@ -102,14 +105,19 @@ Run verification thoroughly using [references/implementation-checklist.md](./ref
 4. **Honest Manual / External Boundaries**:
    - Never fabricate verification for external systems (such as live Web3Forms email delivery or Vercel dashboard env vars). Report any item requiring manual user verification clearly and leave its checkbox unchecked.
 
-### 6. Sync Docs, Close Task Status & Report
+### 6. Audit & Sync Guiding Docs, Close Task Status & Report
 
-1. **Clear Scoped Technical Debt / Drift Notes**: Update any resolved drift or debt notes explicitly listed in the task's `### Approach` / `### Likely Affected Files` (e.g., in `docs/PRDs/`, `docs/TDRs/`, `docs/engineering/architecture.md`, `docs/engineering/database.md`). Do **not** silently alter locked `Confirmed Decisions` in PRDs/TDRs unless the user explicitly confirmed a change during this run.
+1. **Mandatory Guiding Documents Freshness & Wiring Audit**:
+   Run the full checklist in [references/implementation-checklist.md](./references/implementation-checklist.md) (Section 4) against **every file actually modified, created, or deleted** during implementation — not just docs explicitly listed in the task's `### Likely Affected Files`:
+   - **PRDs (`docs/PRDs/PXXX-*.md`) & TDRs (`docs/TDRs/TXXX-*.md`)**: Audit every doc in `Related Docs` plus any PRD/TDR whose domain, feature, stack, token, data-layer, delivery, or SEO/GEO scope overlaps the changed files. Update resolved debt/drift notes, "planned" vs implemented status notes, changed file paths/symbols/scripts, and any decisions confirmed during this run. Never silently alter locked `Confirmed Decisions` unless explicitly confirmed by the user; if a contradiction needs a product or technical decision, pause and ask via the Drift Protocol.
+   - **Engineering & Design System Docs**: Check and update `docs/engineering/architecture.md` (directory tree, routing/shell matrix, build/prerender pipeline, technical debt inventory), `docs/engineering/database.md` (if persistence/storage changed), and `docs/engineering/design-system/` (`overview.md`, `tokens.md`, `usage.md`) whenever UI, styling, tokens, or motion rules were affected.
+   - **Indexes, READMEs & Root Governance Wiring**: Verify and sync `docs/README.md` (directory structure, PRD/TDR statuses, summaries, and links), `docs/engineering/tasks/README.md`, root `README.md` (scripts, setup, env vars, stack/structure), `AGENTS.md` (rules, verification commands, workflow pointers), and any `.agents/skills/` references affected by the implementation.
+   - **Cross-Doc Links & Sibling Task Awareness**: Confirm all relative links, `Related Docs` references, script names, and file paths across touched guiding docs resolve cleanly with no dead links or stale "TODO / planned" notes for just-shipped work. If any sibling `TAXXX` task is directly unblocked or impacted by renamed/changed files, note it in the final summary (do not silently edit unrelated tasks).
 2. **Update `### Verification` Checkboxes**: Mark `- [x]` on every item actually verified in Step 5; leave any unverified manual item as `- [ ]`.
 3. **Transition `Status`**:
    - **All verification items verified** → set `Status: Done` in **both** the target `TAXXX` file and `docs/engineering/tasks/README.md`.
    - **Any verification item requires manual user confirmation** → keep `Status: In Progress` in **both** files, list verified vs pending manual items clearly, and ask the user to confirm before marking `Status: Done`.
-4. **Present the Implementation Summary** using the template in [references/implementation-checklist.md](./references/implementation-checklist.md).
+4. **Present the Implementation Summary** using the template in [references/implementation-checklist.md](./references/implementation-checklist.md) (explicitly reporting which guiding docs were audited and synced).
 
 ## Validation Checklist
 
@@ -119,8 +127,8 @@ Before concluding an implementation turn, verify:
 - [ ] Pre-flight audit verified live files, callers, architecture, database impact, design system, and business case before code edits.
 - [ ] Zero unconfirmed assumptions were made; any pre-flight drift demoted the task to `Draft` with `## Open Questions`, and any mid-implementation drift paused cleanly in `In Progress` with a Drift Analysis.
 - [ ] `npm run lint`, `npm run build`, and `npm run typecheck` (if defined) passed with zero errors, and UI/interactive tasks were verified in the browser (with local dev/preview server stopped afterward).
+- [ ] Full **Guiding Documents Freshness & Wiring Audit** ran across all potentially affected PRDs, TDRs, READMEs (`docs/README.md`, `docs/engineering/tasks/README.md`, root `README.md`), `docs/engineering/*` (`architecture.md`, `database.md`, `design-system/*`), `AGENTS.md`, and cross-doc links — leaving zero stale docs and zero silently altered locked PRD/TDR decisions.
 - [ ] Only genuinely verified checkboxes were marked `[x]`; `Status` was synced identically in both the task file and `docs/engineering/tasks/README.md` (`Done` only if all verification items passed; `In Progress` if manual confirmation remains).
-- [ ] Scoped technical debt/drift notes in `docs/` were updated without silently altering locked PRD/TDR decisions.
 - [ ] No git branch, staging, or commit was executed unless explicitly requested by the user.
 
 > **Next Step (Optional Git Commit & Push)**: Once you have reviewed the working-tree changes, run `/commit-push` ([`.agents/skills/commit-push/SKILL.md`](../commit-push/SKILL.md)) to stage, craft a Conventional Commit (with `Closes: TAXXX` / `Refs: TAXXX`), verify, and push safely.

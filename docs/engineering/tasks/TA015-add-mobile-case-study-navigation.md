@@ -1,6 +1,6 @@
 # TA015: Add Mobile Reading & Navigation Controls to Case Study Pages
 
-- **Status**: `Ready`
+- **Status**: `Done`
 - **Last Groomed**: `Not groomed`
 - **Database Impact**: `None (static site — no database)`
 - **Dependencies**: [TA001](./TA001-add-strict-typescript-typechecking.md), [TA010](./TA010-unify-motion-tokens-and-reduced-motion.md)
@@ -38,9 +38,9 @@ The desktop sticky `On this page` sidebar is hidden below `lg` (`hidden lg:block
 - Do **not** rewrite case study article prose here (handled in [TA016](./TA016-rewrite-portfolio-case-study.md) and [TA017](./TA017-author-grabit-case-study.md)).
 
 ### Verification
-- [ ] Below `1024px` (`< lg`), an unobtrusive section-jump + back-to-top control is accessible without obscuring page headers, CTAs, or footer controls.
-- [ ] Opening the mobile TOC highlights the active scroll-spy section; picking a section scrolls smoothly with `NAVBAR_OFFSET` clearance and closes the drawer.
-- [ ] Pressing `Escape` or tapping outside closes the drawer; tapping Back to top scrolls cleanly to the top of the article.
-- [ ] At `lg+` (`>= 1024px`), the mobile control is hidden and the desktop sidebar TOC works via `scrollToElement()`.
-- [ ] Navigating between different case study slugs resets `activeSection` cleanly.
-- [ ] Verified in Dark Mode, Light Mode, and `prefers-reduced-motion: reduce`; `npm run typecheck`, `npm run lint`, and `npm run build` pass cleanly.
+- [x] Below `1024px` (`< lg`), an unobtrusive section-jump + back-to-top control is accessible without obscuring page headers, CTAs, or footer controls.
+- [x] Opening the mobile TOC highlights the active scroll-spy section; picking a section scrolls smoothly with `NAVBAR_OFFSET` clearance and closes the drawer.
+- [x] Pressing `Escape` or tapping outside closes the drawer; tapping Back to top scrolls cleanly to the top of the article.
+- [x] At `lg+` (`>= 1024px`), the mobile control is hidden and the desktop sidebar TOC works via `scrollToElement()`.
+- [x] Navigating between different case study slugs resets `activeSection` cleanly.
+- [x] Verified in Dark Mode, Light Mode, and `prefers-reduced-motion: reduce`; `npm run typecheck`, `npm run lint`, and `npm run build` pass cleanly.
