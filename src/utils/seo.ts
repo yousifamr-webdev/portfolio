@@ -100,10 +100,12 @@ export function getHomeSeo(language: Language = "en"): RouteSeo {
             identity.facebook,
             identity.instagram,
           ],
-          alumniOf: experience.map((item) => ({
-            "@type": "EducationalOrganization",
-            name: item.company,
-          })),
+          alumniOf: experience
+            .filter((item) => item.kind === "education")
+            .map((item) => ({
+              "@type": "EducationalOrganization",
+              name: item.company,
+            })),
           knowsAbout,
         },
         {

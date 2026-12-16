@@ -19,6 +19,7 @@ export interface Project {
 
 export interface Experience {
   id: string;
+  kind: "work" | "education";
   role: string;
   company: string;
   period: string;
@@ -334,7 +335,17 @@ export const portfolioData: PortfolioData = {
   ],
   experience: [
     {
+      id: "freelance-web-dev",
+      kind: "work",
+      role: "Freelance Web Developer",
+      company: "Independent / Self-Employed",
+      period: "July 2026 — Present",
+      summary:
+        "Delivering end-to-end client websites, landing pages, and full-stack web applications—handling discovery, UI design, backend logic, and production deployment.",
+    },
+    {
       id: "route-training",
+      kind: "education",
       role: "Full-Stack Software Engineering Trainee",
       company: "Route IT-Training Center",
       period: "March 2025 — July 2026",
@@ -343,6 +354,7 @@ export const portfolioData: PortfolioData = {
     },
     {
       id: "engineering-foundation",
+      kind: "education",
       role: "Civil Engineering & Software Transition",
       company: "University of Alexandria",
       period: "Graduated July 2026",
@@ -502,6 +514,13 @@ const arabicPortfolioOverlay = {
       "منصة رسائل مجهولة الهوية بتخلي المستخدم يستقبل آراء صريحة من خلال لينك خاص، مع تسجيل دخول بـ Google، تفعيل الحساب بخطوتين، وحماية مدمجة ضد الـ Spam.",
   } as Record<string, string>,
   experience: {
+    "freelance-web-dev": {
+      role: "مطور مواقع مستقل (Freelance)",
+      company: "شغل حر (Independent)",
+      period: "يوليو 2026 — الآن",
+      summary:
+        "بصمّم وأطوّر مواقع وصفحات تعريفية وتطبيقات ويب Full-Stack للعملاء من الأول للآخر — من فهم الفكرة وتصميم الواجهة لحد البرمجة والإطلاق.",
+    },
     "route-training": {
       role: "متدرب هندسة برمجيات Full-Stack",
       period: "مارس 2025 — يوليو 2026",
