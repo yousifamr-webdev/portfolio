@@ -178,7 +178,7 @@ export const homepageUiCopy: Localized<HomepageUiCopy> = {
     },
     clientHero: {
       featuredDelivery: "Featured Delivery",
-      portraitAlt: "Yousif Amr, Full-Stack Software Engineer",
+      portraitAlt: "Yousif Amr, Web Developer",
     },
     recruiterHero: {
       downloadResume: "Download Resume",
@@ -330,7 +330,7 @@ export const homepageUiCopy: Localized<HomepageUiCopy> = {
     },
     clientHero: {
       featuredDelivery: "مشروع مميز",
-      portraitAlt: "يوسف عمرو، مهندس برمجيات Full-Stack",
+      portraitAlt: "يوسف عمرو، مطور مواقع",
     },
     recruiterHero: {
       downloadResume: "حمّل الـ CV",
