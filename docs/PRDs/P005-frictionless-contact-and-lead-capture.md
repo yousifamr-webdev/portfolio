@@ -17,10 +17,10 @@ Modern visitors often abandon contact pages due to friction, low attention spans
 1. **In-Site Contact Form (Zero Context-Switch)**:
    - Visitors can select an inquiry topic chip, enter their Name, Email, and Message, and submit without leaving the site.
    - Upon submission, show an immediate in-place confirmation card (*"Message Dispatched!"*) with an option to send another note.
-2. **All Direct Contact Channels Available**:
-   - One-click **Copy Email Address** with visual confirmation feedback (`Email Copied!`) — also duplicated in the Footer for convenience.
+2. **All Direct Contact Channels Available (Persona-Aware Primary CTA)**:
+   - One-click **Copy Email Address** with visual confirmation feedback (`Email Copied!`) — primary (`bg-accent`) button in `VIEW_TECHNICAL` (Recruiter), secondary in `VIEW_SHOWCASE`, and duplicated in the Footer.
+   - **WhatsApp** direct chat link (`wa.me/...`) with a pre-filled greeting message — primary (`bg-accent`) button in `VIEW_SHOWCASE` (Client / Curious) and secondary in `VIEW_TECHNICAL`.
    - **Call Directly** (`tel:`) button and clickable phone number.
-   - **WhatsApp** direct chat link (`wa.me/...`) with a pre-filled greeting message.
    - Social profile links in the Footer (GitHub, LinkedIn, Facebook, Instagram, direct `mailto:`).
 3. **Clear Logistics & Expectations**:
    - Display response time expectation (`within 24 hours`) and timezone/availability (`Cairo (UTC+2) · Remote worldwide`).

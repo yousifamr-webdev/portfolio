@@ -27,6 +27,7 @@ Core visual pillars:
 | **Architectural Drafting Grid** | `.bg-architectural-grid` (`src/index.css`) | Fixed 80px × 80px hairline grid (`--grid-line`) with a radial fade mask on `md+` screens. |
 | **Depth Separators** | `DepthSeparator` (`src/components/ui/DepthSeparator.tsx`) | `16px` (`h-4`) directional micro-shadow bands (`lift` / `sink`) creating subtle elevation transitions between major homepage sections. |
 | **Animated Hamburger** | `HamburgerButton` (`src/components/ui/HamburgerButton.tsx`) | Custom 3-path SVG stroke-dasharray morphing menu toggle for mobile viewports (`lg:hidden`). |
+| **Morphing Language Toggle** | `LanguageToggle` (`src/components/ui/LanguageToggle.tsx`) | Custom 3-path bidirectional SVG stroke-morphing toggle (`EN` ↔ `ع`) mounted in `Navbar`, `IntroOverlay`, and `/links`. |
 
 ---
 

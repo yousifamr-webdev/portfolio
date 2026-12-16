@@ -25,8 +25,9 @@ The portfolio requires a distinctive, cohesive dark-first visual identity with f
 4. **Motion & Iconography**:
    - `framer-motion` (`^13.2.0`) for spring physics (`src/utils/motion.ts`), `<LayoutGroup>`, shared-element transitions (`layoutId="brand-monogram"`, `layoutId="active-nav-pill"`, `layoutId="active-project-filter"`), and `<AnimatePresence>` exits.
    - `lucide-react` for UI icons, plus custom inline SVGs in `src/components/ui/Logo.tsx`, `WatermarkMonogram.tsx`, and `SocialIcons.tsx`.
-5. **System Typography (Approved As-Is)**:
-   - Uses Tailwind's default system sans-serif and monospace font stacks with zero external webfont latency.
+5. **System Typography (English) & On-Demand Arabic Webfont (`Tajawal`)**:
+   - Uses Tailwind's default system sans-serif and monospace font stacks with zero external webfont latency for English visitors.
+   - When Arabic (`lang="ar"`) is active, loads **`Tajawal`** (`400;500;700`, `display=swap`) on demand so Arabic script matches the portfolio's architectural polish ([P009](../PRDs/P009-arabic-localization-and-rtl-experience.md)).
 6. **Planned Tailwind v4 Upgrade (Future Phase)**:
    - Currently on Tailwind `3.4.17`; plan a dedicated upgrade to Tailwind CSS v4 in a future maintenance step.
 7. **Global Reduced Motion**:

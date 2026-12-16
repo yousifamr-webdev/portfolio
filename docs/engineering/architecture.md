@@ -27,9 +27,10 @@ flowchart TD
     subgraph Runtime["Browser Runtime (src/main.tsx)"]
         Hydrate["hydrateRoot / createRoot"]
         Theme["ThemeProvider (localStorage: portfolio-theme)"]
+        Lang["LanguageProvider (localStorage: portfolio-language)"]
         Persona["PersonaProvider (sessionStorage: user_persona)"]
         Router["BrowserRouter -> App / SiteShell"]
-        Hydrate --> Theme --> Persona --> Router
+        Hydrate --> Theme --> Lang --> Persona --> Router
     end
 
     subgraph External["External Services"]
@@ -66,11 +67,14 @@ flowchart TD
     ├── App.tsx                      # LayoutGroup, SiteShell, Routes, Analytics
     ├── index.css                    # Design tokens (:root / .dark), architectural grid, custom controls
     ├── context/
+    │   ├── LanguageContext.tsx      # Bilingual EN/AR state, system detection & RTL sync
     │   ├── PersonaContext.tsx       # Persona & view state (sessionStorage)
     │   ├── ReferralContext.tsx      # Client referral state & ?ref= capture (localStorage 30d TTL)
     │   └── ThemeContext.tsx         # Dark/Light theme state (localStorage)
     ├── data/
-    │   ├── portfolioData.ts         # Primary typed content source
+    │   ├── i18n.ts                  # Localized<T> type & pickLocalized() helper
+    │   ├── uiCopy.ts                # Bilingual EN/AR UI chrome copy for Homepage, Intro, Nav & Footer
+    │   ├── portfolioData.ts         # Primary typed content source (bilingual EN/AR via getPortfolioData)
     │   ├── caseStudies.ts           # Case study articles (portfolio & grabit slugs grounded in confirmed docs/repos)
     │   ├── navigation.ts            # Persona-aware navbar/footer links
     │   └── referrals.ts             # Static map of active client referral codes & discount % (P008)
@@ -85,11 +89,12 @@ flowchart TD
     │   ├── hero/                    # ClientHero.tsx (VIEW_SHOWCASE), RecruiterHero.tsx (VIEW_TECHNICAL)
     │   ├── sections/                # ProjectsSection, ExperienceTimeline, TechStackBento, ContactSection
     │   ├── footer/Footer.tsx        # Multi-column footer + colophon + copy email
-    │   ├── ui/                      # Logo, WatermarkMonogram, DepthSeparator, HamburgerButton, ProjectGalleryModal, ReferralBanner, SectionEyebrow, SocialIcons
+    │   ├── ui/                      # Logo, WatermarkMonogram, DepthSeparator, HamburgerButton, LanguageToggle, ProjectGalleryModal, ReferralBanner, SectionEyebrow, SocialIcons
     │   └── ScrollToTop.tsx          # Route change scroll reset
     └── utils/
         ├── motion.ts                # Shared Framer Motion spring transition
         ├── referral.ts              # Referral code sanitization, 30d localStorage & WhatsApp helper
+        ├── routes.ts                # Bilingual /ar route prefix & path-matching helpers
         ├── scroll.ts                # Navbar-offset smooth scrolling helper
         └── seo.ts                   # Build-time + client-side SEO meta & JSON-LD manager
 ```
@@ -102,9 +107,9 @@ Managed inside `SiteShell` (`src/App.tsx`):
 
 | Route | Page Component | `IntroOverlay` | `Navbar` | `Footer` | Prerendered? |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `/` (and `*`) | `PortfolioHome` | Shown until persona selected (`!isIntroComplete`) | Shown once `persona !== null` | Always mounted (behind `inert` when intro active) | Yes (`dist/index.html`) |
-| `/links` | `LinksPage` | Bypassed | Hidden | Hidden | Yes (`dist/links/index.html`) |
-| `/case-study/:slug` | `CaseStudyPage` | Bypassed | Shown | Shown | Yes (`dist/case-study/<slug>/index.html`, dynamic) |
+| `/` (and `*`) / `/ar` | `PortfolioHome` | Shown until persona selected (`!isIntroComplete`) | Shown once `persona !== null` | Always mounted (behind `inert` when intro active) | Yes (`dist/index.html`, `dist/ar/index.html`) |
+| `/links` / `/ar/links` | `LinksPage` | Bypassed | Hidden | Hidden | Yes (`dist/links/index.html`, `dist/ar/links/index.html`) |
+| `/case-study/:slug` / `/ar/case-study/:slug` | `CaseStudyPage` | Bypassed | Shown | Shown | Yes (`dist/case-study/<slug>/index.html`, `dist/ar/case-study/<slug>/index.html`, dynamic) |
 
 ---
 
@@ -113,19 +118,22 @@ Managed inside `SiteShell` (`src/App.tsx`):
 1. **Theme State (`ThemeContext`)**:
    - Default: `"dark"`. Persisted in `localStorage["portfolio-theme"]`.
    - Syncs `.dark` / `.light` class on `document.documentElement`.
-2. **Persona State (`PersonaContext`)**:
+2. **Language State (`LanguageContext`)**:
+   - `language`: `"en" | "ar"` (defaults to `initialLanguage` `"en"` during SSR, then resolves `localStorage["portfolio-language"]` or falls back to `navigator.languages` / `navigator.language` Arabic detection without writing an override).
+   - Syncs `document.documentElement.lang` (`"en"` / `"ar"`) and `document.documentElement.dir` (`"ltr"` / `"rtl"`).
+3. **Persona State (`PersonaContext`)**:
    - `persona`: `"client" | "recruiter" | "curious" | null`.
    - Derived `view`: `"recruiter"` → `"VIEW_TECHNICAL"`; `"client"` or `"curious"` → `"VIEW_SHOWCASE"`; `null` → `null` (renders `RecruiterHero` as fallback).
    - Persisted in `sessionStorage["user_persona"]`.
    - `IntroOverlay` separately stores `sessionStorage["has_seen_theatrical_intro"]`.
-3. **Client Referral State (`ReferralContext`)**:
+4. **Client Referral State (`ReferralContext`)**:
    - Captures and sanitizes `?ref=<CODE>` (`2–20` alphanumeric/`-`/`_` chars, uppercased) on any route, strips `?ref=` from the URL bar, and persists `{ code, savedAt }` in `localStorage["portfolio-referral"]` with a 30-day TTL.
    - Tracks top-banner dismissal in `sessionStorage["portfolio-referral-banner-dismissed"]` without clearing the stored code.
    - Landing on `/` with a valid `?ref=` auto-selects `"client"` persona (`VIEW_SHOWCASE`), bypassing `IntroOverlay`.
-4. **Hero-to-Project Jump (`CustomEvent`)**:
+5. **Hero-to-Project Jump (`CustomEvent`)**:
    - `ClientHero` dispatches `window.dispatchEvent(new CustomEvent("focus-project", { detail: { projectId } }))`.
    - `ProjectsSection` listens, resets filter to `"All"` if needed, scrolls to `#project-<id>`, and triggers a 750ms wiggle highlight when intersecting.
-5. **Cross-Route Section Scrolling (`location.state`)**:
+6. **Cross-Route Section Scrolling (`location.state`)**:
    - Navigating from `/case-study/:slug` back to a homepage section passes `navigate("/", { state: { scrollTo: "#projects" } })`, consumed by `PortfolioHome` on mount.
 
 ---

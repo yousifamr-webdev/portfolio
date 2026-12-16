@@ -15,12 +15,16 @@ As a personal portfolio with low update frequency and zero multi-user write work
 ## 2. Current Implementation
 
 1. **Static Typed Data Modules (`src/data/`)**:
-   - `src/data/portfolioData.ts` — Identity (name, email, phone, socials), recruiter profile data, showcase profile data, `projects[]`, `experience[]`, `skillCategories[]`.
-   - `src/data/caseStudies.ts` — Structured case study documents keyed by slug (`getCaseStudy(slug)`, `getAllCaseStudies()`, `getCaseStudySlugs()`). Currently contains the rewritten `portfolio` case study (`TA016`).
+   - `src/data/portfolioData.ts` — Primary typed content source (bilingual English & Egyptian Arabic via `getPortfolioData(language)` sharing all structural metadata).
+   - `src/data/uiCopy.ts` — Bilingual English & Egyptian Arabic UI chrome copy for Homepage, Intro, Navbar, ReferralBanner, Gallery Modal, Contact, Footer, `/links`, and `/case-study/:slug`.
+   - `src/data/caseStudies.ts` — Structured bilingual (`en` & `ar`) case study documents keyed by slug (`getCaseStudy(slug, language?)`, `getAllCaseStudies(language?)`, `getCaseStudySlugs()`). Currently contains `portfolio` (`TA016`) and `grabit` (`TA017`) in both English and Egyptian Arabic (`TA037`).
    - `src/data/navigation.ts` — Persona-dependent navigation link arrays (`recruiterLinks` vs `showcaseLinks`).
    - `src/data/referrals.ts` — Static typed map of active client referral codes to discount percentages (`REFERRAL_DISCOUNTS`, e.g. 10% standard / 20% for `VIP20`).
+   - `src/data/i18n.ts` — Shared localization type (`Localized<T>`) and resolver (`pickLocalized`) for bilingual English/Arabic static data (`P009`).
 2. **Client State Contexts (`src/context/`)**:
-   - `PersonaContext.tsx`:
+   - `LanguageContext.tsx`:
+     - Holds `language: "en" | "ar"`, `dir: "ltr" | "rtl"`, `isArabic`, `setLanguage`, and `toggleLanguage`.
+     - Accepts `initialLanguage` for SSR hydration parity, auto-detects Arabic browser/system language (`navigator.languages` / `navigator.language`) when no override is stored, persists explicit choices in `localStorage` (`portfolio-language`), and syncs `<html lang>` and `<html dir>`.
      - Holds `persona: "client" | "recruiter" | "curious" | null`, derived `view: "VIEW_SHOWCASE" | "VIEW_TECHNICAL" | null`, `isIntroComplete`, `shouldAnimateIntroExit`.
      - Persisted in `sessionStorage` (`user_persona`).
      - `IntroOverlay.tsx` separately uses `sessionStorage` (`has_seen_theatrical_intro`).

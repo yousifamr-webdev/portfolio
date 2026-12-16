@@ -15,7 +15,7 @@
 - **DO** test every UI change in both **Dark Mode** (default) and **Light Mode**.
 
 ### 1.2 Typography & Copy
-- **DO** keep system fonts (`font-sans`, `font-mono`) — do not import Google Fonts or external font stylesheets unless approved in a PRD.
+- **DO** keep system fonts (`font-sans`, `font-mono`) for English — only load the approved lightweight Arabic webfont on demand when `lang="ar"` is active (`P009`), and never import unrelated webfonts.
 - **DO** follow the **Scannability & Brevity** rule (`P001`, `P003`): short headlines, 1–2 line summaries, scannable pills.
 - **DO** match the active persona's language (`P003`): plain business outcomes for `VIEW_SHOWCASE`, crisp technical phrasing for `VIEW_TECHNICAL`.
 

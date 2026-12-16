@@ -25,9 +25,9 @@ All UI colors MUST reference semantic Tailwind utilities mapped to CSS custom pr
 
 ---
 
-## 2. Typography Tokens (Approved System Stack)
+## 2. Typography Tokens (Approved System Stack + On-Demand Arabic Webfont)
 
-The portfolio intentionally uses Tailwind's default system font stacks (`font-sans` and `font-mono`) with zero external webfont loading.
+The portfolio intentionally uses Tailwind's default system font stacks (`font-sans` and `font-mono`) with zero external webfont loading for English (`lang="en"`). When Arabic (`lang="ar"`) is active, **`Tajawal`** (`400;500;700`, `display=swap`) is loaded on demand (`P009`), and wide uppercase tracking (`tracking-[0.2em–0.24em]`) is removed on Arabic text so cursive glyphs stay connected.
 
 | Role | Classes / Pattern | Usage |
 | :--- | :--- | :--- |

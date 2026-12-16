@@ -22,7 +22,7 @@ Most developer portfolios built with AI look identical — generic templates, re
 3. **Approved Visual Identity (Locked As-Is)**:
    - **Dark Mode default** (`#0D0D0D` canvas, `#171717` surface, `#D9B8FF` lavender accent) with a full **Light Mode** (`#F8FAFC` canvas, `#FFFFFF` surface, `#263BAA` cobalt accent).
    - **Architectural visual motifs**: subtle 80px drafting grid backdrop (`bg-architectural-grid`), `DepthSeparator` lift/sink transitions, and subtle ghost/outline monogram watermarks.
-   - **System Typography**: default system sans-serif and monospace font stacks are approved as-is (no external webfonts required).
+   - **System Typography (English) + On-Demand Arabic Webfont**: default system sans-serif and monospace font stacks remain locked for English (zero external webfonts for English visitors); when Arabic (`lang="ar"`) is active, a lightweight Arabic webfont (e.g., `IBM Plex Sans Arabic` or `Cairo`) is loaded on demand to preserve architectural typography quality ([P009](./P009-arabic-localization-and-rtl-experience.md)).
 4. **Scannability & Brevity Principle**:
    - Most visitors skim rather than read dense paragraphs.
    - Keep heroes and content sections short and high-signal so visitors reach the actual work quickly.

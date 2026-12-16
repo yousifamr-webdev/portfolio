@@ -51,6 +51,8 @@ This technical stack was originally selected and configured by AI during early d
    - Install `typescript` and add a strict `tsconfig.json` so type errors are caught during `npm run typecheck` and `npm run build`.
 3. **Dynamic Prerender Route Discovery (Cleanup Phase)**:
    - Update `scripts/prerender.mjs` to read all registered slugs from `src/data/caseStudies.ts` automatically instead of hardcoding `/case-study/portfolio`.
+4. **Bilingual `/ar` Route Prerendering (`P009`)**:
+   - Extend `getPrerenderRoutes()` and `scripts/prerender.mjs` to statically prerender `/ar`, `/ar/links`, and `/ar/case-study/<slug>` with `<html lang="ar" dir="rtl">` alongside the English routes (`TA038`).
 
 ---
 

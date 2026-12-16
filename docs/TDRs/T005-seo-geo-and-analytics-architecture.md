@@ -33,6 +33,9 @@ The owner intentionally invested in both **SEO** (traditional search engines) an
    - Generate `sitemap.xml`, `llms.txt`, and homepage JSON-LD automatically at build time from `src/data/portfolioData.ts` and `src/data/caseStudies.ts` so metadata can never drift out of sync again.
 6. **Canonical Domain (`https://yousifamr.com`)**:
    - The owner already owns `yousifamr.com`; `https://yousifamr.com` is the target canonical production domain (kept configurable via `VITE_SITE_URL` for preview deployments, replacing the legacy `yousifamr.vercel.app` fallback across `seo.ts`, `index.html`, `robots.txt`, `sitemap.xml`, and `llms.txt` during cleanup).
+7. **Bilingual English & Arabic (`/ar`) SEO/GEO (`P009`)**:
+   - Prerender localized `/ar`, `/ar/links`, and `/ar/case-study/<slug>` routes with Arabic titles, descriptions, Open Graph tags, `<html lang="ar" dir="rtl">`, self-referencing canonicals, and bidirectional `hreflang` (`en`, `ar-EG`, `x-default`) link tags (`TA038`).
+   - Emit Arabic route entries in `dist/sitemap.xml`, `knowsLanguage: ["en", "ar"]` + localized Schema.org JSON-LD, and an Arabic summary section in `dist/llms.txt` — while keeping `?ref=` referral/discount copy strictly excluded (`P008`).
 
 ---
 
