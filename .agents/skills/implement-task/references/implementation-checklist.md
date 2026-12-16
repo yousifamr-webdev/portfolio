@@ -55,10 +55,11 @@ Verify every applicable category before completing Step 5:
 - [ ] Check **Dark Mode** (default) and **Light Mode** parity (and verify `/links` remains Always-Dark where applicable).
 - [ ] Check desktop & mobile viewports, interactive/error states, keyboard focus/a11y, and reduced-motion behavior where relevant to the task.
 - [ ] Confirm zero uncaught console errors or React hydration mismatches.
-- [ ] **Stop the local server** cleanly once browser checks complete.
+- [ ] **Close all opened browser tabs/tools and stop the local server** cleanly once browser checks complete (leaving zero leftover test tabs or background processes).
 
-### 3.3 Manual / External Checks Boundary
-- Never check off (`[x]`) items that depend on external credentials, live email/webhook receipt, or production deployment dashboards (e.g., Vercel env vars or live Web3Forms inbox verification). Leave them unchecked (`[ ]`), keep `Status: In Progress`, and ask the user to confirm them before transitioning to `Done`.
+### 3.3 Manual / External Checks Boundary (Check for Automation First)
+- Never check off (`[x]`) items that depend on external credentials, live email/webhook receipt, or blocked browser/tooling APIs.
+- **Check for automation first**: Before handing any blocked item to the user as a manual check, check whether an MCP server, plugin, connector, or local tool could automate it and proactively tell the user so they can grant access. Only leave items unchecked (`[ ]`) in `In Progress` as a manual handoff if no automation tool applies or the user prefers to verify manually.
 
 ---
 

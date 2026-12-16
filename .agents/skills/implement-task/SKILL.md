@@ -100,10 +100,11 @@ Run verification thoroughly using [references/implementation-checklist.md](./ref
    - `npm run build` (client build, SSR bundle, and static prerendering)
 2. **Task-Specific Technical Checks**:
    - Verify every concrete check in the task's `### Verification` section (including generated outputs in `dist/`, prerendered HTML, or static SEO/GEO artifacts where applicable).
-3. **Browser Verification (UI / Visual / Interactive Tasks)**:
-   - When the task touches UI, layout, styling, theme, motion, navigation, or user interactions: start the local server (`npm run preview` for production parity, or `npm run dev` when testing dev behavior), verify the key user flows, Dark Mode & Light Mode parity (or Always-Dark on `/links`), desktop & mobile responsiveness, interactive/error states, and zero browser console/hydration errors via the `browser` subagent, then **stop the local server** when finished.
-4. **Honest Manual / External Boundaries**:
-   - Never fabricate verification for external systems (such as live Web3Forms email delivery or Vercel dashboard env vars). Report any item requiring manual user verification clearly and leave its checkbox unchecked.
+3. **Browser Verification & Mandatory Cleanup (UI / Visual / Interactive Tasks)**:
+   - When the task touches UI, layout, styling, theme, motion, navigation, or user interactions: start the local server (`npm run preview` for production parity, or `npm run dev` when testing dev behavior), verify the key user flows, Dark Mode & Light Mode parity (or Always-Dark on `/links`), desktop & mobile responsiveness, interactive/error states, and zero browser console/hydration errors via the `browser` subagent or DevTools MCP.
+   - **Mandatory Tool Cleanup**: Immediately upon finishing verification, close every browser tab/window opened during testing (e.g., `close_page` in Chrome/Edge DevTools MCP), stop the local dev/preview server, and clean up any temporary background processes so the user's machine stays uncluttered and it is clear testing has ended.
+4. **Automate Before Handing Off Manual / External Checks**:
+   - Never fabricate verification for external systems or blocked checks. However, **before** handing any unverified check over to the user as a manual task, first check whether an MCP server, plugin, connector, or local tool could automate it (even if not yet enabled/connected) and proactively offer that option to the user so they can grant access and keep the workflow automated. Only leave a checkbox unchecked as a true manual handoff if no automation path is viable or the user declines it.
 
 ### 6. Audit & Sync Guiding Docs, Close Task Status & Report
 
@@ -126,7 +127,8 @@ Before concluding an implementation turn, verify:
 - [ ] All unfinished `Dependencies` were either `Done` or explicitly overridden by the user.
 - [ ] Pre-flight audit verified live files, callers, architecture, database impact, design system, and business case before code edits.
 - [ ] Zero unconfirmed assumptions were made; any pre-flight drift demoted the task to `Draft` with `## Open Questions`, and any mid-implementation drift paused cleanly in `In Progress` with a Drift Analysis.
-- [ ] `npm run lint`, `npm run build`, and `npm run typecheck` (if defined) passed with zero errors, and UI/interactive tasks were verified in the browser (with local dev/preview server stopped afterward).
+- [ ] `npm run lint`, `npm run build`, and `npm run typecheck` (if defined) passed with zero errors, UI/interactive tasks were verified in the browser, and **all opened browser tabs/tools and local dev/preview servers were closed/stopped** afterward.
+- [ ] Before handing any blocked verification item to the user manually, checked and surfaced any MCP/plugin/connector/tool that could automate it instead.
 - [ ] Full **Guiding Documents Freshness & Wiring Audit** ran across all potentially affected PRDs, TDRs, READMEs (`docs/README.md`, `docs/engineering/tasks/README.md`, root `README.md`), `docs/engineering/*` (`architecture.md`, `database.md`, `design-system/*`), `AGENTS.md`, and cross-doc links — leaving zero stale docs and zero silently altered locked PRD/TDR decisions.
 - [ ] Only genuinely verified checkboxes were marked `[x]`; `Status` was synced identically in both the task file and `docs/engineering/tasks/README.md` (`Done` only if all verification items passed; `In Progress` if manual confirmation remains).
 - [ ] No git branch, staging, or commit was executed unless explicitly requested by the user.
