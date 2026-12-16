@@ -213,7 +213,7 @@ function LinksPage() {
             <PersonalLogo
               tight
               aria-hidden="true"
-              className="pointer-events-none absolute -end-[10px] top-1/2 z-0 h-[68px] w-auto -translate-y-1/2 text-accent-contrast opacity-[0.13] transition duration-200 group-hover:scale-[1.04] group-hover:opacity-[0.18]"
+              className="pointer-events-none absolute -end-[10px] rtl:end-[2px] top-1/2 z-0 h-[68px] w-auto -translate-y-1/2 text-accent-contrast opacity-[0.13] transition duration-200 group-hover:scale-[1.04] group-hover:opacity-[0.18]"
             />
           </Link>
 
