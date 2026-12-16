@@ -1,5 +1,7 @@
+import type { Language } from "../context/LanguageContext";
 import { getAllCaseStudies, getCaseStudy } from "../data/caseStudies";
-import { portfolioData } from "../data/portfolioData";
+import { getPortfolioData, portfolioData } from "../data/portfolioData";
+import { localizePath } from "./routes";
 
 export const SITE_URL =
   import.meta.env.VITE_SITE_URL || "https://yousifamr.com";
@@ -8,13 +10,22 @@ export interface RouteSeo {
   title: string;
   description: string;
   path: string;
+  language: Language;
+  ogLocale: string;
+  alternates?: {
+    en: string;
+    ar: string;
+    xDefault: string;
+  };
   robots?: string;
   ogType?: string;
   jsonLd?: unknown;
 }
 
-const HOME_DESCRIPTION =
-  "Yousif Amr is a Full-Stack Software Engineer based in Cairo, Egypt, specializing in NestJS, Node.js, TypeScript, React, Next.js, Laravel, MongoDB, and MySQL.";
+const HOME_DESCRIPTION: Record<Language, string> = {
+  en: "Yousif Amr is a Full-Stack Software Engineer based in Cairo, Egypt, specializing in NestJS, Node.js, TypeScript, React, Next.js, Laravel, MongoDB, and MySQL.",
+  ar: "يوسف عمرو مهندس برمجيات Full-Stack في القاهرة، مصر — متخصص في NestJS، Node.js، TypeScript، React، Next.js، Laravel، MongoDB، و MySQL.",
+};
 
 function getSiteOrigin(): string {
   return SITE_URL.replace(/\/+$/, "");
@@ -33,14 +44,25 @@ function getPersonId(): string {
   return `${getSiteOrigin()}/#person`;
 }
 
-export function getHomeSeo(): RouteSeo {
+function buildAlternates(basePath: string) {
+  const enUrl = getCanonicalUrl(localizePath(basePath, "en"));
+  const arUrl = getCanonicalUrl(localizePath(basePath, "ar"));
+  return {
+    en: enUrl,
+    ar: arUrl,
+    xDefault: enUrl,
+  };
+}
+
+export function getHomeSeo(language: Language = "en"): RouteSeo {
   const origin = getSiteOrigin();
-  const homeUrl = getCanonicalUrl("/");
+  const path = localizePath("/", language);
+  const homeUrl = getCanonicalUrl(path);
   const personId = getPersonId();
   const websiteId = `${origin}/#website`;
   const profileId = `${origin}/#profile`;
-  const { identity, recruiter, projects, experience, skillCategories } =
-    portfolioData;
+  const data = getPortfolioData(language);
+  const { identity, recruiter, projects, experience, skillCategories } = data;
   const title = `${identity.name} | ${recruiter.title}`;
   const knowsAbout = Array.from(
     new Set(skillCategories.flatMap((category) => category.skills)),
@@ -48,8 +70,11 @@ export function getHomeSeo(): RouteSeo {
 
   return {
     title,
-    description: HOME_DESCRIPTION,
-    path: "/",
+    description: HOME_DESCRIPTION[language],
+    path,
+    language,
+    ogLocale: language === "ar" ? "ar_EG" : "en_US",
+    alternates: buildAlternates("/"),
     robots: "index, follow",
     ogType: "website",
     jsonLd: {
@@ -63,10 +88,11 @@ export function getHomeSeo(): RouteSeo {
           url: homeUrl,
           image: `${origin}/portrait.webp`,
           email: identity.email,
+          knowsLanguage: ["en", "ar"],
           address: {
             "@type": "PostalAddress",
-            addressLocality: "Cairo",
-            addressCountry: "Egypt",
+            addressLocality: language === "ar" ? "القاهرة" : "Cairo",
+            addressCountry: language === "ar" ? "مصر" : "Egypt",
           },
           sameAs: [
             identity.github,
@@ -86,19 +112,23 @@ export function getHomeSeo(): RouteSeo {
           url: homeUrl,
           name: identity.name,
           publisher: { "@id": personId },
-          inLanguage: "en",
+          inLanguage: language,
         },
         {
           "@type": "ProfilePage",
           "@id": profileId,
           url: homeUrl,
           name: title,
+          inLanguage: language,
           isPartOf: { "@id": websiteId },
           mainEntity: { "@id": personId },
         },
         {
           "@type": "ItemList",
-          name: `Selected software projects by ${identity.name}`,
+          name:
+            language === "ar"
+              ? `مختارات من مشاريع ${identity.name}`
+              : `Selected software projects by ${identity.name}`,
           itemListElement: projects.map((project, index) => ({
             "@type": "ListItem",
             position: index + 1,
@@ -118,25 +148,47 @@ export function getHomeSeo(): RouteSeo {
   };
 }
 
-export function getLinksSeo(): RouteSeo {
+export function getLinksSeo(language: Language = "en"): RouteSeo {
+  const data = getPortfolioData(language);
+  const path = localizePath("/links", language);
+
   return {
-    title: "Yousif Amr | Links",
-    description: `${portfolioData.links.tagline} View ${portfolioData.identity.name}'s portfolio, promotional reel, and direct contact links.`,
-    path: "/links",
+    title: language === "ar" ? "يوسف عمرو | الروابط" : "Yousif Amr | Links",
+    description:
+      language === "ar"
+        ? `${data.links.tagline} تصفح البورتفوليو، الفيديو التعريفي، وقنوات التواصل المباشر مع ${data.identity.name}.`
+        : `${data.links.tagline} View ${data.identity.name}'s portfolio, promotional reel, and direct contact links.`,
+    path,
+    language,
+    ogLocale: language === "ar" ? "ar_EG" : "en_US",
+    alternates: buildAlternates("/links"),
     robots: "index, follow",
     ogType: "profile",
   };
 }
 
-export function getCaseStudySeo(slug: string): RouteSeo {
-  const path = `/case-study/${encodeURIComponent(slug)}`;
-  const caseStudy = getCaseStudy(slug);
+export function getCaseStudySeo(
+  slug: string,
+  language: Language = "en",
+): RouteSeo {
+  const basePath = `/case-study/${encodeURIComponent(slug)}`;
+  const path = localizePath(basePath, language);
+  const caseStudy = getCaseStudy(slug, language);
+  const data = getPortfolioData(language);
 
   if (!caseStudy) {
     return {
-      title: "Case Study Not Found | Yousif Amr",
-      description: "The requested case study could not be found.",
+      title:
+        language === "ar"
+          ? "دراسة الحالة غير موجودة | يوسف عمرو"
+          : "Case Study Not Found | Yousif Amr",
+      description:
+        language === "ar"
+          ? "دراسة الحالة المطلوبة مش متاحة حالياً."
+          : "The requested case study could not be found.",
       path,
+      language,
+      ogLocale: language === "ar" ? "ar_EG" : "en_US",
       robots: "noindex, follow",
       ogType: "article",
     };
@@ -144,12 +196,16 @@ export function getCaseStudySeo(slug: string): RouteSeo {
 
   const description = caseStudy.tagline;
   const canonicalUrl = getCanonicalUrl(path);
-  const homeUrl = getCanonicalUrl("/");
+  const homeUrl = getCanonicalUrl(localizePath("/", language));
+  const brandSuffix = language === "ar" ? "يوسف عمرو" : "Yousif Amr";
 
   return {
-    title: `${caseStudy.title} | Yousif Amr`,
+    title: `${caseStudy.title} | ${brandSuffix}`,
     description,
     path,
+    language,
+    ogLocale: language === "ar" ? "ar_EG" : "en_US",
+    alternates: buildAlternates(basePath),
     robots: "index, follow",
     ogType: "article",
     jsonLd: {
@@ -160,6 +216,7 @@ export function getCaseStudySeo(slug: string): RouteSeo {
           "@id": `${canonicalUrl}#article`,
           headline: caseStudy.title,
           description,
+          inLanguage: language,
           url: canonicalUrl,
           mainEntityOfPage: canonicalUrl,
           keywords: caseStudy.meta.tools,
@@ -168,10 +225,10 @@ export function getCaseStudySeo(slug: string): RouteSeo {
           about: {
             "@type": "SoftwareSourceCode",
             name:
-              portfolioData.projects.find(
+              data.projects.find(
                 (project) => project.id === caseStudy.projectId,
               )?.title ?? caseStudy.title,
-            codeRepository: portfolioData.projects.find(
+            codeRepository: data.projects.find(
               (project) => project.id === caseStudy.projectId,
             )?.githubUrl,
           },
@@ -182,13 +239,13 @@ export function getCaseStudySeo(slug: string): RouteSeo {
             {
               "@type": "ListItem",
               position: 1,
-              name: "Home",
+              name: language === "ar" ? "الرئيسية" : "Home",
               item: homeUrl,
             },
             {
               "@type": "ListItem",
               position: 2,
-              name: "Projects",
+              name: language === "ar" ? "المشاريع" : "Projects",
               item: `${homeUrl}#projects`,
             },
             {
@@ -259,6 +316,13 @@ export function generateLlmsTxt(): string {
     (item) => `- ${item.role}, ${item.company} (${item.period}) — ${item.summary}`,
   );
 
+  const arData = getPortfolioData("ar");
+  const arCaseStudies = getAllCaseStudies("ar");
+  const arCaseStudyLines = arCaseStudies.map(
+    (caseStudy) =>
+      `- **${caseStudy.title}** — ${caseStudy.tagline} [اقرأ دراسة الحالة](${getCanonicalUrl(`/ar/case-study/${caseStudy.slug}`)})`,
+  );
+
   return [
     `# ${identity.name}`,
     "",
@@ -285,13 +349,23 @@ export function generateLlmsTxt(): string {
     "## Contact and social links",
     "",
     `- Portfolio: ${getCanonicalUrl("/")}`,
+    `- Arabic portfolio: ${getCanonicalUrl("/ar")}`,
     `- Links hub: ${getCanonicalUrl("/links")}`,
+    `- Arabic links hub: ${getCanonicalUrl("/ar/links")}`,
     `- Email: [${identity.email}](mailto:${identity.email})`,
     `- Phone: ${identity.phone}`,
     `- GitHub: ${identity.github}`,
     `- LinkedIn: ${identity.linkedin}`,
     `- Facebook: ${identity.facebook}`,
     `- Instagram: ${identity.instagram}`,
+    "",
+    "## العربية (Egyptian Arabic)",
+    "",
+    `${arData.identity.name} — ${arData.recruiter.title} (${arData.recruiter.location}). ${arData.recruiter.availabilityBadge} (${arData.recruiter.availability}). ${arData.links.tagline}`,
+    "",
+    `- البورتفوليو بالعربي: ${getCanonicalUrl("/ar")}`,
+    `- صفحة الروابط بالعربي: ${getCanonicalUrl("/ar/links")}`,
+    ...arCaseStudyLines,
     "",
   ].join("\n");
 }
@@ -302,6 +376,14 @@ export function renderHeadTags(seo: RouteSeo): string {
   const title = escapeHtml(seo.title);
   const description = escapeHtml(seo.description);
   const ogType = escapeHtml(seo.ogType ?? "website");
+  const ogLocale = escapeHtml(seo.ogLocale);
+  const alternateTags = seo.alternates
+    ? [
+        `<link rel="alternate" hreflang="en" href="${escapeHtml(seo.alternates.en)}" data-route-alternate="true" />`,
+        `<link rel="alternate" hreflang="ar-EG" href="${escapeHtml(seo.alternates.ar)}" data-route-alternate="true" />`,
+        `<link rel="alternate" hreflang="x-default" href="${escapeHtml(seo.alternates.xDefault)}" data-route-alternate="true" />`,
+      ]
+    : [];
   const jsonLdTag = seo.jsonLd
     ? `<script type="application/ld+json" data-route-seo="true">${serializeJsonLd(seo.jsonLd)}</script>`
     : "";
@@ -311,8 +393,10 @@ export function renderHeadTags(seo: RouteSeo): string {
     `<meta name="description" content="${description}" />`,
     `<meta name="robots" content="${escapeHtml(seo.robots ?? "index, follow")}" />`,
     `<link rel="canonical" href="${escapeHtml(canonicalUrl)}" />`,
+    ...alternateTags,
     `<meta property="og:title" content="${title}" />`,
     `<meta property="og:description" content="${description}" />`,
+    `<meta property="og:locale" content="${ogLocale}" />`,
     `<meta property="og:url" content="${escapeHtml(canonicalUrl)}" />`,
     `<meta property="og:type" content="${ogType}" />`,
     `<meta property="og:image" content="${imageUrl}" />`,
@@ -349,6 +433,7 @@ export function updatePageSeo(seo: RouteSeo): void {
   updateMeta("name", "robots", seo.robots ?? "index, follow");
   updateMeta("property", "og:title", seo.title);
   updateMeta("property", "og:description", seo.description);
+  updateMeta("property", "og:locale", seo.ogLocale);
   updateMeta("property", "og:url", canonicalUrl);
   updateMeta("property", "og:type", seo.ogType ?? "website");
   updateMeta("name", "twitter:title", seo.title);
@@ -363,6 +448,25 @@ export function updatePageSeo(seo: RouteSeo): void {
     document.head.append(canonical);
   }
   canonical.href = canonicalUrl;
+
+  document.head
+    .querySelectorAll('link[data-route-alternate="true"]')
+    .forEach((node) => node.remove());
+  if (seo.alternates) {
+    const entries: Array<[string, string]> = [
+      ["en", seo.alternates.en],
+      ["ar-EG", seo.alternates.ar],
+      ["x-default", seo.alternates.xDefault],
+    ];
+    for (const [hreflang, href] of entries) {
+      const link = document.createElement("link");
+      link.rel = "alternate";
+      link.hreflang = hreflang;
+      link.href = href;
+      link.dataset.routeAlternate = "true";
+      document.head.append(link);
+    }
+  }
 
   document.head
     .querySelector('script[data-route-seo="true"]')

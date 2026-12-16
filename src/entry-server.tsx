@@ -1,9 +1,11 @@
 import { renderToString } from "react-dom/server";
 import { StaticRouter } from "react-router-dom";
 import App from "./App";
+import { LanguageProvider, type Language } from "./context/LanguageContext";
 import { PersonaProvider } from "./context/PersonaContext";
 import { ThemeProvider } from "./context/ThemeContext";
 import { getCaseStudySlugs } from "./data/caseStudies";
+import { getLanguageFromPathname, stripLanguagePrefix } from "./utils/routes";
 import {
   generateLlmsTxt,
   generateRobotsTxt,
@@ -16,10 +18,14 @@ import {
 } from "./utils/seo";
 
 export function getPrerenderRoutes(): string[] {
+  const slugs = getCaseStudySlugs();
   return [
     "/",
     "/links",
-    ...getCaseStudySlugs().map((slug) => `/case-study/${slug}`),
+    ...slugs.map((slug) => `/case-study/${slug}`),
+    "/ar",
+    "/ar/links",
+    ...slugs.map((slug) => `/ar/case-study/${slug}`),
   ];
 }
 
@@ -35,25 +41,33 @@ export function generateStaticArtifacts(): {
   };
 }
 
-export function render(url: string): { html: string; head: string } {
+export function render(url: string): {
+  html: string;
+  head: string;
+  language: Language;
+} {
   const pathname = new URL(url, SITE_URL).pathname;
-  const caseStudyMatch = pathname.match(/^\/case-study\/([^/]+)\/?$/);
-  const isLinks = pathname === "/links" || pathname === "/links/";
+  const language = getLanguageFromPathname(pathname);
+  const basePath = stripLanguagePrefix(pathname);
+  const caseStudyMatch = basePath.match(/^\/case-study\/([^/]+)\/?$/);
+  const isLinks = basePath === "/links";
   const seo = isLinks
-    ? getLinksSeo()
+    ? getLinksSeo(language)
     : caseStudyMatch
-      ? getCaseStudySeo(decodeURIComponent(caseStudyMatch[1]))
-      : getHomeSeo();
+      ? getCaseStudySeo(decodeURIComponent(caseStudyMatch[1]), language)
+      : getHomeSeo(language);
 
   const html = renderToString(
     <StaticRouter location={url}>
       <ThemeProvider>
-        <PersonaProvider>
-          <App />
-        </PersonaProvider>
+        <LanguageProvider initialLanguage={language}>
+          <PersonaProvider>
+            <App />
+          </PersonaProvider>
+        </LanguageProvider>
       </ThemeProvider>
     </StaticRouter>,
   );
 
-  return { html, head: renderHeadTags(seo) };
+  return { html, head: renderHeadTags(seo), language };
 }

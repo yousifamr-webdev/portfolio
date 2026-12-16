@@ -15,6 +15,8 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { createPortal } from "react-dom";
+import { useLanguage } from "../../context/LanguageContext";
+import { getHomepageUiCopy } from "../../data/uiCopy";
 
 interface ProjectGalleryModalProps {
   isOpen: boolean;
@@ -69,6 +71,8 @@ export function ProjectGalleryModal({
   images,
   initialIndex = 0,
 }: ProjectGalleryModalProps) {
+  const { language } = useLanguage();
+  const copy = getHomepageUiCopy(language).galleryModal;
   const [[currentIndex, direction], setPage] = useState([initialIndex, 0]);
   const [transform, setTransformState] =
     useState<TransformState>(DEFAULT_TRANSFORM);
@@ -552,7 +556,7 @@ export function ProjectGalleryModal({
       <motion.div
         role="dialog"
         aria-modal="true"
-        aria-label={`${projectTitle} image gallery`}
+        aria-label={copy.dialogAriaLabel(projectTitle)}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
@@ -584,7 +588,7 @@ export function ProjectGalleryModal({
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close gallery"
+              aria-label={copy.closeAriaLabel}
               className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-surface text-text-base shadow-md transition-colors hover:border-accent hover:bg-surface-elevated cursor-pointer"
             >
               <X size={18} />
@@ -639,7 +643,7 @@ export function ProjectGalleryModal({
                     <img
                       ref={setImgNode}
                       src={images[currentIndex]}
-                      alt={`${projectTitle} screenshot ${currentIndex + 1}`}
+                      alt={copy.screenshotAlt(projectTitle, currentIndex + 1)}
                       loading="lazy"
                       decoding="async"
                       draggable={false}
@@ -672,11 +676,12 @@ export function ProjectGalleryModal({
           />
           <input
             type="range"
+            dir="ltr"
             min={MIN_SCALE}
             max={MAX_SCALE}
             step={0.05}
             value={transform.scale}
-            aria-label="Zoom level"
+            aria-label={copy.zoomLevelAriaLabel}
             onChange={(e) => {
               const nextScale = parseFloat(e.target.value);
               zoomAtPoint(nextScale);
@@ -691,7 +696,9 @@ export function ProjectGalleryModal({
             onClick={resetZoom}
             disabled={!isZoomed}
             aria-label={
-              isZoomed ? "Reset zoom to 100%" : `Zoom is at ${zoomPercent}%`
+              isZoomed
+                ? copy.resetZoomAriaLabel
+                : copy.zoomAtAriaLabel(zoomPercent)
             }
             className={`inline-flex min-w-[3.75rem] items-center justify-center gap-1 rounded-full border px-2 py-0.5 font-mono text-xs transition-colors ${
               isZoomed
@@ -713,10 +720,10 @@ export function ProjectGalleryModal({
             <button
               type="button"
               onClick={() => paginate(-1)}
-              aria-label="Previous image"
+              aria-label={copy.previousImageAriaLabel}
               className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border bg-surface text-accent shadow-lg transition-[transform,border-color,background-color] hover:scale-105 hover:border-accent hover:bg-surface-elevated cursor-pointer"
             >
-              <ChevronLeft size={20} />
+              <ChevronLeft size={20} className="rtl:rotate-180" />
             </button>
 
             <div className="flex min-w-0 gap-2 overflow-x-auto rounded-2xl border border-border bg-surface p-2 shadow-lg">
@@ -726,7 +733,10 @@ export function ProjectGalleryModal({
                   <button
                     key={img}
                     type="button"
-                    aria-label={`View screenshot ${index + 1} of ${projectTitle}`}
+                    aria-label={copy.viewScreenshotAriaLabel(
+                      projectTitle,
+                      index + 1,
+                    )}
                     onClick={() => goToIndex(index)}
                     className={`relative aspect-[16/10] h-12 shrink-0 overflow-hidden rounded-lg border transition-[transform,opacity,border-color,ring-color] sm:h-14 cursor-pointer ${
                       isActive
@@ -736,7 +746,7 @@ export function ProjectGalleryModal({
                   >
                     <img
                       src={img}
-                      alt={`${projectTitle} thumbnail ${index + 1}`}
+                      alt={copy.thumbnailAlt(projectTitle, index + 1)}
                       loading="lazy"
                       decoding="async"
                       className="aspect-[16/10] h-full w-full object-cover"
@@ -749,10 +759,10 @@ export function ProjectGalleryModal({
             <button
               type="button"
               onClick={() => paginate(1)}
-              aria-label="Next image"
+              aria-label={copy.nextImageAriaLabel}
               className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border bg-surface text-accent shadow-lg transition-[transform,border-color,background-color] hover:scale-105 hover:border-accent hover:bg-surface-elevated cursor-pointer"
             >
-              <ChevronRight size={20} />
+              <ChevronRight size={20} className="rtl:rotate-180" />
             </button>
           </div>
         )}
@@ -766,21 +776,21 @@ export function ProjectGalleryModal({
             <button
               type="button"
               onClick={() => paginate(-1)}
-              aria-label="Previous image"
+              aria-label={copy.previousImageAriaLabel}
               className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-surface text-accent shadow-md cursor-pointer"
             >
-              <ChevronLeft size={20} />
+              <ChevronLeft size={20} className="rtl:rotate-180" />
             </button>
             <div
               className="flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-2 shadow-md"
-              aria-label="Image pagination"
+              aria-label={copy.paginationAriaLabel}
             >
               {images.map((img, index) => (
                 <button
                   key={img}
                   type="button"
                   onClick={() => goToIndex(index)}
-                  aria-label={`Go to image ${index + 1}`}
+                  aria-label={copy.goToImageAriaLabel(index + 1)}
                   aria-current={index === currentIndex ? "true" : undefined}
                   className={`h-2 rounded-full transition-[width,background-color] cursor-pointer ${
                     index === currentIndex
@@ -793,10 +803,10 @@ export function ProjectGalleryModal({
             <button
               type="button"
               onClick={() => paginate(1)}
-              aria-label="Next image"
+              aria-label={copy.nextImageAriaLabel}
               className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-surface text-accent shadow-md cursor-pointer"
             >
-              <ChevronRight size={20} />
+              <ChevronRight size={20} className="rtl:rotate-180" />
             </button>
           </div>
         )}

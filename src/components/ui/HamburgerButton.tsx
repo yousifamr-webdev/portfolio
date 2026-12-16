@@ -1,4 +1,6 @@
 import type { ButtonHTMLAttributes, FC } from "react";
+import { useLanguage } from "../../context/LanguageContext";
+import { getHomepageUiCopy } from "../../data/uiCopy";
 
 interface HamburgerButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   isOpen: boolean;
@@ -16,12 +18,14 @@ export const HamburgerButton: FC<HamburgerButtonProps> = ({
 }) => {
   // Base SVG path width is 26px; compute scale factor so `size` matches Lucide px sizing
   const scale = size / 26;
+  const { language } = useLanguage();
+  const copy = getHomepageUiCopy(language).navbar;
 
   return (
     <button
       type="button"
       aria-expanded={isOpen}
-      aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
+      aria-label={isOpen ? copy.closeMenuAriaLabel : copy.openMenuAriaLabel}
       onClick={onToggle}
       className={`animated-hamburger-btn group relative flex h-10 w-10 items-center justify-center rounded-full border border-border/70 bg-surface/60 text-text-base sm:backdrop-blur-md transition-colors hover:border-accent focus:outline-none lg:hidden ${
         isOpen ? "active text-accent" : ""

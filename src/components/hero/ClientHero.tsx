@@ -6,15 +6,20 @@ import {
   Layers3,
 } from "lucide-react";
 import { Fragment, type MouseEvent } from "react";
-import { portfolioData } from "../../data/portfolioData";
+import { useLanguage } from "../../context/LanguageContext";
+import { getPortfolioData } from "../../data/portfolioData";
+import { getHomepageUiCopy } from "../../data/uiCopy";
 import { springTransition } from "../../utils/motion";
 import { scrollToElement } from "../../utils/scroll";
 import { SectionEyebrow } from "../ui/SectionEyebrow";
 
 export default function ClientHero() {
-  const { showcase } = portfolioData;
+  const { language } = useLanguage();
+  const data = getPortfolioData(language);
+  const copy = getHomepageUiCopy(language).clientHero;
+  const { showcase } = data;
 
-  const configuredFeaturedProject = portfolioData.projects.find(
+  const configuredFeaturedProject = data.projects.find(
     (project) => project.id === showcase.featuredProject.projectId,
   );
   if (!configuredFeaturedProject && import.meta.env.DEV) {
@@ -23,7 +28,7 @@ export default function ClientHero() {
     );
   }
   const featuredProject =
-    configuredFeaturedProject ?? portfolioData.projects[0];
+    configuredFeaturedProject ?? data.projects[0];
   const featuredProjectId = featuredProject?.id ?? "";
 
   // Mobile-safe smooth scroll with navbar clearance
@@ -137,7 +142,7 @@ export default function ClientHero() {
                 src="/portrait.webp"
                 srcSet="/portrait-small.webp 442w, /portrait.webp 2130w"
                 sizes="(min-width: 1024px) 40vw, (min-width: 480px) 408px, calc(100vw - 4rem)"
-                alt="Yousif Amr, Full-Stack Software Engineer"
+                alt={copy.portraitAlt}
                 width={2130}
                 height={1691}
                 decoding="async"
@@ -158,7 +163,7 @@ export default function ClientHero() {
                 <div className="flex items-center justify-between text-[11px] text-text-muted">
                   <span className="flex items-center gap-1.5 font-medium text-accent">
                     <Layers3 size={13} />
-                    <span>Featured Delivery</span>
+                    <span>{copy.featuredDelivery}</span>
                   </span>
                 </div>
 

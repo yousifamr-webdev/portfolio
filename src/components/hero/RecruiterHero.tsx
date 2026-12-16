@@ -7,14 +7,18 @@ import {
   MapPin,
 } from "lucide-react";
 import type { MouseEvent } from "react";
-import { portfolioData } from "../../data/portfolioData";
+import { useLanguage } from "../../context/LanguageContext";
+import { getPortfolioData } from "../../data/portfolioData";
+import { getHomepageUiCopy } from "../../data/uiCopy";
 import { springTransition } from "../../utils/motion";
 import { scrollToElement } from "../../utils/scroll";
 import { SectionEyebrow } from "../ui/SectionEyebrow";
 
 export default function RecruiterHero() {
+  const { language } = useLanguage();
   const shouldReduceMotion = useReducedMotion();
-  const { identity, recruiter } = portfolioData;
+  const { identity, recruiter } = getPortfolioData(language);
+  const copy = getHomepageUiCopy(language).recruiterHero;
 
   const handleScrollTo = (
     e: MouseEvent<HTMLAnchorElement>,
@@ -76,7 +80,7 @@ export default function RecruiterHero() {
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3.5 text-sm font-semibold text-accent-contrast dark:shadow-[0_0_24px_rgba(217,184,255,0.22)] transition-opacity duration-200 hover:opacity-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas cursor-pointer"
             >
               <ArrowDownToLine size={16} aria-hidden="true" />
-              <span>Download Resume</span>
+              <span>{copy.downloadResume}</span>
             </a>
 
             <a
@@ -84,7 +88,7 @@ export default function RecruiterHero() {
               onClick={(e) => handleScrollTo(e, "projects")}
               className="inline-flex items-center justify-center gap-2 rounded-xl border border-border/80 bg-surface/70 px-5 py-3.5 text-sm font-semibold text-text-base sm:backdrop-blur-sm transition-colors duration-200 hover:border-accent hover:bg-surface-elevated hover:text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas cursor-pointer"
             >
-              <span>View Projects</span>
+              <span>{copy.viewProjects}</span>
               <ArrowUpRight size={15} aria-hidden="true" />
             </a>
 
@@ -93,7 +97,7 @@ export default function RecruiterHero() {
               onClick={(e) => handleScrollTo(e, "contact")}
               className="inline-flex items-center justify-center rounded-xl border border-border/80 bg-surface/70 px-6 py-3.5 text-sm font-semibold text-text-base sm:backdrop-blur-sm transition-colors hover:border-accent hover:bg-surface-elevated hover:text-accent cursor-pointer"
             >
-              Let&apos;s Talk
+              {copy.letsTalk}
             </a>
           </div>
 
@@ -113,7 +117,7 @@ export default function RecruiterHero() {
         {/* Right Column: Profile Dossier Card */}
         <motion.aside
           {...rightAnimation}
-          aria-label="Professional profile and technical focus"
+          aria-label={copy.asideAriaLabel}
           className="relative mx-auto w-full max-w-md lg:max-w-none"
         >
           <div className="relative overflow-hidden rounded-[2rem] border border-border/80 bg-surface/60 p-5 shadow-2xl sm:rounded-[2.25rem] sm:p-6 sm:backdrop-blur-xl">
@@ -126,7 +130,7 @@ export default function RecruiterHero() {
               <div className="group relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl border border-border/80 bg-canvas shadow-md sm:h-28 sm:w-28">
                 <img
                   src="/portrait-small.webp"
-                  alt="Yousif Amr, Full-Stack Software Engineer"
+                  alt={copy.portraitAlt}
                   decoding="async"
                   className="aspect-square h-full w-full object-cover object-top contrast-105 transition-transform duration-500 group-hover:scale-105"
                   fetchPriority="high"
@@ -157,7 +161,7 @@ export default function RecruiterHero() {
               <div className="flex items-center justify-between">
                 <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-text-muted">
                   <Code2 size={13} aria-hidden="true" className="text-accent" />
-                  <span>Core Stack</span>
+                  <span>{copy.coreStack}</span>
                 </p>
               </div>
 

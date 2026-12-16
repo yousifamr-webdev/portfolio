@@ -11,8 +11,10 @@ const { render, getPrerenderRoutes, generateStaticArtifacts } = await import(
 );
 
 function renderRoute(route, outputPath) {
-  const { html, head } = render(route);
+  const { html, head, language } = render(route);
+  const dir = language === "ar" ? "rtl" : "ltr";
   let document = template
+    .replace(/<html\b[^>]*>/i, `<html lang="${language}" dir="${dir}" class="dark">`)
     .replace(
       /<title\b[^>]*>[\s\S]*?<\/title>/i,
       "",
@@ -20,8 +22,9 @@ function renderRoute(route, outputPath) {
     .replace(/<meta\b(?=[^>]*\bname=["']description["'])[^>]*\/?>/gi, "")
     .replace(/<meta\b(?=[^>]*\bname=["']robots["'])[^>]*\/?>/gi, "")
     .replace(/<link\b(?=[^>]*\brel=["']canonical["'])[^>]*\/?>/gi, "")
+    .replace(/<link\b(?=[^>]*\brel=["']alternate["'])(?=[^>]*\bhreflang=)[^>]*\/?>/gi, "")
     .replace(
-      /<meta\b(?=[^>]*\bproperty=["']og:(?:title|description|url|type|image)["'])[^>]*\/?>/gi,
+      /<meta\b(?=[^>]*\bproperty=["']og:(?:title|description|locale|url|type|image)["'])[^>]*\/?>/gi,
       "",
     )
     .replace(

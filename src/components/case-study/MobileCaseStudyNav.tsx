@@ -1,7 +1,9 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUp, ChevronUp, List } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { useLanguage } from "../../context/LanguageContext";
 import type { CaseStudySection } from "../../data/caseStudies";
+import { getCaseStudyUiCopy } from "../../data/uiCopy";
 
 interface MobileCaseStudyNavProps {
   sections: readonly CaseStudySection[];
@@ -15,6 +17,8 @@ export function MobileCaseStudyNav({
   activeSection,
   onSelectSection,
 }: MobileCaseStudyNavProps) {
+  const { language } = useLanguage();
+  const copy = getCaseStudyUiCopy(language);
   const [isOpen, setIsOpen] = useState(false);
   const prefersReducedMotion = Boolean(useReducedMotion());
   const containerRef = useRef<HTMLDivElement>(null);
@@ -83,9 +87,9 @@ export function MobileCaseStudyNav({
             transition={{ duration: prefersReducedMotion ? 0.1 : 0.18 }}
             className="mb-2.5 max-h-[55dvh] overflow-x-hidden overflow-y-auto rounded-2xl border border-border bg-surface p-2 shadow-xl"
           >
-            <nav aria-label="Mobile case study sections">
+            <nav aria-label={copy.mobileTocAriaLabel}>
               <p className="px-3 pb-1.5 pt-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-text-muted">
-                On this page
+                {copy.onThisPage}
               </p>
               <ul className="grid gap-1">
                 {sections.map((section, index) => {
@@ -126,8 +130,8 @@ export function MobileCaseStudyNav({
           onClick={() => setIsOpen((prev) => !prev)}
           aria-expanded={isOpen}
           aria-controls="mobile-case-study-toc"
-          aria-label="Toggle table of contents"
-          className="flex min-h-[44px] min-w-0 flex-1 items-center gap-2.5 rounded-xl px-3 text-left text-xs transition-colors hover:bg-surface-elevated/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer"
+          aria-label={copy.mobileToggleTocAriaLabel}
+          className="flex min-h-[44px] min-w-0 flex-1 items-center gap-2.5 rounded-xl px-3 text-start text-xs transition-colors hover:bg-surface-elevated/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer"
         >
           <List size={15} className="shrink-0 text-accent" aria-hidden="true" />
           <span className="shrink-0 font-mono text-[11px] font-semibold text-accent">
@@ -140,7 +144,7 @@ export function MobileCaseStudyNav({
           <ChevronUp
             size={15}
             aria-hidden="true"
-            className={`ml-auto shrink-0 text-text-muted transition-transform duration-200 ${
+            className={`ms-auto shrink-0 text-text-muted transition-transform duration-200 ${
               isOpen ? "rotate-180" : ""
             }`}
           />
@@ -154,7 +158,7 @@ export function MobileCaseStudyNav({
         <button
           type="button"
           onClick={handleBackToTop}
-          aria-label="Back to top"
+          aria-label={copy.backToTopAriaLabel}
           className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl text-text-muted transition-colors hover:bg-surface-elevated/70 hover:text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer"
         >
           <ArrowUp size={16} aria-hidden="true" />

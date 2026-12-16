@@ -1,9 +1,12 @@
 import { ArrowUp, ArrowUpRight, Check, Code2, Copy, Mail } from "lucide-react";
 import { useState, type MouseEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useLanguage } from "../../context/LanguageContext";
 import { usePersona } from "../../context/PersonaContext";
 import { getNavigationLinks } from "../../data/navigation";
-import { portfolioData } from "../../data/portfolioData";
+import { getPortfolioData } from "../../data/portfolioData";
+import { getHomepageUiCopy } from "../../data/uiCopy";
+import { isHomeRoute, localizePath } from "../../utils/routes";
 import { scrollToElement } from "../../utils/scroll";
 import { PersonalLogo } from "../ui/Logo";
 import { FacebookIcon, GitHubIcon, InstagramIcon, LinkedInIcon } from "../ui/SocialIcons";
@@ -12,30 +15,35 @@ import { WatermarkMonogram } from "../ui/WatermarkMonogram";
 
 
 export default function Footer() {
+  const { language } = useLanguage();
   const { persona } = usePersona();
   const location = useLocation();
   const navigate = useNavigate();
+  const isHome = isHomeRoute(location.pathname);
+  const homePath = localizePath("/", language);
   const [isCopied, setIsCopied] = useState(false);
-  const links = getNavigationLinks(persona === "recruiter");
-  const { footer, identity } = portfolioData;
+  const links = getNavigationLinks(persona === "recruiter", language);
+  const data = getPortfolioData(language);
+  const copy = getHomepageUiCopy(language).footer;
+  const { footer, identity } = data;
   const email = identity.email;
 
   const handleLogoClick = (event: MouseEvent<HTMLAnchorElement>) => {
-    if (location.pathname === "/") {
+    if (isHome) {
       event.preventDefault();
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
 
     event.preventDefault();
-    navigate("/", { state: { scrollTo: "#top" } });
+    navigate(homePath, { state: { scrollTo: "#top" } });
   };
 
   const handleNavClick = (e: MouseEvent<HTMLAnchorElement>, href: string) => {
     e.preventDefault();
 
-    if (location.pathname !== "/") {
-      navigate("/", { state: { scrollTo: href } });
+    if (!isHome) {
+      navigate(homePath, { state: { scrollTo: href } });
       return;
     }
 
@@ -67,13 +75,13 @@ export default function Footer() {
         <div className="flex flex-col">
           <Link
             className="group flex items-center gap-3.5 text-text-base transition-opacity hover:opacity-90"
-            to="/"
+            to={homePath}
             onClick={handleLogoClick}
           >
             <span className="shrink-0 text-accent">
               <PersonalLogo tight className="h-9 w-9 text-accent" aria-hidden="true" />
             </span>
-            <div className="flex flex-col select-none">
+            <div dir="ltr" className="flex flex-col select-none">
               <span className="text-sm font-semibold text-center tracking-[0.32em] [word-spacing:-0.22em] text-text-base uppercase pl-[0.32em] whitespace-nowrap">
                 YOUSIF AMR
               </span>
@@ -91,13 +99,13 @@ export default function Footer() {
         {/* Navigation Column */}
         <div>
           <h2 className="text-xs font-semibold uppercase tracking-[0.24em] text-text-muted">
-            Explore
+            {copy.exploreHeading}
           </h2>
-          <nav aria-label="Footer navigation" className="mt-5 grid gap-3">
+          <nav aria-label={copy.footerNavAriaLabel} className="mt-5 grid gap-3">
             {links.map((link) => (
               <a
                 key={link.href}
-                className="w-fit text-sm text-text-muted transition-colors hover:text-accent hover:translate-x-1 duration-200"
+                className="w-fit text-sm text-text-muted transition-colors hover:text-accent hover:translate-x-1 rtl:hover:-translate-x-1 duration-200"
                 href={link.href}
                 onClick={(e) => handleNavClick(e, link.href)}
               >
@@ -110,7 +118,7 @@ export default function Footer() {
         {/* Engineering & Colophon Column */}
         <div>
           <h2 className="text-xs font-semibold uppercase tracking-[0.24em] text-text-muted">
-            Engineering
+            {copy.engineeringHeading}
           </h2>
           <div className="mt-5 flex flex-col gap-3.5">
             <a
@@ -121,7 +129,7 @@ export default function Footer() {
             >
               <div className="flex items-center gap-2.5">
                 <Code2 size={16} className="text-accent" />
-                <span>View Source Code</span>
+                <span>{copy.viewSourceCode}</span>
               </div>
               <ArrowUpRight
                 size={14}
@@ -130,8 +138,8 @@ export default function Footer() {
             </a>
 
             <div className="rounded-xl border border-border/60 bg-surface/40 p-3 text-xs text-text-muted">
-              <p className="font-semibold text-text-base">Built With</p>
-              <p className="mt-1">
+              <p className="font-semibold text-text-base">{copy.builtWith}</p>
+              <p dir="ltr" className="mt-1">
                 {footer.colophon}
               </p>
             </div>
@@ -141,67 +149,67 @@ export default function Footer() {
         {/* Connect Column */}
         <div>
           <h2 className="text-xs font-semibold uppercase tracking-[0.24em] text-text-muted">
-            Connect
+            {copy.connectHeading}
           </h2>
 
           {/* Quick Copy Email Box */}
-          <div className="mt-5 flex items-center justify-between rounded-xl border border-border/80 bg-surface/80 p-2 pl-3 text-xs">
-            <span className="truncate text-text-muted select-all">{email}</span>
+          <div className="mt-5 flex items-center justify-between rounded-xl border border-border/80 bg-surface/80 p-2 ps-3 text-xs">
+            <span dir="ltr" className="truncate text-text-muted select-all">{email}</span>
             <button
               type="button"
               onClick={copyEmail}
-              aria-label="Copy email address"
-              className="ml-2 inline-flex items-center gap-1.5 rounded-lg bg-surface-elevated px-2.5 py-1.5 font-medium text-text-base transition-colors hover:border-accent hover:text-accent shrink-0"
+              aria-label={copy.copyEmailAriaLabel}
+              className="ms-2 inline-flex items-center gap-1.5 rounded-lg bg-surface-elevated px-2.5 py-1.5 font-medium text-text-base transition-colors hover:border-accent hover:text-accent shrink-0"
             >
               {isCopied ? (
                 <Check size={13} className="text-accent" />
               ) : (
                 <Copy size={13} />
               )}
-              <span>{isCopied ? "Copied" : "Copy"}</span>
+              <span>{isCopied ? copy.copiedLabel : copy.copyLabel}</span>
             </button>
           </div>
 
           {/* Social Network Icon Row (Real Icons) */}
           <div className="mt-4 flex flex-wrap gap-2">
             <a
-              aria-label="GitHub Profile"
+              aria-label="GitHub"
               className="flex h-9 w-9 items-center justify-center rounded-xl bg-surface/70 text-text-muted transition-colors hover:border-accent hover:bg-surface-elevated hover:text-accent"
-              href={portfolioData.identity.github}
+              href={identity.github}
               target="_blank"
               rel="noreferrer"
             >
               <GitHubIcon className="h-5 w-5" />
             </a>
             <a
-              aria-label="LinkedIn Profile"
+              aria-label="LinkedIn"
               className="flex h-9 w-9 items-center justify-center rounded-xl bg-surface/70 text-text-muted transition-colors hover:border-accent hover:bg-surface-elevated hover:text-accent"
-              href={portfolioData.identity.linkedin}
+              href={identity.linkedin}
               target="_blank"
               rel="noreferrer"
             >
               <LinkedInIcon className="h-5 w-5" />
             </a>
             <a
-              aria-label="Facebook Profile"
+              aria-label="Facebook"
               className="flex h-9 w-9 items-center justify-center rounded-xl bg-surface/70 text-text-muted transition-colors hover:border-accent hover:bg-surface-elevated hover:text-accent"
-              href={portfolioData.identity.facebook}
+              href={identity.facebook}
               target="_blank"
               rel="noreferrer"
             >
               <FacebookIcon className="h-4 w-4" />
             </a>
             <a
-              aria-label="Instagram Profile"
+              aria-label="Instagram"
               className="flex h-9 w-9 items-center justify-center rounded-xl bg-surface/70 text-text-muted transition-colors hover:border-accent hover:bg-surface-elevated hover:text-accent"
-              href={portfolioData.identity.instagram}
+              href={identity.instagram}
               target="_blank"
               rel="noreferrer"
             >
               <InstagramIcon className="h-4 w-4" />
             </a>
             <a
-              aria-label="Send Direct Email"
+              aria-label={copy.copyEmailAriaLabel}
               className="flex h-9 w-9 items-center justify-center rounded-xl bg-surface/70 text-text-muted transition-colors hover:border-accent hover:bg-surface-elevated hover:text-accent"
               href={`mailto:${email}`}
             >
@@ -214,10 +222,9 @@ export default function Footer() {
       {/* Bottom Legal Bar */}
       <div className="relative z-10 border-t border-border/80 bg-surface/80">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-6 py-5 text-xs text-text-muted sm:flex-row md:px-10">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-center sm:text-left">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-center sm:text-start">
             <span>
-              © {new Date().getFullYear()} {portfolioData.identity.name}. All
-              rights reserved.
+              © {new Date().getFullYear()} {identity.name}. {copy.rightsReserved}
             </span>
             <span className="hidden sm:inline text-border">•</span>
             <span>{footer.location}</span>
@@ -228,7 +235,7 @@ export default function Footer() {
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
           >
-            <span>Back to Top</span>
+            <span>{copy.backToTop}</span>
             <div className="flex h-6 w-6 items-center justify-center rounded-full border border-border bg-surface transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:border-accent">
               <ArrowUp
                 size={12}

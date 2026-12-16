@@ -67,4 +67,17 @@ export default defineConfig([
       ],
     },
   },
+  {
+    files: ['src/context/LanguageContext.tsx'],
+    rules: {
+      'no-unused-vars': [
+        'error',
+        { varsIgnorePattern: '^[A-Z_]', argsIgnorePattern: '^language$' },
+      ],
+      'react-refresh/only-export-components': [
+        'error',
+        { allowExportNames: ['useLanguage'] },
+      ],
+    },
+  },
 ])

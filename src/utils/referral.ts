@@ -1,3 +1,4 @@
+import type { Language } from "../context/LanguageContext";
 import { REFERRAL_DISCOUNTS } from "../data/referrals";
 
 export const REFERRAL_STORAGE_KEY = "portfolio-referral";
@@ -126,8 +127,11 @@ export function writeBannerDismissed(dismissed: boolean): void {
 export function appendReferralToWhatsApp(
   baseGreeting: string,
   code: string | null,
+  language: Language = "en",
 ): string {
   const sanitized = sanitizeReferralCode(code);
   if (!sanitized) return baseGreeting;
-  return `${baseGreeting} Referral code: ${sanitized}`;
+  return language === "ar"
+    ? `${baseGreeting} (كود الخصم: ${sanitized})`
+    : `${baseGreeting} Referral code: ${sanitized}`;
 }

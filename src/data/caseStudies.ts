@@ -1,3 +1,5 @@
+import type { Language } from "../context/LanguageContext";
+
 export interface CaseStudyDecision {
   decision: string;
   why: string;
@@ -332,14 +334,319 @@ const caseStudies: CaseStudy[] = [
   },
 ];
 
-export function getAllCaseStudies(): readonly CaseStudy[] {
-  return caseStudies;
+export function getAllCaseStudies(
+  language: Language = "en",
+): readonly CaseStudy[] {
+  return language === "ar" ? arabicCaseStudies : caseStudies;
 }
 
 export function getCaseStudySlugs(): string[] {
   return caseStudies.map((caseStudy) => caseStudy.slug);
 }
 
-export function getCaseStudy(slug: string): CaseStudy | undefined {
-  return caseStudies.find((caseStudy) => caseStudy.slug === slug);
+export function getCaseStudy(
+  slug: string,
+  language: Language = "en",
+): CaseStudy | undefined {
+  return getAllCaseStudies(language).find(
+    (caseStudy) => caseStudy.slug === slug,
+  );
 }
+
+const arabicCaseStudies: CaseStudy[] = [
+  {
+    slug: "portfolio",
+    projectId: "portfolio",
+    title: "بورتفوليو مبني لجمهورين مختلفين",
+    tagline:
+      "إزاي صممت بورتفوليو مقصود بيخاطب العملاء ببساطة وبيخاطب مسؤولي التوظيف بلغة تقنية واضحة — مبني على Design Tokens دلالية، Static Prerendering، وأتمتة الـ SEO/GEO.",
+    meta: {
+      role: "تصميم، برمجة، وكتابة المحتوى",
+      timeline: "مستمر (2026)",
+      type: "مشروع شخصي · Frontend",
+      tools: caseStudies[0].meta.tools,
+    },
+    sections: [
+      {
+        id: "identity",
+        eyebrow: "الهوية والتفاصيل",
+        title: "الفرق عن القوالب الجاهزة المتكررة",
+        body: [
+          "معظم بورتفوليوهات المبرمجين بتبان شبه بعض — قوالب جاهزة، ألوان متدرجة مزعجة، وفقرات طويلة محدش بيقراها. كنت عايز موقع يوصّل من أول ثانية إحساس الشغل المتفصل بإيدك والاهتمام بالتفاصيل، وفي نفس الوقت يفضل سريع وسهل في التصفح.",
+          "الهوية البصرية مبنية حوالين شعار YA الهندسي المخصص، وشبكة هندسية خفيفة بمسافات 80px، وحدود رفيعة، وفواصل عمق خفيفة بين الأقسام.",
+        ],
+        decisions: [
+          {
+            decision: "وضع داكن افتراضي بـ Design Tokens دلالية مع وضع فاتح كامل",
+            why: "الخلفيات الداكنة مع الـ Lavender Accent بتدي تركيز مريح للعين، والوضع الفاتح بألوان Slate و Cobalt بيخدم اللي بيفضلوا الواجهات الفاتحة. كل الألوان جاية من CSS variables من غير أي ألوان Hex مكتوبة جوا الكود.",
+            tradeoff:
+              "تأثيرات الـ Glow متخصصة للوضع الداكن بس عشان الواجهات الفاتحة تفضل نضيفة ومن غير بهتان لوني.",
+          },
+          {
+            decision: "خطوط النظام الافتراضية للإنجليزي من غير تحميل خطوط خارجية",
+            why: "خطوط النظام في Tailwind بتحمّل في لحظتها من غير أي Layout Shift وبتخلي التركيز على المساحات وتدرج العناوين.",
+            tradeoff:
+              "بيعتمد على توازن الأحجام والمسافات بدل الاعتماد على خط عرض خارجي.",
+          },
+          {
+            decision: "أقسام مركزة ومختصرة بدل الكلام الكتير",
+            why: "الزائر بيبص نظرة سريعة الأول قبل ما يقرا. الاختصار في الـ Hero وشيل القوائم الطويلة بيوصل الناس للشغل الحقيقي فوراً.",
+          },
+        ],
+      },
+      {
+        id: "intro",
+        eyebrow: "تجربة الدخول",
+        title: "مقدمة قصيرة ومن غير أي ضغط على الزائر",
+        body: [
+          "البداية بشاشة ترحيب كاملة (Persona Gate) قرار مقصود: بدل ما كل الناس تدخل على نفس الصفحة التقليدية، حركة سريعة مدتها 1.5 ثانية بتعرض شعار YA وتسأل مين بيزور الموقع.",
+          "عشان التجربة تفضل سلسة، اختيار \"بشوف بس\" واخد الأولوية كخيار مريح من غير ضغط، وفي زر \"تخطي ←\" في الزاوية بيودّي مسؤولي التوظيف لوضع الـ Recruiter فوراً، واللينكات المباشرة لـ /links أو /case-study/:slug بتفتح على طول من غير الشاشة دي.",
+        ],
+        image: caseStudies[0].sections[1].image
+          ? {
+              ...caseStudies[0].sections[1].image,
+              alt: "شاشة الترحيب الداكنة بتعرض شعار YA وسؤال مين بيزورنا النهارده وتلات أزرار لاختيار الوضع",
+              caption:
+                "شاشة الترحيب بعد ظهورها في 1.5 ثانية: اختيار \"بشوف بس\" مميز وزر \"تخطي ←\" متاح في الزاوية.",
+            }
+          : undefined,
+        decisions: [
+          {
+            decision: "حفظ الاختيار على مستوى الجلسة في sessionStorage",
+            why: "كل زيارة جديدة بتشوف حركة الدخول المميزة، لكن الـ Refresh في نفس التاب مبيعِدش الشاشة تاني.",
+            tradeoff:
+              "قفل المتصفح وفتحه من جديد بيعرض المقدمة تاني، وده مقصود عشان تفضل هوية الدخول حاضرة.",
+          },
+          {
+            decision: "دعم تقليل الحركة (Reduced Motion) على مستوى التطبيق كله",
+            why: "استخدام MotionConfig reducedMotion='user' مع فحص prefers-reduced-motion في IntroOverlay بيلغي تأخير الـ 1.5 ثانية ويوقف الحركات الكبيرة للي بيفضلوا تجربة هادية.",
+          },
+        ],
+      },
+      {
+        id: "dual-view",
+        eyebrow: "نظام العرض المزدوج",
+        title: "صوتين مختلفين جوا بورتفوليو واحد متماسك",
+        body: [
+          "العميل المحتمل عايز يعرف النتيجة العملية والاطمئنان والخطوة الجاية من غير تعقيد تقني. مسؤول التوظيف عايز يشوف الجاهزية، التقنيات الأساسية، وزر تحميل الـ CV في ثانية.",
+          "تلات شخصيات (مسؤول توظيف، عميل محتمل، بشوف بس) بيتوزعوا بوضوح على وضعين عرض — VIEW_TECHNICAL و VIEW_SHOWCASE — وتقدر تبدّل بينهم في أي وقت من الـ Navbar. ولو دخلت على صفحة فرعية مباشرة من غير اختيار مسبق، الـ Navbar بيعرض زر محايد لتغيير الوضع.",
+        ],
+        image: caseStudies[0].sections[2].image
+          ? {
+              ...caseStudies[0].sections[2].image,
+              alt: "واجهة العميل في الوضع الداكن مع عنوان واضح وصورة شخصية وكارت مشروع Grabit المميز",
+              caption:
+                "وضع VIEW_SHOWCASE (العميل / بشوف بس): كلام بيركز على النتيجة، نقط ثقة، ونقلة مباشرة لمشروع Grabit المميز.",
+            }
+          : undefined,
+        decisions: [
+          {
+            decision: "تكييف الـ Hero والمشاريع والتواصل حسب الوضع",
+            why: "بيخصص أهم نقط التفاعل: ClientHero قصاد RecruiterHero، وصف تقني اختياري لكروت المشاريع، ونص تواصل واختيارات نية ورسالة واتساب متفصلة لكل جمهور.",
+            tradeoff:
+              "الخبرة (ExperienceTimeline) والمهارات (TechStackBento) بيفضلوا مشتركين بين الوضعين عشان مفيش تكرار ملوش لازمة.",
+          },
+          {
+            decision: "عرض كل المشاريع وإتاحة الفلترة في الوضعين",
+            why: "إخفاء مشاريع عن جمهور معين ممكن يضيع إثبات مهم. المشاريع الـ Full-Stack بتتصدر الشبكة، والفلاتر (الكل، Full-Stack، Backend، Frontend) ومعرض الصور شغالين للجميع.",
+          },
+        ],
+      },
+      {
+        id: "channels",
+        eyebrow: "التحويل وقنوات التواصل",
+        title: "تواصل من غير تعقيد وصفحة /links مخصصة",
+        body: [
+          "الزائر بيزهق لما يتجبر يملى فورم طويل أو يفتح تطبيقات تانية غصب عنه. الصفحة الرئيسية بتحافظ على الفورم في 3 خانات بس (الاسم، الإيميل، الرسالة) مع أزرار تحديد الموضوع، وجنبهم نسخ الإيميل بضغطة، المكالمة، والواتساب.",
+          "وللزوار اللي جايين من السوشيال ميديا على الموبايل، صفحة /links بتقدم واجهة مستقلة بفيديو تعريفي شغال في الخلفية، مشغل فيديو كامل، أزرار تواصل مباشرة، وزر \"شوف شغلي\" اللي بيدخلك وضع العميل على طول.",
+        ],
+        image: caseStudies[0].sections[3].image
+          ? {
+              ...caseStudies[0].sections[3].image,
+              alt: "واجهة مسؤول التوظيف في الوضع الفاتح بأزرار Cobalt وشارة الجاهزية وكارت التقنيات الأساسية",
+              caption:
+                "وضع VIEW_TECHNICAL (مسؤول التوظيف) في الوضع الفاتح: أسطح Slate و Cobalt، زر تحميل الـ CV، وتباين واضح من غير Glow.",
+            }
+          : undefined,
+        decisions: [
+          {
+            decision: "تأمين إرسال Web3Forms مع رسائل خطأ صريحة",
+            why: "Web3Forms بيخلي الموقع Static 100% من غير سيرفر. نقل المفتاح لـ VITE_WEB3FORMS_ACCESS_KEY، إضافة حقل حماية خفي botcheck، وعرض رسالة خطأ صريحة بتحافظ على كلام المستخدم لو حصلت مشكلة شبكة.",
+            tradeoff:
+              "بيعتمد على خدمة خارجية للإرسال، لكن دايماً في خيارات بديلة بضغطة واحدة زي Retry، نسخ الإيميل، واتساب، أو فتح تطبيق الإيميل.",
+          },
+          {
+            decision: "تثبيت الوضع الداكن في صفحة /links باستخدام نفس الـ Tokens",
+            why: "الفيديو الخلفي محتاج تباين داكن ثابت مهما كان اختيار الثيم العام. عزل كلاس .dark محلياً على /links بيحقق ده مع إعادة استخدام نفس الـ Tokens وشعار PersonalLogo.",
+          },
+        ],
+      },
+      {
+        id: "architecture",
+        eyebrow: "البنية والـ SEO/GEO",
+        title: "مصدر بيانات واحد بيتجهز أوتوماتيك وقت البناء",
+        body: [
+          "الموقع كله شغال كتطبيق React 19 و Vite 8 بيتعمله Prerendering وقت البناء على Vercel — من غير سيرفرات Backend ولا قواعد بيانات، ومع فحص TypeScript صارم مدمج جوا npm run build.",
+          "كل المحتوى متجمع في ملفات TypeScript محددة (portfolioData.ts و caseStudies.ts). وقت البناء، سكريبت scripts/prerender.mjs بيكتشف كل المسارات أوتوماتيك ويولد ملفات HTML ثابتة، Schema.org JSON-LD، sitemap.xml، robots.txt، و llms.txt عشان محركات البحث وأدوات الذكاء الاصطناعي تقرا بيانات محدثة دايماً.",
+        ],
+        decisions: [
+          {
+            decision: "اكتشاف المسارات أوتوماتيك وتوليد ملفات SEO/GEO وقت البناء",
+            why: "تعديل JSON-LD و sitemap.xml و llms.txt يدوياً كان بيسبب اختلاف في الأسماء واللينكات. توليدهم من portfolioData.ts و caseStudies.ts بيضمن تطابق كامل على دومين https://yousifamr.com.",
+            tradeoff:
+              "بيزود خطوة SSR و Prerender سريعة (حوالي 1–2 ثانية) وقت npm run build مقابل HTML جاهز وفوري ومن غير أي تباين في البيانات.",
+          },
+          {
+            decision: "تجربة قراءة مريحة لدراسات الحالة على الموبايل",
+            why: "لأن قائمة \"في الصفحة دي\" الجانبية بتختفي على الموبايل، ضفنا شريط عائم في الأسفل فيه فهرس الأقسام وزر طلوع سريع عشان القراءة والتنقل على الموبايل يبقوا سهلين.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "grabit",
+    projectId: "grabit-marketplace",
+    title: "Grabit: واجهة متجر مفصولة مع NestJS API متكامل",
+    tagline:
+      "إزاي بنيت واجهة متجر سريعة بهوية خاصة بـ Next.js 15 مع Backend مستقل من 11 وحدة بـ NestJS، MongoDB، Stripe، و AWS S3 — والقرار العملي ورا فصل الديمو اللايف عن الـ API.",
+    meta: {
+      role: "مهندس Full-Stack (مشروع فردي)",
+      timeline: "2025",
+      type: "منصة تجارة إلكترونية Full-Stack",
+      tools: caseStudies[1].meta.tools,
+    },
+    sections: [
+      {
+        id: "overview",
+        eyebrow: "المتجر والهوية",
+        title: "إزاي المتجر يبان احترافي، واضح، وسهل في الاستخدام",
+        body: [
+          "العميل أونلاين بيقرر في ثواني إذا كان المتجر يطمنه ولا لأ. Grabit اتبنى عشان يغطي رحلة الشراء كاملة — تصفح الأقسام والبراندات، حفظ المفضلة، إدارة سلة المشتريات، الدفع كاش أو أونلاين، ومتابعة الطلبات — من غير زحمة القوالب التقليدية.",
+          "بدل ما نسيب واجهة افتراضية، واجهة Next.js 15 بتجمع بين هوية Grabit المخصصة (ألوان أخضر غامق وأصفر دافي، أيقونات، وصور مشاركة) مع مكونات Radix UI وحالات تحميل Skeleton مريحة.",
+        ],
+        image: caseStudies[1].sections[0].image
+          ? {
+              ...caseStudies[1].sections[0].image,
+              alt: "الصفحة الرئيسية لمتجر Grabit بتعرض الشعار، شريط البحث، سلايدر العروض، وشريط الأقسام الشائعة",
+              caption:
+                "واجهة Grabit اللايف: هوية مخصصة، سلايدر عروض، استكشاف الأقسام، وتنقل سريع.",
+            }
+          : undefined,
+        decisions: [
+          {
+            decision: "هوية مخصصة مع Radix UI بدل قالب جاهز",
+            why: "الجمع بين Radix UI (للنوافذ والقوائم والتنبيهات المتوافقة مع الكيبورد) و Tailwind CSS v4 مع هوية Grabit بيحافظ على ثبات المكونات وسهولة استخدامها.",
+            tradeoff:
+              "احتاج تجهيز أصول الهوية وتنسيقات الفورم والـ Skeletons من الصفر بدل تركيب قالب جاهز.",
+          },
+          {
+            decision: "التحقق من الفورم بـ Zod v4 و React Hook Form",
+            why: "مخططات Zod بتراجع بيانات تسجيل الدخول، إنشاء الحساب، استرجاع الباسورد، تعديل البروفايل، وعناوين الدفع قبل ما الطلب يخرج من المتصفح وتدي تنبيهات فورية.",
+          },
+        ],
+      },
+      {
+        id: "storefront-auth",
+        eyebrow: "بنية الواجهة الأمامية",
+        title: "Server Actions، جلسات NextAuth، وحماية المسارات على الـ Edge",
+        body: [
+          "المتاجر الإلكترونية فيها عمليات حساسة — إضافة منتجات للسلة، تعديل الكميات، الدفع، واسترجاع الحساب. Grabit بيستخدم Next.js 15 App Router Server Actions مع NextAuth v4 عشان التوكنات تفضل على السيرفر وقت تعديل السلة والدفع.",
+          "وفي طبقة Edge Middleware بتعترض المسارات المحمية قبل العرض، عشان تحمي صفحات الحساب وتمنع تخطي أي خطوة في مسار استرجاع الباسورد.",
+        ],
+        image: caseStudies[1].sections[1].image
+          ? {
+              ...caseStudies[1].sections[1].image,
+              alt: "صفحة تسجيل الدخول في Grabit بتصميم مقسوم بين لوحة البراند الخضراء وفورم الإيميل والباسورد",
+              caption:
+                "تصميم AuthShell المقسوم مع NextAuth Credentials وحماية المسارات بالـ Edge Middleware.",
+            }
+          : undefined,
+        decisions: [
+          {
+            decision: "دمج Next.js Server Actions مع NextAuth JWT",
+            why: "تعديلات السلة (إضافة، تعديل كمية، حذف، تفريغ) وخطوات الدفع بتتنفذ على السيرفر وبتجيب التوكن عبر getMyToken()، فبيانات الـ Auth مبتظهرش في طلبات المتصفح.",
+            tradeoff:
+              "بيزود خطوة سيرفر لتحديث السلة مقارنة بالاتصال المباشر بالـ API، وده مقابل مناسب لأمان الجلسات.",
+          },
+          {
+            decision: "حماية Edge Middleware مع التحقق من خطوات استرجاع الباسورد",
+            why: "ملف src/middleware.ts بيمنع دخول /cart و /profile و /allorders و /wishlist من غير تسجيل دخول، وبيمنع الوصول لصفحة تغيير الباسورد من غير كوكي resetVerified.",
+          },
+        ],
+      },
+      {
+        id: "backend-architecture",
+        eyebrow: "NestJS API مقسم لوحدات",
+        title: "Backend من 11 وحدة بـ NestJS مبني لنفس مجال التجارة الإلكترونية",
+        body: [
+          "بالتوازي مع واجهة Next.js، بنيت API مستقل بـ NestJS 11 و MongoDB (E-Commerce-NestJS-) بيمثل مجال التجارة الإلكترونية بالكامل: المصادقة، المستخدمين، الأقسام الرئيسية والفرعية، البراندات، المنتجات، السلة، الكوبونات، الطلبات، المفضلة، والعناوين المحفوظة.",
+          "كل مجال ليه Module و Controller و Service و DTOs خاصة بيه، مع Mongoose Schemas وطبقة Repository موحدة عشان أسلوب الاستعلامات يفضل منظم عبر كل الـ Endpoints.",
+        ],
+        stats: [
+          { value: "11", label: "وحدة (Module) في NestJS" },
+          { value: "10", label: "نماذج بيانات Mongoose" },
+          { value: "2", label: "طرق دفع (كاش و Stripe)" },
+        ],
+        decisions: [
+          {
+            decision: "Repository عام DBRepo<T> مع Pagination متوازي",
+            why: "تجميع دوال الـ CRUD وتحديث النسخ ودالة paginate() اللي بتشغل find() و countDocuments() مع بعض بـ Promise.all بيمنع تكرار كود Mongoose في الـ Services.",
+            tradeoff:
+              "الاستعلامات المعقدة أو الـ Aggregations لسه بتستخدم Mongoose Model مباشرة عند الحاجة.",
+          },
+          {
+            decision: "ResponseInterceptor عام و Validation Pipes صارمة",
+            why: "توحيد شكل ردود الـ API عبر Interceptor مشترك مع فحص البيانات بـ class-validator و Zod و FileValidationPipe بيخلي الـ Controllers مركزة في منطق الشغل بس.",
+          },
+        ],
+      },
+      {
+        id: "security-commerce",
+        eyebrow: "الأمان والملفات والطلبات",
+        title: "صلاحيات RBAC، رفع ملفات على AWS S3، ودورة حياة كاملة للطلب",
+        body: [
+          "سيرفرات المتاجر بتعطل لما الأمان أو إدارة الصور أو حالات الطلبات تتضاف كترقيع متأخر. الـ NestJS API بيبني الصلاحيات المتدرجة، التحقق بـ Redis، والتخزين السحابي كجزء أساسي من البنية.",
+          "الطلبات بتدعم الدفع عند الاستلام (COD) والدفع عبر Stripe Checkout — شاملة حساب الكوبونات على السيرفر، استرداد المبالغ (Refunds)، التأكد من ملكية الطلب، والحذف الآمن Soft Delete مع تواريخ التدقيق.",
+        ],
+        image: caseStudies[1].sections[3].image
+          ? {
+              ...caseStudies[1].sections[3].image,
+              alt: "شاشة سجل الطلبات في Grabit بتعرض فلاتر الحالة وبحث الطلبات وتفاصيل الطلب رقم #1263",
+              caption:
+                "شاشة سجل الطلبات مع فلاتر الدفع والتوصيل والبحث وتفاصيل كل طلب.",
+            }
+          : undefined,
+        decisions: [
+          {
+            decision: "Decorator مخصص @Auth مع حراس JWT + RBAC و Redis",
+            why: "الربط بين AuthenticationGuard و AuthorizationGuard ورا Decorators زي (@Auth، @User، @TokenPayload) بيفرض صلاحيات الأدمن والعميل بنظافة، مع Redis لمتابعة الـ OTP والتوكنات.",
+          },
+          {
+            decision: "خدمة وسائط AWS S3 + دعم COD و Stripe في الطلبات",
+            why: "رفع صور المنتجات والأقسام على AWS S3 بيخلي الـ API خفيف (Stateless)، بينما OrderService بيدير إنشاء طلبات الكاش، جلسات Stripe، الاسترداد، والـ Soft Delete (deletedAt, deletedBy) من غير ضياع سجل الطلبات.",
+            tradeoff:
+              "بيتطلب إدارة صلاحيات S3 وإعدادات Stripe Webhook وتشغيل Redis جنب MongoDB وقت الـ Deployment.",
+          },
+        ],
+      },
+      {
+        id: "decoupled-tradeoff",
+        eyebrow: "قرار معماري",
+        title: "ليه الديمو اللايف والـ NestJS API مفصولين حالياً",
+        body: [
+          "في البورتفوليو اللايف، الاعتمادية أهم حاجة: مسؤولي التوظيف والعملاء بيفتحوا الديمو في أي وقت وبيتوقعوا منتجات جاهزة وتسجيل دخول شغال وتجربة شراء كاملة من غير انتظار قاعدة بيانات مدفوعة أو بيئة فاضية.",
+          "عشان نوازن بين ديمو شغال طول الوقت وإثبات خبرة الـ Full-Stack، واجهة Grabit المنشورة (grabit-marketplace) بتشتغل حالياً على Sandbox API متاح للعامة، بينما مستودع E-Commerce-NestJS- المرتبط بيضم الـ Backend الكامل بـ NestJS و MongoDB و Redis و Stripe و AWS S3 اللي بنيته لنفس المشروع.",
+        ],
+        decisions: [
+          {
+            decision: "تشغيل الواجهة المنشورة على Sandbox API لضمان استقرار الديمو",
+            why: "بيضمن إن أي زائر يقدر يتصفح المنتجات والأقسام والمفضلة وسجل الطلبات فوراً ومن غير تكلفة استضافة شهرية لـ MongoDB و Redis و S3.",
+            tradeoff:
+              "المشروعين مش مربوطين ببعض في الـ Production حالياً. ربطهم ببعض هيحتاج بس تغيير بسيط في طبقة الـ API adapter بمجرد رفع الـ NestJS API ببيانات أولية وتوحيد شكل استجابة السلة والتسجيل.",
+          },
+        ],
+      },
+    ],
+  },
+];

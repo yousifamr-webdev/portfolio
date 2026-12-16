@@ -6,8 +6,11 @@ import {
   useRef,
   useState,
 } from "react";
+import { useLanguage } from "../../context/LanguageContext";
 import { usePersona } from "../../context/PersonaContext";
+import { getHomepageUiCopy } from "../../data/uiCopy";
 import { springTransition } from "../../utils/motion";
+import { LanguageToggle } from "../ui/LanguageToggle";
 import { PersonalLogo } from "../ui/Logo";
 
 const THEATRICAL_INTRO_KEY = "has_seen_theatrical_intro";
@@ -15,7 +18,9 @@ const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 export default function IntroOverlay() {
+  const { language } = useLanguage();
   const { persona, selectPersona, shouldAnimateIntroExit } = usePersona();
+  const copy = getHomepageUiCopy(language).intro;
   const prefersReducedMotion = Boolean(useReducedMotion());
 
   const [isReopening, setIsReopening] = useState(Boolean(persona));
@@ -66,7 +71,7 @@ export default function IntroOverlay() {
 
   return (
     <motion.section
-      aria-label="Welcome screen"
+      aria-label={copy.sectionAriaLabel}
       className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-canvas px-4 sm:px-6 md:px-12"
       exit={
         shouldAnimateIntroExit && !prefersReducedMotion
@@ -83,13 +88,16 @@ export default function IntroOverlay() {
         <div className="h-[500px] w-[500px] rounded-full dark:bg-accent/5 blur-2xl sm:blur-[120px]" />
       </div>
 
+      {/* Language toggle */}
+      <LanguageToggle className="absolute start-6 top-6 sm:start-8 sm:top-8 z-10" />
+
       {/* Skip button */}
       <button
         type="button"
         onClick={handleSkip}
-        className="absolute right-6 top-6 sm:right-8 sm:top-8 z-10 text-xs font-semibold uppercase tracking-[0.25em] text-text-muted transition-colors hover:text-text-base cursor-pointer"
+        className="absolute end-6 top-6 sm:end-8 sm:top-8 z-10 inline-flex h-10 items-center text-xs font-semibold uppercase tracking-[0.25em] text-text-muted transition-colors hover:text-text-base cursor-pointer"
       >
-        Skip →
+        {copy.skipLabel}
       </button>
 
       {/* Main Container */}
@@ -154,6 +162,7 @@ export default function IntroOverlay() {
                     ease: "easeOut",
                   },
                 }}
+                dir="ltr"
                 className="mt-2 flex flex-col items-center text-center select-none"
               >
                 <p className="text-lg sm:text-xl md:text-2xl lg:text-3xl font-medium tracking-[0.42em] [word-spacing:-0.22em] text-text-base uppercase pl-[0.42em] whitespace-nowrap">
@@ -200,7 +209,7 @@ export default function IntroOverlay() {
               className="flex w-full max-w-xl flex-col items-center text-center"
             >
               <p className="mt-2 text-2xl font-bold tracking-tight text-text-base sm:text-4xl md:text-5xl lg:text-6xl">
-                Who is visiting?
+                {copy.question}
               </p>
 
               <div className="mt-7 sm:mt-8 grid grid-cols-2 gap-2.5 sm:gap-3.5 w-full max-w-[340px] sm:max-w-[460px] md:max-w-[500px]">
@@ -217,7 +226,7 @@ export default function IntroOverlay() {
                   className="group flex w-full items-center justify-center gap-1.5 sm:gap-2.5 rounded-full border border-border/80 bg-surface/70 py-3 sm:py-3.5 px-2 sm:px-4 text-xs sm:text-sm md:text-base font-semibold text-text-base sm:backdrop-blur-md shadow-sm transition-colors hover:border-accent hover:bg-surface-elevated hover:text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent whitespace-nowrap cursor-pointer"
                 >
                   <BriefcaseBusiness className="h-4 w-4 sm:h-[18px] sm:w-[18px] shrink-0 text-text-muted transition-colors group-hover:text-accent" />
-                  <span>Potential client</span>
+                  <span>{copy.potentialClient}</span>
                 </motion.button>
 
                 {/* Recruiter */}
@@ -233,7 +242,7 @@ export default function IntroOverlay() {
                   className="group flex w-full items-center justify-center gap-1.5 sm:gap-2.5 rounded-full border border-border/80 bg-surface/70 py-3 sm:py-3.5 px-2 sm:px-4 text-xs sm:text-sm md:text-base font-semibold text-text-base sm:backdrop-blur-md shadow-sm transition-colors hover:border-accent hover:bg-surface-elevated hover:text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent whitespace-nowrap cursor-pointer"
                 >
                   <Terminal className="h-4 w-4 sm:h-[18px] sm:w-[18px] shrink-0 text-text-muted transition-colors group-hover:text-accent" />
-                  <span>Recruiter</span>
+                  <span>{copy.recruiter}</span>
                 </motion.button>
 
                 {/* Just Curious */}
@@ -246,7 +255,7 @@ export default function IntroOverlay() {
                     className="flex w-[calc(50%-5px)] sm:w-[calc(50%-7px)] items-center justify-center gap-1.5 sm:gap-2.5 rounded-full border border-accent bg-accent py-3 sm:py-3.5 px-2 sm:px-4 text-xs sm:text-sm md:text-base font-bold text-accent-contrast dark:shadow-[0_0_30px_rgba(217,184,255,0.35)] transition-opacity hover:opacity-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent whitespace-nowrap cursor-pointer"
                   >
                     <Compass className="h-4 w-4 sm:h-[18px] sm:w-[18px] shrink-0" />
-                    <span>Just curious</span>
+                    <span>{copy.justCurious}</span>
                   </motion.button>
                 </div>
               </div>

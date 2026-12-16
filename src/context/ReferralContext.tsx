@@ -19,6 +19,7 @@ import {
   writeBannerDismissed,
   writeStoredReferral,
 } from "../utils/referral";
+import { isHomeRoute } from "../utils/routes";
 
 interface ReferralContextValue {
   referralCode: string | null;
@@ -69,14 +70,8 @@ export function ReferralProvider({ children }: { children: ReactNode }) {
     writeBannerDismissed(false);
     setIsBannerDismissed(false);
 
-    // Landing on / with a valid referral link skips IntroOverlay into Client view
-    const isHomeRoute =
-      location.pathname === "/" ||
-      (!location.pathname.startsWith("/case-study/") &&
-        location.pathname !== "/links" &&
-        location.pathname !== "/links/");
-
-    if (isHomeRoute && persona === null) {
+    // Landing on / or /ar with a valid referral link skips IntroOverlay into Client view
+    if (isHomeRoute(location.pathname) && persona === null) {
       selectPersona("client");
     }
   }, [location.pathname, location.search, persona, selectPersona]);

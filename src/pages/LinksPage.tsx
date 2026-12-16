@@ -2,12 +2,16 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Mail, Phone, Play, Tag, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { LanguageToggle } from "../components/ui/LanguageToggle";
 import { PersonalLogo } from "../components/ui/Logo";
 import { WhatsAppIcon } from "../components/ui/SocialIcons";
+import { useLanguage } from "../context/LanguageContext";
 import { usePersona } from "../context/PersonaContext";
 import { useReferral } from "../context/ReferralContext";
-import { portfolioData } from "../data/portfolioData";
+import { getPortfolioData } from "../data/portfolioData";
+import { getLinksUiCopy } from "../data/uiCopy";
 import { appendReferralToWhatsApp } from "../utils/referral";
+import { localizePath } from "../utils/routes";
 import { getLinksSeo, updatePageSeo } from "../utils/seo";
 
 function LinkedInOutlineIcon({ className = "h-5 w-5" }: { className?: string }) {
@@ -48,24 +52,28 @@ function FacebookOutlineIcon({ className = "h-5 w-5" }: { className?: string }) 
 }
 
 function LinksPage() {
+  const { language } = useLanguage();
   const { selectPersona } = usePersona();
   const { referralCode, referralDiscountPercent } = useReferral();
   const [isReelOpen, setIsReelOpen] = useState(false);
   const modalVideoRef = useRef<HTMLVideoElement | null>(null);
-  const { identity } = portfolioData;
+  const data = getPortfolioData(language);
+  const copy = getLinksUiCopy(language);
+  const { identity } = data;
 
   const phoneDigits = identity.phone.replace(/\D/g, "");
   const whatsappUrl = `https://wa.me/${phoneDigits}?text=${encodeURIComponent(
     appendReferralToWhatsApp(
-      portfolioData.contact.showcase.whatsappGreeting,
+      data.contact.showcase.whatsappGreeting,
       referralCode,
+      language,
     ),
   )}`;
   const telUrl = `tel:+${phoneDigits}`;
 
   useEffect(() => {
-    updatePageSeo(getLinksSeo());
-  }, []);
+    updatePageSeo(getLinksSeo(language));
+  }, [language]);
 
   useEffect(() => {
     if (!isReelOpen) return;
@@ -132,15 +140,18 @@ function LinksPage() {
           }}
         />
 
+        {/* Language toggle */}
+        <LanguageToggle className="absolute start-[18px] top-[max(18px,env(safe-area-inset-top))] z-[4]" />
+
         {/* Minimal fullscreen reel trigger */}
         <button
           type="button"
           onClick={() => setIsReelOpen(true)}
-          aria-label="Watch full promotional reel"
-          className="absolute right-[18px] top-[max(18px,env(safe-area-inset-top))] z-[4] inline-flex items-center gap-[7px] rounded-full border border-border/80 bg-canvas/55 px-[13px] py-2 text-xs font-medium tracking-[0.01em] text-text-base backdrop-blur-md transition duration-150 hover:border-accent/50 hover:bg-surface/80 active:scale-[0.96] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          aria-label={copy.watchReelAriaLabel}
+          className="absolute end-[18px] top-[max(18px,env(safe-area-inset-top))] z-[4] inline-flex items-center gap-[7px] rounded-full border border-border/80 bg-canvas/55 px-[13px] py-2 text-xs font-medium tracking-[0.01em] text-text-base backdrop-blur-md transition duration-150 hover:border-accent/50 hover:bg-surface/80 active:scale-[0.96] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <Play className="h-3 w-3 fill-current" aria-hidden="true" />
-          Watch reel
+          {copy.watchReelLabel}
         </button>
 
         {/* Foreground content stack */}
@@ -161,7 +172,7 @@ function LinksPage() {
             </h1>
 
             <p className="whitespace-nowrap text-[clamp(12.5px,3.4vw,14px)] leading-[1.4] text-text-muted">
-              {portfolioData.links.tagline}
+              {data.links.tagline}
             </p>
           </header>
 
@@ -171,11 +182,14 @@ function LinksPage() {
               className="mx-auto inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-text-base"
             >
               <Tag className="h-3 w-3 shrink-0 text-accent" aria-hidden="true" />
-              <span>{referralDiscountPercent}% off applied</span>
+              <span>{copy.referralApplied(referralDiscountPercent)}</span>
               <span className="text-text-muted" aria-hidden="true">
                 ·
               </span>
-              <span className="font-mono text-[11px] font-semibold tracking-wide text-accent">
+              <span
+                dir="ltr"
+                className="font-mono text-[11px] font-semibold tracking-wide text-accent"
+              >
                 {referralCode}
               </span>
             </div>
@@ -183,14 +197,14 @@ function LinksPage() {
 
           {/* Primary CTA with oversized YA emblem watermark on far right */}
           <Link
-            to="/"
+            to={localizePath("/", language)}
             onClick={() => selectPersona("client")}
             className="group relative flex h-[52px] items-center justify-center overflow-hidden rounded-[14px] bg-accent text-[16px] font-semibold text-accent-contrast transition duration-150 hover:bg-accent-hover hover:shadow-[0_10px_28px_rgba(217,184,255,0.24)] active:scale-[0.985] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <span className="relative z-[1] inline-flex items-center gap-2">
-              See my work
+              {copy.seeMyWork}
               <ArrowRight
-                className="h-[18px] w-[18px] transition-transform duration-150 group-hover:translate-x-[3px]"
+                className="h-[18px] w-[18px] transition-transform duration-150 group-hover:translate-x-[3px] rtl:rotate-180 rtl:group-hover:-translate-x-[3px]"
                 strokeWidth={2.2}
                 aria-hidden="true"
               />
@@ -199,13 +213,13 @@ function LinksPage() {
             <PersonalLogo
               tight
               aria-hidden="true"
-              className="pointer-events-none absolute -right-[10px] top-1/2 z-0 h-[68px] w-auto -translate-y-1/2 text-accent-contrast opacity-[0.13] transition duration-200 group-hover:scale-[1.04] group-hover:opacity-[0.18]"
+              className="pointer-events-none absolute -end-[10px] top-1/2 z-0 h-[68px] w-auto -translate-y-1/2 text-accent-contrast opacity-[0.13] transition duration-200 group-hover:scale-[1.04] group-hover:opacity-[0.18]"
             />
           </Link>
 
           {/* Direct Contact row — pure ghost buttons with tight w-fit sizing */}
           <nav
-            aria-label="Direct contact"
+            aria-label={copy.directContactAriaLabel}
             className="flex flex-wrap items-center justify-center gap-3"
           >
             <a
@@ -215,7 +229,7 @@ function LinksPage() {
               className="inline-flex h-11 w-fit items-center justify-center gap-1.5 rounded-xl bg-transparent px-3 text-[13px] font-medium text-text-base transition duration-150 hover:bg-white/[0.08] active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <WhatsAppIcon className="h-4 w-4 text-accent" />
-              WhatsApp
+              {copy.whatsapp}
             </a>
 
             <a
@@ -223,7 +237,7 @@ function LinksPage() {
               className="inline-flex h-11 w-fit items-center justify-center gap-1.5 rounded-xl bg-transparent px-3 text-[13px] font-medium text-text-base transition duration-150 hover:bg-white/[0.08] active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <Mail className="h-4 w-4 text-accent" strokeWidth={1.8} aria-hidden="true" />
-              Email
+              {copy.email}
             </a>
 
             <a
@@ -231,12 +245,12 @@ function LinksPage() {
               className="inline-flex h-11 w-fit items-center justify-center gap-1.5 rounded-xl bg-transparent px-3 text-[13px] font-medium text-text-base transition duration-150 hover:bg-white/[0.08] active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <Phone className="h-4 w-4 text-accent" strokeWidth={1.8} aria-hidden="true" />
-              Call
+              {copy.call}
             </a>
           </nav>
 
           {/* Social profiles row */}
-          <nav aria-label="Social profiles" className="flex justify-center gap-3">
+          <nav aria-label={copy.socialProfilesAriaLabel} className="flex justify-center gap-3">
             {socialLinks.map(({ label, href, Icon }) => (
               <a
                 key={label}
@@ -260,7 +274,7 @@ function LinksPage() {
             key="reel-modal"
             role="dialog"
             aria-modal="true"
-            aria-label="Promotional reel"
+            aria-label={copy.reelDialogAriaLabel}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -282,8 +296,8 @@ function LinksPage() {
               <button
                 type="button"
                 onClick={() => setIsReelOpen(false)}
-                aria-label="Close reel"
-                className="absolute right-3.5 top-3.5 z-[2] flex h-9 w-9 items-center justify-center rounded-full border border-border/80 bg-canvas/75 text-text-base transition hover:bg-surface-elevated active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+                aria-label={copy.closeReelAriaLabel}
+                className="absolute end-3.5 top-3.5 z-[2] flex h-9 w-9 items-center justify-center rounded-full border border-border/80 bg-canvas/75 text-text-base transition hover:bg-surface-elevated active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
               >
                 <X className="h-[18px] w-[18px]" aria-hidden="true" />
               </button>

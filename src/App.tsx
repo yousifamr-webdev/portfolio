@@ -11,6 +11,7 @@ import { ReferralProvider } from "./context/ReferralContext";
 import CaseStudyPage from "./pages/CaseStudyPage";
 import LinksPage from "./pages/LinksPage";
 import PortfolioHome from "./pages/PortfolioHome";
+import { isCaseStudyRoute, isLinksRoute } from "./utils/routes";
 import { Analytics } from "@vercel/analytics/react";
 
 function App(): ReactElement {
@@ -29,8 +30,8 @@ function App(): ReactElement {
 function SiteShell() {
   const { isIntroComplete, persona } = usePersona();
   const { pathname } = useLocation();
-  const isCaseStudy = pathname.startsWith("/case-study/");
-  const isLinks = pathname === "/links" || pathname === "/links/";
+  const isCaseStudy = isCaseStudyRoute(pathname);
+  const isLinks = isLinksRoute(pathname);
   const showIntro = !isIntroComplete && !isCaseStudy && !isLinks;
   const showChrome = (persona !== null || isCaseStudy) && !isLinks;
 
@@ -46,7 +47,10 @@ function SiteShell() {
         )}
         <Routes>
           <Route path="/links" element={<LinksPage />} />
+          <Route path="/ar/links" element={<LinksPage />} />
           <Route path="/case-study/:slug" element={<CaseStudyContent />} />
+          <Route path="/ar/case-study/:slug" element={<CaseStudyContent />} />
+          <Route path="/ar" element={<PortfolioHome />} />
           <Route path="*" element={<PortfolioHome />} />
         </Routes>
         {!isLinks && <Footer />}

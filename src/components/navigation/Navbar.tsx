@@ -9,21 +9,27 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useLanguage } from "../../context/LanguageContext";
 import { usePersona } from "../../context/PersonaContext";
 import { useTheme } from "../../context/ThemeContext";
 import { getNavigationLinks } from "../../data/navigation";
+import { getHomepageUiCopy } from "../../data/uiCopy";
 import { snappyPillSpring, springTransition } from "../../utils/motion";
+import { isCaseStudyRoute, isHomeRoute, localizePath } from "../../utils/routes";
 import { scrollToElement } from "../../utils/scroll";
 import { PersonalLogo } from "../ui/Logo";
 import { HamburgerButton } from "../ui/HamburgerButton";
+import { LanguageToggle } from "../ui/LanguageToggle";
 
-const personaConfig = {
-  recruiter: { label: "Recruiter", icon: Terminal },
-  client: { label: "Client", icon: BriefcaseBusiness },
-  curious: { label: "Curious", icon: Compass },
+const personaIcons = {
+  recruiter: Terminal,
+  client: BriefcaseBusiness,
+  curious: Compass,
 };
 
 export default function Navbar() {
+  const { language } = useLanguage();
+  const copy = getHomepageUiCopy(language).navbar;
   const {
     isIntroComplete,
     persona,
@@ -33,7 +39,9 @@ export default function Navbar() {
   const { theme, toggleTheme } = useTheme();
   const location = useLocation();
   const navigate = useNavigate();
-  const isCaseStudy = location.pathname.startsWith("/case-study/");
+  const isCaseStudy = isCaseStudyRoute(location.pathname);
+  const isHome = isHomeRoute(location.pathname);
+  const homePath = localizePath("/", language);
   const [activeHref, setActiveHref] = useState("#top");
   const activeNavHref = isCaseStudy ? "#projects" : activeHref;
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -42,7 +50,10 @@ export default function Navbar() {
   const scrolledState = useRef(false);
 
   const isRecruiter = persona === "recruiter";
-  const links = useMemo(() => getNavigationLinks(isRecruiter), [isRecruiter]);
+  const links = useMemo(
+    () => getNavigationLinks(isRecruiter, language),
+    [isRecruiter, language],
+  );
 
   useEffect(() => {
     const handleScroll = () => {
@@ -73,7 +84,7 @@ export default function Navbar() {
   }, []);
 
   useEffect(() => {
-    if (location.pathname !== "/") return;
+    if (!isHome) return;
 
     const sections = links
       .map(({ href }) =>
@@ -94,7 +105,7 @@ export default function Navbar() {
 
     sections.forEach((section) => section && observer.observe(section));
     return () => observer.disconnect();
-  }, [links, location.pathname]);
+  }, [isHome, links]);
 
   const closeMenu = () => setIsMenuOpen(false);
 
@@ -102,8 +113,8 @@ export default function Navbar() {
     e.preventDefault();
     closeMenu();
 
-    if (location.pathname !== "/") {
-      navigate("/", { state: { scrollTo: href } });
+    if (!isHome) {
+      navigate(homePath, { state: { scrollTo: href } });
       return;
     }
 
@@ -124,30 +135,26 @@ export default function Navbar() {
 
   const handleSwitchPersona = () => {
     reopenIntro();
-    navigate("/");
+    navigate(homePath);
   };
 
   const handleLogoClick = (event: MouseEvent<HTMLAnchorElement>) => {
-    if (location.pathname === "/") {
+    if (isHome) {
       event.preventDefault();
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
 
     event.preventDefault();
-    navigate("/", { state: { scrollTo: "#top" } });
+    navigate(homePath, { state: { scrollTo: "#top" } });
   };
 
-  const CurrentPersonaIcon = persona
-    ? personaConfig[persona].icon
-    : RefreshCw;
-  const currentPersonaLabel = persona
-    ? personaConfig[persona].label
-    : null;
+  const CurrentPersonaIcon = persona ? personaIcons[persona] : RefreshCw;
+  const currentPersonaLabel = persona ? copy.personaLabels[persona] : null;
 
   return (
     <header className="relative z-20 w-full">
-      <nav aria-label="Primary navigation" className="w-full">
+      <nav aria-label={copy.navAriaLabel} className="w-full">
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute inset-0 -z-10 border-b bg-canvas/80 backdrop-blur-md sm:backdrop-blur-xl transition-opacity duration-300 ease-out ${
@@ -167,9 +174,9 @@ export default function Navbar() {
           <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-3.5 md:px-10">
             {/* Brand Monogram Only */}
             <Link
-              aria-label="Yousif Amr — Home"
+              aria-label={copy.homeAriaLabel}
               className="group flex items-center gap-3.5 text-text-base transition-opacity hover:opacity-90"
-              to="/"
+              to={homePath}
               onClick={handleLogoClick}
             >
               <motion.div
@@ -230,20 +237,20 @@ export default function Navbar() {
               <button
                 type="button"
                 onClick={handleSwitchPersona}
-                aria-label="Switch persona view"
-                className="group hidden items-center gap-2.5 rounded-full border border-border/70 bg-surface/60 py-1.5 pl-3 pr-3 text-xs sm:backdrop-blur-md transition-colors hover:border-accent hover:bg-surface-elevated sm:flex"
+                aria-label={copy.switchPersonaAriaLabel}
+                className="group hidden items-center gap-2.5 rounded-full border border-border/70 bg-surface/60 py-1.5 px-3 text-xs sm:backdrop-blur-md transition-colors hover:border-accent hover:bg-surface-elevated sm:flex"
               >
                 <span className="text-text-muted">
                   {currentPersonaLabel ? (
                     <>
-                      Mode:{" "}
+                      {copy.modePrefix}{" "}
                       <strong className="font-semibold text-text-base">
                         {currentPersonaLabel}
                       </strong>
                     </>
                   ) : (
                     <strong className="font-semibold text-text-base">
-                      Switch View
+                      {copy.switchView}
                     </strong>
                   )}
                 </span>
@@ -255,9 +262,16 @@ export default function Navbar() {
                 </div>
               </button>
 
+              {/* Language Toggle */}
+              <LanguageToggle />
+
               {/* Theme Toggle */}
               <button
-                aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+                aria-label={
+                  theme === "dark"
+                    ? copy.switchToLightTheme
+                    : copy.switchToDarkTheme
+                }
                 className="flex h-10 w-10 items-center justify-center rounded-full border border-border/70 bg-surface/60 text-accent sm:backdrop-blur-md transition-colors hover:border-accent hover:bg-surface-elevated"
                 type="button"
                 onClick={toggleTheme}
@@ -292,7 +306,7 @@ export default function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2, ease: "easeInOut" }}
-            className="absolute left-0 top-full w-full max-h-[calc(100dvh-5rem)] overflow-y-auto border-b border-border/80 bg-canvas px-6 py-5 shadow-lg lg:hidden"
+            className="absolute start-0 top-full w-full max-h-[calc(100dvh-5rem)] overflow-y-auto border-b border-border/80 bg-canvas px-6 py-5 shadow-lg lg:hidden"
           >
               <div className="flex flex-col gap-2 touch-manipulation">
                 {links.map((link, idx) => {
@@ -328,28 +342,28 @@ export default function Navbar() {
                     closeMenu();
                     handleSwitchPersona();
                   }}
-                  className="mt-2 flex items-center justify-between rounded-xl border border-border/80 bg-surface/80 px-4 py-3 text-left text-sm font-medium text-text-base transition-colors hover:border-accent cursor-pointer"
+                  className="mt-2 flex items-center justify-between rounded-xl border border-border/80 bg-surface/80 px-4 py-3 text-start text-sm font-medium text-text-base transition-colors hover:border-accent cursor-pointer"
                 >
                   <div className="flex items-center gap-2.5">
                     <CurrentPersonaIcon size={16} className="text-accent" />
                     <span>
                       {currentPersonaLabel ? (
                         <>
-                          Viewing as:{" "}
+                          {copy.viewingAsPrefix}{" "}
                           <strong className="font-semibold text-accent">
                             {currentPersonaLabel}
                           </strong>
                         </>
                       ) : (
                         <strong className="font-semibold text-accent">
-                          Switch View
+                          {copy.switchView}
                         </strong>
                       )}
                     </span>
                   </div>
                   {currentPersonaLabel && (
                     <span className="text-xs uppercase tracking-wider text-text-muted">
-                      Change
+                      {copy.changeLabel}
                     </span>
                   )}
                 </motion.button>

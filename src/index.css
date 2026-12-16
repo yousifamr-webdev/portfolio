@@ -45,6 +45,16 @@ body {
   color: var(--text-primary);
 }
 
+html[lang="ar"] body {
+  font-family: "Tajawal", system-ui, -apple-system, "Segoe UI", Tahoma, Arial,
+    sans-serif;
+}
+
+/* Keep cursive Arabic glyphs connected by neutralizing letter-spacing utilities */
+:where(html[lang="ar"] [class*="tracking-"]):not([dir="ltr"]):not([dir="ltr"] *):not(.font-mono) {
+  letter-spacing: 0;
+}
+
 * {
   border-color: var(--border-color);
 }
@@ -167,11 +177,24 @@ body {
   }
 }
 
+@keyframes referral-marquee-rtl {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(50%, 0, 0);
+  }
+}
+
 .referral-marquee-track {
   display: flex;
   width: max-content;
   will-change: transform;
   animation: referral-marquee 38s linear infinite;
+}
+
+[dir="rtl"] .referral-marquee-track {
+  animation-name: referral-marquee-rtl;
 }
 
 @media (prefers-reduced-motion: reduce) {

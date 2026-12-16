@@ -1,6 +1,7 @@
 // src/pages/PortfolioHome.tsx
 import { useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { useLanguage } from "../context/LanguageContext";
 import { usePersona } from "../context/PersonaContext";
 import ClientHero from "../components/hero/ClientHero";
 import RecruiterHero from "../components/hero/RecruiterHero";
@@ -14,11 +15,12 @@ import { scrollToElement } from "../utils/scroll";
 import { getHomeSeo, updatePageSeo } from "../utils/seo";
 
 export default function PortfolioHome() {
+  const { language } = useLanguage();
   const { view } = usePersona();
   const location = useLocation();
   const navigate = useNavigate();
 
-  useEffect(() => updatePageSeo(getHomeSeo()), []);
+  useEffect(() => updatePageSeo(getHomeSeo(language)), [language]);
 
   useEffect(() => {
     const scrollTarget = (location.state as { scrollTo?: unknown } | null)
@@ -30,11 +32,11 @@ export default function PortfolioHome() {
     const frame = window.requestAnimationFrame(() => {
       const target = document.getElementById(scrollTarget.slice(1));
       if (target) scrollToElement(target);
-      navigate("/", { replace: true, state: null });
+      navigate(location.pathname, { replace: true, state: null });
     });
 
     return () => window.cancelAnimationFrame(frame);
-  }, [location.key, location.state, navigate]);
+  }, [location.key, location.pathname, location.state, navigate]);
 
   return (
     <div className="relative flex flex-col w-full bg-canvas text-text-base overflow-x-hidden">

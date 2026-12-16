@@ -1,3 +1,5 @@
+import type { Language } from "../context/LanguageContext";
+
 export type ProjectCategory = "Full-Stack" | "Frontend" | "Backend" | "Databases" | "Dev Tools/Cloud";
 
 export interface Project {
@@ -409,3 +411,164 @@ export const portfolioData: PortfolioData = {
     },
   ],
 };
+
+const arabicPortfolioOverlay = {
+  identityName: "يوسف عمرو",
+  recruiter: {
+    eyebrow: "الملف التقني",
+    title: "مهندس برمجيات Full-Stack",
+    subtitle:
+      "ببني تطبيقات Full-Stack من أولها لآخرها: قواعد بيانات منظمة، APIs قوية، وواجهات شغالة بسلاسة على أي شاشة.",
+    availabilityBadge: "متاح لوظائف Full-Time",
+    location: "القاهرة، مصر · شغل Remote لأي مكان",
+    availability: "UTC+2 · جاهز أبدأ فوراً",
+    dossierSubtitle: "هندسة Backend وأنظمة Type-Safe",
+  },
+  showcase: {
+    eyebrow: "شريكك الرقمي",
+    headline: "موقعك المفروض يشتغل بنفس مجهودك.",
+    subtitleLines: [
+      "يجيبلك عملاء، يرد على أسئلتهم، ويستقبل طلبات 24/7.",
+      "الفكرة؟ موقع يجبلك تمنه ويكبّر شغلك.",
+    ],
+    primaryCta: "شوف شغلي",
+    secondaryCta: "يلا نتكلم",
+    trustHighlights: [
+      "كل حاجة عليّا من الفكرة لحد الإطلاق",
+      "تسجيل دخول آمن وحماية لبيانات عملاءك",
+      "سريع وثابت حتى مع زيادة شغلك",
+    ],
+    featuredProject: {
+      label: "مشروع مميز",
+      description:
+        "متجر إلكتروني متكامل: العميل يتصفح، يطلب، ويدفع أونلاين بسهولة.",
+    },
+  },
+  footer: {
+    tagline:
+      "ببني أنظمة ويب جاهزة للإنتاج، قواعد بيانات منظمة، وواجهات تفاعلية سريعة وحديثة.",
+    location: "القاهرة، مصر / Remote",
+  },
+  links: {
+    tagline: "شريكك الرقمي — من الفكرة لحد الإطلاق.",
+  },
+  contact: {
+    showcase: {
+      headline: "يلا نطلع فكرتك للنور.",
+      description:
+        "احكيلي عن مشروعك أو فكرة موقعك. أنا بتولى كل حاجة من التصميم لحد الإطلاق — ومن غير أي مصطلحات معقدة.",
+      messageLabel: "احكيلي عن مشروعك",
+      messagePlaceholder:
+        "شاركني فكرة شغلك، حابب تبني إيه بالظبط، ولو في ميعاد معين في دماغك...",
+      whatsappGreeting: "أهلاً يا يوسف، حابب أتكلم معاك في فكرة مشروع.",
+      intentTags: [
+        "ابدأ مشروع جديد",
+        "متجر إلكتروني",
+        "صفحة تعريفية (Landing Page)",
+        "استفسار عام",
+      ] as const,
+      defaultIntent: "ابدأ مشروع جديد",
+    },
+    technical: {
+      headline: "يلا نبني سيستم يعيش.",
+      description:
+        "متاح لوظائف Full-Time في الـ Backend والـ Full-Stack، شغل العقود التقنية، وبناء أنظمة قابلة للتوسع.",
+      messageLabel: "تفاصيل المشروع أو الوظيفة",
+      messagePlaceholder:
+        "احكيلي عن اللي بتبنوه، نطاق الشغل، المواعيد، أو المتطلبات التقنية...",
+      whatsappGreeting:
+        "أهلاً يا يوسف، حابب أتكلم معاك بخصوص مشروع أو فرصة شغل.",
+      intentTags: [
+        "وظيفة Full-Time",
+        "عقد عمل / MVP",
+        "هندسة Backend",
+        "استفسار عام",
+      ] as const,
+      defaultIntent: "وظيفة Full-Time",
+    },
+  },
+  projectImpacts: {
+    "grabit-marketplace":
+      "متجر إلكتروني متكامل بيخلي العميل يتصفح المنتجات، يحفظ المفضلة، يطبق كوبونات خصم، ويكمل الطلب بأمان — مع متابعة للطلبات وإدارة سهلة للمنتجات.",
+    "forthmark-laravel":
+      "مساحة عمل خاصة لتنظيم ومتابعة الأفكار — بتقسم فيها كل فكرة لخطوات عملية، وتضيف ملاحظات وروابط وصور مرجعية، وتتابع التقدم من البداية للنهاية.",
+    "rivu-social":
+      "منصة اجتماعية هادية ومنظمة من غير زحمة — تشارك فيها لحظاتك، تدخل نقاشات مفيدة، تتابع الناس، تحفظ البوستات، وتتفاعل بالتعليقات في Feed مريح للعين.",
+    portfolio:
+      "بورتفوليو تفاعلي بيغيّر طريقة عرضه، كلامه، وتنقلاته على حسب مين بيتصفحه — بيدي العملاء، مسؤولي التوظيف، والزوار تجربة مخصصة بحركات سلسة ووضع فاتح وداكن.",
+    "social-app":
+      "المحرك الخلفي (Backend) لتطبيق سوشيال ميديا كامل: بيدير البوستات، رفع الصور، الشات الفوري Real-time، التفاعلات، والإشعارات اللحظية.",
+    "sara7a-app":
+      "منصة رسائل مجهولة الهوية بتخلي المستخدم يستقبل آراء صريحة من خلال لينك خاص، مع تسجيل دخول بـ Google، تفعيل الحساب بخطوتين، وحماية مدمجة ضد الـ Spam.",
+  } as Record<string, string>,
+  experience: {
+    "route-training": {
+      role: "متدرب هندسة برمجيات Full-Stack",
+      period: "مارس 2025 — يوليو 2026",
+      summary:
+        "اشتغلت على تطوير تطبيقات Full-Stack من أولها لآخرها، ببناء Backend APIs منظمة، واجهات متجاوبة، وطبقات حماية وتسجيل دخول قوية.",
+    },
+    "engineering-foundation": {
+      role: "الهندسة المدنية والانتقال لهندسة البرمجيات",
+      company: "جامعة الإسكندرية",
+      period: "تخرج يوليو 2026",
+      summary:
+        "حصلت على بكالوريوس الهندسة المدنية وبالتوازي أتقنت أساسيات علوم الحاسب وتقنيات تطوير الويب الحديثة.",
+    },
+  } as Record<
+    string,
+    { role: string; company?: string; period: string; summary: string }
+  >,
+  skillDescriptions: {
+    Frontend: "واجهات سريعة ومتجاوبة ومعمولة بعناية لكل التفاصيل.",
+    Backend: "خدمات منظمة، APIs قابلة للتوسع، واتصال لحظي بـ Sockets.",
+    Databases: "قواعد بيانات علائقية منظمة وقواعد بيانات مرنة للمستندات.",
+    "Dev Tools/Cloud": "حاويات Docker، تحقق من البيانات، اختبارات، وإدارة الكود.",
+  } as Record<SkillCategory["name"], string>,
+};
+
+const arabicPortfolioData: PortfolioData = {
+  identity: {
+    ...portfolioData.identity,
+    name: arabicPortfolioOverlay.identityName,
+  },
+  recruiter: {
+    ...portfolioData.recruiter,
+    ...arabicPortfolioOverlay.recruiter,
+  },
+  showcase: {
+    ...portfolioData.showcase,
+    ...arabicPortfolioOverlay.showcase,
+    featuredProject: {
+      ...portfolioData.showcase.featuredProject,
+      ...arabicPortfolioOverlay.showcase.featuredProject,
+    },
+  },
+  footer: {
+    ...portfolioData.footer,
+    ...arabicPortfolioOverlay.footer,
+  },
+  links: {
+    ...portfolioData.links,
+    ...arabicPortfolioOverlay.links,
+  },
+  contact: arabicPortfolioOverlay.contact,
+  projects: portfolioData.projects.map((project) => ({
+    ...project,
+    impact: arabicPortfolioOverlay.projectImpacts[project.id] ?? project.impact,
+  })),
+  experience: portfolioData.experience.map((item) => {
+    const localized = arabicPortfolioOverlay.experience[item.id];
+    return localized ? { ...item, ...localized } : item;
+  }),
+  skillCategories: portfolioData.skillCategories.map((category) => ({
+    ...category,
+    description:
+      arabicPortfolioOverlay.skillDescriptions[category.name] ??
+      category.description,
+  })),
+};
+
+export function getPortfolioData(language: Language): PortfolioData {
+  return language === "ar" ? arabicPortfolioData : portfolioData;
+}

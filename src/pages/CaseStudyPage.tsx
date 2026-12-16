@@ -3,20 +3,25 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { MobileCaseStudyNav } from "../components/case-study/MobileCaseStudyNav";
 import { SectionEyebrow } from "../components/ui/SectionEyebrow";
+import { useLanguage } from "../context/LanguageContext";
 import {
   getCaseStudy,
   type CaseStudySection,
 } from "../data/caseStudies";
-import { portfolioData } from "../data/portfolioData";
+import { getPortfolioData } from "../data/portfolioData";
+import { getCaseStudyUiCopy, type CaseStudyUiCopy } from "../data/uiCopy";
+import { localizePath } from "../utils/routes";
 import { NAVBAR_OFFSET, scrollToElement } from "../utils/scroll";
 import { getCaseStudySeo, updatePageSeo } from "../utils/seo";
 
 function CaseStudyBodySection({
   section,
   index,
+  copy,
 }: {
   section: CaseStudySection;
   index: number;
+  copy: CaseStudyUiCopy;
 }) {
   return (
     <section
@@ -72,7 +77,7 @@ function CaseStudyBodySection({
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">
-                    Decision
+                    {copy.decisionLabel}
                   </p>
                   <p className="mt-1.5 text-sm text-text-base">
                     {decision.decision}
@@ -80,7 +85,7 @@ function CaseStudyBodySection({
                 </div>
                 <div>
                   <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">
-                    Why
+                    {copy.whyLabel}
                   </p>
                   <p className="mt-1.5 text-sm text-text-muted">
                     {decision.why}
@@ -89,7 +94,7 @@ function CaseStudyBodySection({
                 {decision.tradeoff && (
                   <div className="sm:col-span-2">
                     <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">
-                      Trade-off
+                      {copy.tradeoffLabel}
                     </p>
                     <p className="mt-1.5 text-sm text-text-muted">
                       {decision.tradeoff}
@@ -122,31 +127,40 @@ function CaseStudyBodySection({
   );
 }
 
-function CaseStudyNotFound() {
+function CaseStudyNotFound({
+  copy,
+  homePath,
+}: {
+  copy: CaseStudyUiCopy;
+  homePath: string;
+}) {
   return (
     <main className="relative z-10 mx-auto flex min-h-[65vh] max-w-3xl flex-col items-center justify-center px-6 py-20 text-center">
-      <SectionEyebrow>Case Study</SectionEyebrow>
+      <SectionEyebrow>{copy.eyebrow}</SectionEyebrow>
       <h1 className="mt-2 text-3xl font-bold tracking-tight text-text-base sm:mt-2.5 sm:text-5xl">
-        Case study not found
+        {copy.notFoundHeading}
       </h1>
       <p className="mt-4 max-w-lg text-sm leading-relaxed text-text-muted sm:text-base">
-        This case study may have moved or is not available yet. Explore the
-        project collection to find another one.
+        {copy.notFoundBody}
       </p>
       <Link
-        to="/"
+        to={homePath}
         state={{ scrollTo: "#projects" }}
         className="mt-7 inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-accent-contrast transition-opacity hover:opacity-90"
       >
-        <ArrowDownLeft size={16} />
-        Back to projects
+        <ArrowDownLeft size={16} className="rtl:scale-x-[-1]" />
+        {copy.backToProjects}
       </Link>
     </main>
   );
 }
 
 export default function CaseStudyPage({ slug }: { slug: string }) {
-  const caseStudy = getCaseStudy(slug);
+  const { language } = useLanguage();
+  const homePath = localizePath("/", language);
+  const copy = getCaseStudyUiCopy(language);
+  const caseStudy = getCaseStudy(slug, language);
+  const data = getPortfolioData(language);
   const firstSectionId = caseStudy?.sections[0]?.id ?? "";
   const [activeSectionState, setActiveSectionState] = useState<{
     slug: string;
@@ -160,15 +174,15 @@ export default function CaseStudyPage({ slug }: { slug: string }) {
       ? activeSectionState.sectionId
       : firstSectionId;
   const project = caseStudy
-    ? portfolioData.projects.find(
+    ? data.projects.find(
         (portfolioProject) => portfolioProject.id === caseStudy.projectId,
       )
     : undefined;
 
-  useEffect(() => updatePageSeo(getCaseStudySeo(slug)), [slug]);
+  useEffect(() => updatePageSeo(getCaseStudySeo(slug, language)), [language, slug]);
 
   useEffect(() => {
-    const routeCaseStudy = getCaseStudy(slug);
+    const routeCaseStudy = getCaseStudy(slug, language);
     if (!routeCaseStudy) return;
 
     const observer = new IntersectionObserver(
@@ -195,7 +209,7 @@ export default function CaseStudyPage({ slug }: { slug: string }) {
     });
 
     return () => observer.disconnect();
-  }, [slug]);
+  }, [language, slug]);
 
   const handleSelectSection = (sectionId: string) => {
     const target = document.getElementById(sectionId);
@@ -215,16 +229,16 @@ export default function CaseStudyPage({ slug }: { slug: string }) {
         <>
           <main className="relative z-10 mx-auto w-full max-w-7xl px-4 pb-28 pt-6 sm:px-6 sm:pt-10 md:px-10 lg:pb-20">
           <Link
-            to="/"
+            to={homePath}
             state={{ scrollTo: "#projects" }}
             className="inline-flex items-center gap-2 text-sm font-medium text-text-muted transition-colors hover:text-accent"
           >
-            <ArrowDownLeft size={16} />
-            Back to projects
+            <ArrowDownLeft size={16} className="rtl:scale-x-[-1]" />
+            {copy.backToProjects}
           </Link>
 
           <div className="mt-8 rounded-2xl border border-border/80 bg-surface/60 p-5 sm:backdrop-blur-md sm:rounded-3xl sm:p-8 lg:p-12">
-            <SectionEyebrow>Case Study</SectionEyebrow>
+            <SectionEyebrow>{copy.eyebrow}</SectionEyebrow>
             <h1 className="mt-2 max-w-4xl text-3xl font-bold tracking-tight text-text-base sm:mt-2.5 sm:text-5xl md:text-6xl">
               {caseStudy.title}
             </h1>
@@ -234,9 +248,9 @@ export default function CaseStudyPage({ slug }: { slug: string }) {
 
             <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {[
-                { label: "Role", value: caseStudy.meta.role },
-                { label: "Timeline", value: caseStudy.meta.timeline },
-                { label: "Type", value: caseStudy.meta.type },
+                { label: copy.roleLabel, value: caseStudy.meta.role },
+                { label: copy.timelineLabel, value: caseStudy.meta.timeline },
+                { label: copy.typeLabel, value: caseStudy.meta.type },
               ].map((item) => (
                 <div
                   key={item.label}
@@ -252,7 +266,7 @@ export default function CaseStudyPage({ slug }: { slug: string }) {
               ))}
               <div className="rounded-xl border border-border/70 bg-surface-elevated/50 p-4">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-text-muted">
-                  Tools
+                  {copy.toolsLabel}
                 </p>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {caseStudy.meta.tools.map((tool) => (
@@ -276,7 +290,7 @@ export default function CaseStudyPage({ slug }: { slug: string }) {
                     rel="noreferrer"
                     className="inline-flex items-center gap-2 rounded-xl border border-border/80 bg-surface-elevated/70 px-4 py-2.5 text-sm font-semibold text-text-base transition-colors hover:border-accent hover:text-accent"
                   >
-                    Live project
+                    {copy.liveProjectCta}
                     <ArrowUpRight size={15} />
                   </a>
                 )}
@@ -287,7 +301,7 @@ export default function CaseStudyPage({ slug }: { slug: string }) {
                     rel="noreferrer"
                     className="inline-flex items-center gap-2 rounded-xl border border-border/80 bg-surface-elevated/70 px-4 py-2.5 text-sm font-semibold text-text-base transition-colors hover:border-accent hover:text-accent"
                   >
-                    Source
+                    {copy.sourceCta}
                     <ArrowUpRight size={15} />
                   </a>
                 )}
@@ -298,11 +312,11 @@ export default function CaseStudyPage({ slug }: { slug: string }) {
           <div className="mt-8 grid gap-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-10">
             <aside className="hidden lg:block">
               <nav
-                aria-label="Case study sections"
+                aria-label={copy.sectionsNavAriaLabel}
                 className="sticky top-[calc(76px+2rem)] rounded-2xl border border-border/80 bg-surface/60 p-4 sm:backdrop-blur-md"
               >
                 <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-text-muted">
-                  On this page
+                  {copy.onThisPage}
                 </p>
                 <ul className="grid gap-1">
                   {caseStudy.sections.map((section) => (
@@ -336,35 +350,35 @@ export default function CaseStudyPage({ slug }: { slug: string }) {
                   key={section.id}
                   section={section}
                   index={index}
+                  copy={copy}
                 />
               ))}
 
               <div className="rounded-2xl border border-border/80 bg-surface/60 p-6 sm:backdrop-blur-md sm:rounded-3xl sm:p-9">
                 <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-                  Next step
+                  {copy.nextStepEyebrow}
                 </p>
                 <h2 className="mt-3 text-2xl font-bold tracking-tight text-text-base sm:text-3xl">
-                  Have a project in mind?
+                  {copy.nextStepHeading}
                 </h2>
                 <p className="mt-3 max-w-2xl text-sm leading-relaxed text-text-muted">
-                  Let&apos;s talk about what you&apos;re building and how I can
-                  help.
+                  {copy.nextStepBody}
                 </p>
                 <div className="mt-6 flex flex-wrap gap-3">
                   <Link
-                    to="/"
+                    to={homePath}
                     state={{ scrollTo: "#projects" }}
                     className="inline-flex items-center gap-2 rounded-xl border border-border/80 bg-surface-elevated/70 px-4 py-2.5 text-sm font-semibold text-text-base transition-colors hover:border-accent hover:text-accent"
                   >
-                    <ArrowDownLeft size={16} />
-                    Back to projects
+                    <ArrowDownLeft size={16} className="rtl:scale-x-[-1]" />
+                    {copy.backToProjects}
                   </Link>
                   <Link
-                    to="/"
+                    to={homePath}
                     state={{ scrollTo: "#contact" }}
                     className="inline-flex items-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-accent-contrast transition-opacity hover:opacity-90"
                   >
-                    Let&apos;s talk
+                    {copy.letsTalkCta}
                     <ArrowUpRight size={15} />
                   </Link>
                 </div>
@@ -380,7 +394,7 @@ export default function CaseStudyPage({ slug }: { slug: string }) {
           />
         </>
       ) : (
-        <CaseStudyNotFound />
+        <CaseStudyNotFound copy={copy} homePath={homePath} />
       )}
     </div>
   );

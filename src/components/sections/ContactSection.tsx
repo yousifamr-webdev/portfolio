@@ -16,9 +16,11 @@ import {
   X,
 } from "lucide-react";
 import { useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useLanguage, type Language } from "../../context/LanguageContext";
 import { usePersona } from "../../context/PersonaContext";
 import { useReferral } from "../../context/ReferralContext";
-import { portfolioData } from "../../data/portfolioData";
+import { getPortfolioData } from "../../data/portfolioData";
+import { getHomepageUiCopy } from "../../data/uiCopy";
 import { appendReferralToWhatsApp } from "../../utils/referral";
 import { SectionEyebrow } from "../ui/SectionEyebrow";
 import { WhatsAppIcon } from "../ui/SocialIcons";
@@ -27,7 +29,10 @@ type ContactViewKey = "showcase" | "technical";
 type FormStatus = "idle" | "submitting" | "success" | "error";
 
 export default function ContactSection() {
+  const { language } = useLanguage();
   const { view } = usePersona();
+  const data = getPortfolioData(language);
+  const copy = getHomepageUiCopy(language).contact;
   const {
     referralCode,
     referralDiscountPercent,
@@ -38,7 +43,7 @@ export default function ContactSection() {
     view === "VIEW_SHOWCASE" ? "showcase" : "technical";
   const isShowcase = contactKey === "showcase";
   const activeReferralCode = isShowcase ? referralCode : null;
-  const activeContact = portfolioData.contact[contactKey];
+  const activeContact = data.contact[contactKey];
 
   const [isCopied, setIsCopied] = useState(false);
   const [isReferralInputOpen, setIsReferralInputOpen] = useState(false);
@@ -46,13 +51,15 @@ export default function ContactSection() {
   const [referralInputError, setReferralInputError] = useState("");
   const [selection, setSelection] = useState<{
     key: ContactViewKey;
+    language: Language;
     intent: string;
   }>({
     key: contactKey,
+    language,
     intent: activeContact.defaultIntent,
   });
   const selectedIntent =
-    selection.key === contactKey
+    selection.key === contactKey && selection.language === language
       ? selection.intent
       : activeContact.defaultIntent;
   const formRef = useRef<HTMLFormElement>(null);
@@ -60,18 +67,20 @@ export default function ContactSection() {
   const [errorMessage, setErrorMessage] = useState("");
   const [fallbackMailtoUrl, setFallbackMailtoUrl] = useState("");
 
-  const phoneNumber = portfolioData.identity.phone;
+  const phoneNumber = data.identity.phone;
   const cleanWhatsAppNumber = phoneNumber.replace(/\D/g, ""); // "201094005690"
   const whatsappUrl = `https://wa.me/${cleanWhatsAppNumber}?text=${encodeURIComponent(
-    appendReferralToWhatsApp(activeContact.whatsappGreeting, activeReferralCode),
+    appendReferralToWhatsApp(
+      activeContact.whatsappGreeting,
+      activeReferralCode,
+      language,
+    ),
   )}`;
 
   const handleApplyReferral = () => {
     const saved = applyReferralCode(referralDraft);
     if (!saved) {
-      setReferralInputError(
-        "That referral code isn't recognized. Double-check the code you received.",
-      );
+      setReferralInputError(copy.invalidReferralError);
       return;
     }
     setReferralDraft("");
@@ -92,7 +101,7 @@ export default function ContactSection() {
 
   const copyEmail = () => {
     void navigator.clipboard
-      .writeText(portfolioData.identity.email)
+      .writeText(data.identity.email)
       .then(() => {
         setIsCopied(true);
         window.setTimeout(() => setIsCopied(false), 2000);
@@ -114,7 +123,7 @@ export default function ContactSection() {
       `Hi Yousif,\n\n${message}\n\n---\nSender: ${name}\nEmail: ${email}\nTopic: ${selectedIntent}${referralLine}`,
     );
 
-    return `mailto:${portfolioData.identity.email}?subject=${subject}&body=${body}`;
+    return `mailto:${data.identity.email}?subject=${subject}&body=${body}`;
   };
 
   const handleSendMessage = async (event: FormEvent<HTMLFormElement>) => {
@@ -135,9 +144,7 @@ export default function ContactSection() {
 
     if (!accessKey) {
       setStatus("error");
-      setErrorMessage(
-        "Direct form delivery is temporarily unavailable. You can retry or reach out directly using one of the options below.",
-      );
+      setErrorMessage(copy.errorUnavailable);
       setFallbackMailtoUrl(buildMailtoUrl(formData));
       return;
     }
@@ -154,29 +161,24 @@ export default function ContactSection() {
         throw new Error("Non-OK response");
       }
 
-      const data = (await response.json()) as {
+      const result = (await response.json()) as {
         success?: boolean;
         message?: string;
       };
 
-      if (data.success) {
+      if (result.success) {
         setStatus("success");
         setErrorMessage("");
         setFallbackMailtoUrl("");
         form.reset();
       } else {
         setStatus("error");
-        setErrorMessage(
-          data.message ||
-            "Your message couldn't be delivered right now. Please retry or use one of the direct contact options below.",
-        );
+        setErrorMessage(result.message || copy.errorDeliveryFailed);
         setFallbackMailtoUrl(buildMailtoUrl(formData));
       }
     } catch {
       setStatus("error");
-      setErrorMessage(
-        "We couldn't reach the delivery service. Your message is still here — retry or use a direct option below.",
-      );
+      setErrorMessage(copy.errorNetwork);
       setFallbackMailtoUrl(buildMailtoUrl(formData));
     }
   };
@@ -199,7 +201,7 @@ export default function ContactSection() {
           {/* Left Column: Direct Channels & Verified Logistics */}
           <div className="flex flex-col justify-between">
             <div>
-              <SectionEyebrow>Start a conversation</SectionEyebrow>
+              <SectionEyebrow>{copy.eyebrow}</SectionEyebrow>
 
               <h2 className="mt-2 text-2xl font-bold tracking-tight text-text-base sm:mt-2.5 sm:text-4xl md:text-5xl">
                 {activeContact.headline}
@@ -214,21 +216,22 @@ export default function ContactSection() {
                 <div className="flex items-center gap-2.5">
                   <Clock size={15} className="shrink-0 text-accent" />
                   <span>
-                    Response time:{" "}
+                    {copy.responseTimeLabel}{" "}
                     <strong className="text-text-base font-semibold">
-                      within 24 hours
+                      {copy.responseTimeValue}
                     </strong>
                   </span>
                 </div>
 
                 <div className="flex items-center gap-2.5">
                   <MapPin size={15} className="shrink-0 text-accent" />
-                  <span>Cairo (UTC+2) · Remote worldwide</span>
+                  <span>{copy.locationLine}</span>
                 </div>
 
                 <div className="flex items-center gap-2.5">
                   <Phone size={15} className="shrink-0 text-accent" />
                   <a
+                    dir="ltr"
                     href={`tel:${phoneNumber}`}
                     className="transition-colors hover:text-text-base"
                   >
@@ -238,41 +241,68 @@ export default function ContactSection() {
               </div>
             </div>
 
-            {/* Direct Connect Actions: Copy Email, Call/WhatsApp, LinkedIn */}
+            {/* Direct Connect Actions: WhatsApp primary for Client/Curious, Copy Email primary for Recruiter */}
             <div className="mt-8 flex flex-col gap-2.5 sm:mt-10 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
-              {/* Primary Copy Email Button */}
-              <button
-                type="button"
-                onClick={copyEmail}
-                className="group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-xs font-semibold text-accent-contrast dark:shadow-[0_0_24px_rgba(217,184,255,0.25)] transition-opacity hover:opacity-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:w-auto sm:px-5 sm:py-3 sm:text-sm"
-              >
-                {isCopied ? <Check size={16} /> : <Copy size={16} />}
-                <span>{isCopied ? "Email Copied!" : "Copy Email Address"}</span>
-              </button>
+              {(() => {
+                const primaryCtaClass =
+                  "group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-xs font-semibold text-accent-contrast dark:shadow-[0_0_24px_rgba(217,184,255,0.25)] transition-opacity hover:opacity-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:w-auto sm:px-5 sm:py-3 sm:text-sm";
+                const secondaryCtaClass =
+                  "group inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-surface-elevated/70 px-4 py-2.5 text-xs font-medium text-text-base transition-colors hover:border-accent hover:text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:w-auto sm:px-5 sm:py-3 sm:text-sm";
 
-              {/* Phone Direct Dial Button */}
-              <a
-                href={`tel:${phoneNumber}`}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-surface-elevated/70 px-4 py-2.5 text-xs font-medium text-text-base transition-colors hover:border-accent hover:text-accent sm:w-auto sm:px-5 sm:py-3 sm:text-sm"
-              >
-                <Phone size={15} />
-                <span>Call Directly</span>
-              </a>
+                const copyEmailButton = (
+                  <button
+                    key="copy-email"
+                    type="button"
+                    onClick={copyEmail}
+                    className={isShowcase ? secondaryCtaClass : primaryCtaClass}
+                  >
+                    {isCopied ? <Check size={16} /> : <Copy size={16} />}
+                    <span>
+                      {isCopied ? copy.emailCopiedCta : copy.copyEmailCta}
+                    </span>
+                  </button>
+                );
 
-              {/* WhatsApp Direct Chat Button */}
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="group inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-surface-elevated/70 px-4 py-2.5 text-xs font-medium text-text-base transition-colors hover:border-accent hover:text-accent sm:w-auto sm:px-5 sm:py-3 sm:text-sm"
-              >
-                <WhatsAppIcon className="h-4 w-4 text-accent transition-transform duration-200" />
-                <span>WhatsApp</span>
-                <ArrowUpRight
-                  size={14}
-                  className="text-text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent"
-                />
-              </a>
+                const callButton = (
+                  <a
+                    key="call"
+                    href={`tel:${phoneNumber}`}
+                    className={secondaryCtaClass}
+                  >
+                    <Phone size={15} />
+                    <span>{copy.callDirectlyCta}</span>
+                  </a>
+                );
+
+                const whatsappButton = (
+                  <a
+                    key="whatsapp"
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={isShowcase ? primaryCtaClass : secondaryCtaClass}
+                  >
+                    <WhatsAppIcon
+                      className={`h-4 w-4 transition-transform duration-200 ${
+                        isShowcase ? "text-accent-contrast" : "text-accent"
+                      }`}
+                    />
+                    <span>{copy.whatsappCta}</span>
+                    <ArrowUpRight
+                      size={14}
+                      className={`transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 ${
+                        isShowcase
+                          ? "text-accent-contrast"
+                          : "text-text-muted group-hover:text-accent"
+                      }`}
+                    />
+                  </a>
+                );
+
+                return isShowcase
+                  ? [whatsappButton, copyEmailButton, callButton]
+                  : [copyEmailButton, callButton, whatsappButton];
+              })()}
             </div>
           </div>
 
@@ -298,12 +328,11 @@ export default function ContactSection() {
                   </div>
 
                   <h3 className="mt-4 text-xl font-bold tracking-tight text-text-base">
-                    Message Dispatched!
+                    {copy.successTitle}
                   </h3>
 
                   <p className="mt-2 max-w-sm text-xs leading-relaxed text-text-muted sm:text-sm">
-                    Thank you for reaching out. Your note has been delivered
-                    directly to my inbox and I will respond within 24 hours.
+                    {copy.successBody}
                   </p>
 
                   <button
@@ -311,7 +340,7 @@ export default function ContactSection() {
                     onClick={() => setStatus("idle")}
                     className="mt-6 rounded-xl border border-border bg-surface px-4 py-2 text-xs font-semibold text-text-base transition-colors hover:border-accent hover:text-accent cursor-pointer"
                   >
-                    Send Another Note
+                    {copy.sendAnotherCta}
                   </button>
                 </motion.div>
               ) : (
@@ -340,7 +369,7 @@ export default function ContactSection() {
                   {/* Intent Filter Chips */}
                   <div>
                     <span id="inquiry-topic" className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-text-muted sm:text-xs sm:tracking-[0.2em]">
-                      I&apos;m inquiring about
+                      {copy.inquiringAbout}
                     </span>
                     <div role="group" aria-labelledby="inquiry-topic" className="mt-2.5 flex flex-wrap gap-1.5 sm:mt-3 sm:gap-2">
                       {activeContact.intentTags.map((tag) => {
@@ -351,7 +380,11 @@ export default function ContactSection() {
                             type="button"
                             aria-pressed={isSelected}
                             onClick={() =>
-                              setSelection({ key: contactKey, intent: tag })
+                              setSelection({
+                                key: contactKey,
+                                language,
+                                intent: tag,
+                              })
                             }
                             className={`rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors sm:px-3.5 sm:py-1.5 sm:text-xs ${
                               isSelected
@@ -369,22 +402,22 @@ export default function ContactSection() {
                   {/* Name & Email Fields */}
                   <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
                     <label className="grid gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-text-muted sm:gap-2 sm:text-xs sm:tracking-[0.16em]">
-                      Your Name
+                      {copy.nameLabel}
                       <input
                         name="name"
                         required
-                        placeholder="Jane Doe"
+                        placeholder={copy.namePlaceholder}
                         className="w-full rounded-xl border border-border/80 bg-canvas/80 px-3.5 py-2.5 font-sans text-xs text-text-base placeholder:font-normal placeholder:tracking-normal placeholder:text-text-muted/40 outline-none transition-colors focus:border-accent focus:bg-canvas focus:ring-1 focus:ring-accent/40 sm:px-4 sm:py-3 sm:text-sm"
                       />
                     </label>
 
                     <label className="grid gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-text-muted sm:gap-2 sm:text-xs sm:tracking-[0.16em]">
-                      Your Email
+                      {copy.emailLabel}
                       <input
                         type="email"
                         name="email"
                         required
-                        placeholder="jane@company.com"
+                        placeholder={copy.emailPlaceholder}
                         className="w-full rounded-xl border border-border/80 bg-canvas/80 px-3.5 py-2.5 font-sans text-xs text-text-base placeholder:font-normal placeholder:tracking-normal placeholder:text-text-muted/40 outline-none transition-colors focus:border-accent focus:bg-canvas focus:ring-1 focus:ring-accent/40 sm:px-4 sm:py-3 sm:text-sm"
                       />
                     </label>
@@ -413,16 +446,21 @@ export default function ContactSection() {
                               className="shrink-0 text-accent"
                               aria-hidden="true"
                             />
-                            <strong className="font-mono font-semibold text-accent">
+                            <strong
+                              dir="ltr"
+                              className="font-mono font-semibold text-accent"
+                            >
                               {activeReferralCode}
                             </strong>
                             <span aria-hidden="true">·</span>
-                            <span>{referralDiscountPercent}% off</span>
+                            <span>
+                              {copy.referralOffLabel(referralDiscountPercent)}
+                            </span>
                           </span>
                           <button
                             type="button"
                             onClick={clearReferralCode}
-                            aria-label="Remove referral code"
+                            aria-label={copy.removeReferralAriaLabel}
                             className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-text-muted transition-colors hover:bg-surface-elevated hover:text-text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer"
                           >
                             <X size={13} aria-hidden="true" />
@@ -442,8 +480,8 @@ export default function ContactSection() {
                               }}
                               onKeyDown={handleReferralKeyDown}
                               maxLength={20}
-                              placeholder="Enter referral code"
-                              aria-label="Referral code"
+                              placeholder={copy.referralPlaceholder}
+                              aria-label={copy.referralAriaLabel}
                               className="min-w-0 flex-1 rounded-xl border border-border/80 bg-canvas/80 px-3 py-2 font-mono text-xs uppercase text-text-base placeholder:font-sans placeholder:normal-case placeholder:text-text-muted/50 outline-none transition-colors focus:border-accent focus:bg-canvas focus:ring-1 focus:ring-accent/40"
                             />
                             <button
@@ -451,7 +489,7 @@ export default function ContactSection() {
                               onClick={handleApplyReferral}
                               className="rounded-xl border border-accent/40 bg-accent/10 px-3 py-2 text-xs font-semibold text-accent transition-colors hover:border-accent hover:bg-accent hover:text-accent-contrast focus:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer"
                             >
-                              Apply
+                              {copy.applyReferralCta}
                             </button>
                             <button
                               type="button"
@@ -460,7 +498,7 @@ export default function ContactSection() {
                                 setReferralDraft("");
                                 setReferralInputError("");
                               }}
-                              aria-label="Close referral code input"
+                              aria-label={copy.closeReferralAriaLabel}
                               className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-border/80 bg-surface text-text-muted transition-colors hover:border-border hover:text-text-base cursor-pointer"
                             >
                               <X size={14} aria-hidden="true" />
@@ -479,7 +517,7 @@ export default function ContactSection() {
                           className="inline-flex items-center gap-1.5 text-[11px] font-medium text-text-muted transition-colors hover:text-accent focus:outline-none focus-visible:underline cursor-pointer"
                         >
                           <Tag size={12} aria-hidden="true" />
-                          <span>Have a referral code?</span>
+                          <span>{copy.haveReferralCta}</span>
                         </button>
                       )}
                     </div>
@@ -499,7 +537,7 @@ export default function ContactSection() {
                         />
                         <div className="flex-1">
                           <p className="font-semibold text-text-base">
-                            Couldn&apos;t send message
+                            {copy.errorHeading}
                           </p>
                           <p className="mt-1 leading-relaxed text-text-muted">
                             {errorMessage}
@@ -511,7 +549,7 @@ export default function ContactSection() {
                               className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-[11px] font-semibold text-text-base transition-colors hover:border-accent hover:text-accent cursor-pointer"
                             >
                               <RotateCcw size={12} aria-hidden="true" />
-                              <span>Retry</span>
+                              <span>{copy.retryCta}</span>
                             </button>
                             <button
                               type="button"
@@ -524,7 +562,9 @@ export default function ContactSection() {
                                 <Copy size={12} aria-hidden="true" />
                               )}
                               <span>
-                                {isCopied ? "Email Copied!" : "Copy Email"}
+                                {isCopied
+                                  ? copy.emailCopiedCta
+                                  : copy.copyEmailShort}
                               </span>
                             </button>
                             <a
@@ -534,7 +574,7 @@ export default function ContactSection() {
                               className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-[11px] font-medium text-text-base transition-colors hover:border-accent hover:text-accent"
                             >
                               <WhatsAppIcon className="h-3 w-3 text-accent" />
-                              <span>WhatsApp</span>
+                              <span>{copy.whatsappCta}</span>
                             </a>
                             {fallbackMailtoUrl && (
                               <a
@@ -542,7 +582,7 @@ export default function ContactSection() {
                                 className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-[11px] font-medium text-text-base transition-colors hover:border-accent hover:text-accent"
                               >
                                 <Mail size={12} aria-hidden="true" />
-                                <span>Open Email Client</span>
+                                <span>{copy.openEmailClientCta}</span>
                               </a>
                             )}
                           </div>
@@ -560,21 +600,21 @@ export default function ContactSection() {
                     {status === "submitting" ? (
                       <>
                         <Loader2 size={15} className="animate-spin" />
-                        <span>Sending message...</span>
+                        <span>{copy.sendingCta}</span>
                       </>
                     ) : (
                       <>
-                        <span>Send Message</span>
+                        <span>{copy.sendMessageCta}</span>
                         <Send
                           size={14}
-                          className="transition-transform group-hover:translate-x-1 sm:size-[15px]"
+                          className="transition-transform group-hover:translate-x-1 rtl:scale-x-[-1] rtl:group-hover:-translate-x-1 sm:size-[15px]"
                         />
                       </>
                     )}
                   </button>
 
                   <p className="text-center text-[10px] text-text-muted sm:text-[11px]">
-                    Direct inbox dispatch. No spam, immediate confirmation.
+                    {copy.dispatchNote}
                   </p>
                 </form>
               )}

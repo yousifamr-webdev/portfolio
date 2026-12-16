@@ -6,7 +6,9 @@ import {
   Server,
   Terminal,
 } from "lucide-react";
-import { portfolioData } from "../../data/portfolioData";
+import { useLanguage } from "../../context/LanguageContext";
+import { getPortfolioData } from "../../data/portfolioData";
+import { getHomepageUiCopy } from "../../data/uiCopy";
 import { SectionEyebrow } from "../ui/SectionEyebrow";
 
 const iconMap: Record<string, typeof Code2> = {
@@ -25,6 +27,9 @@ const bentoSpanClasses = [
 ];
 
 export default function TechStackBento() {
+  const { language } = useLanguage();
+  const data = getPortfolioData(language);
+  const copy = getHomepageUiCopy(language).techStack;
   const shouldReduceMotion = Boolean(useReducedMotion());
 
   return (
@@ -42,21 +47,20 @@ export default function TechStackBento() {
 
       {/* Header */}
       <div className="relative z-10 flex flex-col items-start">
-        <SectionEyebrow>Toolkit &amp; Architecture</SectionEyebrow>
+        <SectionEyebrow>{copy.eyebrow}</SectionEyebrow>
 
         <h2 className="mt-2 text-2xl font-bold tracking-tight text-text-base sm:mt-2.5 sm:text-4xl md:text-5xl">
-          A stack that stays useful.
+          {copy.heading}
         </h2>
 
         <p className="mt-3 max-w-xl text-sm leading-relaxed text-text-muted sm:mt-4 sm:text-base">
-          Modern technologies selected for type safety, maintainable
-          architecture, and fast execution across the full lifecycle.
+          {copy.subtitle}
         </p>
       </div>
 
       {/* Bento Grid */}
       <div className="relative z-10 mt-10 grid grid-cols-1 gap-4 sm:mt-12 sm:gap-5 md:grid-cols-2 lg:grid-cols-12">
-        {portfolioData.skillCategories.map((category, index) => {
+        {data.skillCategories.map((category, index) => {
           const Icon = iconMap[category.name] || Layers;
           const spanClass = bentoSpanClasses[index % bentoSpanClasses.length];
 
@@ -89,7 +93,7 @@ export default function TechStackBento() {
 
                 {/* Category title & description */}
                 <h3 className="mt-5 text-lg font-bold tracking-tight text-text-base sm:mt-6 sm:text-xl md:text-2xl">
-                  {category.name}
+                  {copy.categoryLabels[category.name]}
                 </h3>
                 <p className="mt-1.5 text-xs leading-relaxed text-text-muted sm:mt-2 sm:text-sm">
                   {category.description}
