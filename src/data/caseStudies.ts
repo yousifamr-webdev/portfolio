@@ -265,7 +265,7 @@ const caseStudies: CaseStudy[] = [
         eyebrow: "Modular NestJS API",
         title: "An 11-module NestJS backend built for the same commerce domain",
         body: [
-          "Alongside the Next.js storefront, I built a standalone NestJS 11 and MongoDB API (E-Commerce-NestJS-) modeling the complete backend domain: authentication, users, categories, subcategories, brands, products, carts, coupons, orders, wishlists, and saved addresses.",
+          "Alongside the Next.js storefront, I built a standalone NestJS 11 and MongoDB API (nestjs-ecommerce-api) modeling the complete backend domain: authentication, users, categories, subcategories, brands, products, carts, coupons, orders, wishlists, and saved addresses.",
           "Each domain owns its own NestJS module, controller, service, and typed DTOs, backed by Mongoose schemas and a shared repository abstraction so query patterns stay uniform across endpoints.",
         ],
         stats: [
@@ -319,7 +319,7 @@ const caseStudies: CaseStudy[] = [
         title: "Why the live demo and NestJS API stay decoupled today",
         body: [
           "In a live portfolio, reliability matters: recruiters and clients click demo links at any hour and expect real catalog items, instant login, and working checkout flows without cold-starting a paid database or empty seed environment.",
-          "To balance always-on browsing with full-stack proof, the deployed Grabit storefront (grabit-marketplace) currently runs against a hosted public e-commerce sandbox API, while the linked E-Commerce-NestJS- repository houses the complete NestJS, MongoDB, Redis, Stripe, and AWS S3 backend I built for the same domain.",
+          "To balance always-on browsing with full-stack proof, the deployed Grabit storefront (grabit-marketplace) currently runs against a hosted public e-commerce sandbox API, while the linked nestjs-ecommerce-api repository houses the complete NestJS, MongoDB, Redis, Stripe, and AWS S3 backend I built for the same domain.",
         ],
         decisions: [
           {
@@ -580,7 +580,7 @@ const arabicCaseStudies: CaseStudy[] = [
         eyebrow: "NestJS API مقسم لوحدات",
         title: "Backend من 11 وحدة بـ NestJS مبني لنفس مجال التجارة الإلكترونية",
         body: [
-          "بالتوازي مع واجهة Next.js، بنيت API مستقل بـ NestJS 11 و MongoDB (E-Commerce-NestJS-) بيمثل مجال التجارة الإلكترونية بالكامل: المصادقة، المستخدمين، الأقسام الرئيسية والفرعية، البراندات، المنتجات، السلة، الكوبونات، الطلبات، المفضلة، والعناوين المحفوظة.",
+          "بالتوازي مع واجهة Next.js، بنيت API مستقل بـ NestJS 11 و MongoDB (nestjs-ecommerce-api) بيمثل مجال التجارة الإلكترونية بالكامل: المصادقة، المستخدمين، الأقسام الرئيسية والفرعية، البراندات، المنتجات، السلة، الكوبونات، الطلبات، المفضلة، والعناوين المحفوظة.",
           "كل مجال ليه Module و Controller و Service و DTOs خاصة بيه، مع Mongoose Schemas وطبقة Repository موحدة عشان أسلوب الاستعلامات يفضل منظم عبر كل الـ Endpoints.",
         ],
         stats: [
@@ -636,7 +636,7 @@ const arabicCaseStudies: CaseStudy[] = [
         title: "ليه الديمو اللايف والـ NestJS API مفصولين حالياً",
         body: [
           "في البورتفوليو اللايف، الاعتمادية أهم حاجة: مسؤولي التوظيف والعملاء بيفتحوا الديمو في أي وقت وبيتوقعوا منتجات جاهزة وتسجيل دخول شغال وتجربة شراء كاملة من غير انتظار قاعدة بيانات مدفوعة أو بيئة فاضية.",
-          "عشان نوازن بين ديمو شغال طول الوقت وإثبات خبرة الـ Full-Stack، واجهة Grabit المنشورة (grabit-marketplace) بتشتغل حالياً على Sandbox API متاح للعامة، بينما مستودع E-Commerce-NestJS- المرتبط بيضم الـ Backend الكامل بـ NestJS و MongoDB و Redis و Stripe و AWS S3 اللي بنيته لنفس المشروع.",
+          "عشان نوازن بين ديمو شغال طول الوقت وإثبات خبرة الـ Full-Stack، واجهة Grabit المنشورة (grabit-marketplace) بتشتغل حالياً على Sandbox API متاح للعامة، بينما مستودع nestjs-ecommerce-api المرتبط بيضم الـ Backend الكامل بـ NestJS و MongoDB و Redis و Stripe و AWS S3 اللي بنيته لنفس المشروع.",
         ],
         decisions: [
           {

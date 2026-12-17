@@ -218,7 +218,7 @@ export const portfolioData: PortfolioData = {
         "/projects/grabit/orders.avif",
       ],
       liveUrl: "https://grabit-marketplace.vercel.app",
-      githubUrl: "https://github.com/yousifamr-webdev/E-Commerce-NestJS-",
+      githubUrl: "https://github.com/yousifamr-webdev/nestjs-ecommerce-api",
     },
     {
       id: "forthmark-laravel",
@@ -310,7 +310,7 @@ export const portfolioData: PortfolioData = {
       ],
       image: "",
       imageLabel: "Social App feed and post details preview",
-      githubUrl: "https://github.com/yousifamr-webdev/Social_App_BE",
+      githubUrl: "https://github.com/yousifamr-webdev/social-platform-api",
     },
     {
       id: "sara7a-app",
@@ -329,7 +329,7 @@ export const portfolioData: PortfolioData = {
       ],
       image: "",
       imageLabel: "Sara7a App auth and messaging flow preview",
-      githubUrl: "https://github.com/yousifamr-webdev/Sara7a-App",
+      githubUrl: "https://github.com/yousifamr-webdev/saraha-api",
     },
    
   ],
