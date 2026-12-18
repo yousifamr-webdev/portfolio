@@ -17,7 +17,7 @@ This technical stack was originally selected and configured by AI during early d
 - **UI Runtime**: React `19.3.0` + `react-dom` `19.3.0`
 - **Build Tool**: Vite `8.2.2` with `@vitejs/plugin-react` and client-only Rolldown vendor chunk splitting (`vendor-react`, `vendor-motion` in `vite.config.js`, added by `TA019`).
 - **Routing**: `react-router-dom` `7.18.5` (`BrowserRouter` on client, `StaticRouter` during prerender)
-- **Hosting**: Vercel (`vercel.json` with `trailingSlash: false` and SPA fallback rewrite `/(.*) -> /index.html`)
+- **Hosting**: Vercel (`vercel.json` with `trailingSlash: false`, `/api/*` Vercel Functions pass-through, and SPA fallback rewrite `/((?!api/).*) -> /index.html`)
 - **Custom Build-Time Prerendering**:
   - `npm run build` executes:
     1. `npm run typecheck` (`tsc --noEmit` against the strict root `tsconfig.json`; fails the build on any type error)

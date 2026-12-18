@@ -1,13 +1,13 @@
 # System Architecture
 
-- **Last Updated**: 2026-12-15
+- **Last Updated**: 2026-12-18
 - **Related TDRs**: [T001](../TDRs/T001-frontend-stack-and-static-prerendering.md), [T002](../TDRs/T002-styling-and-design-tokens-architecture.md), [T003](../TDRs/T003-static-typed-data-layer-and-client-state.md), [T004](../TDRs/T004-contact-form-delivery-web3forms.md), [T005](../TDRs/T005-seo-geo-and-analytics-architecture.md)
 
 ---
 
 ## 1. High-Level Overview
 
-The portfolio is a **static, build-time prerendered React 19 Single-Page Application** hosted on Vercel. There is no custom backend server or database; content is served from typed static TypeScript modules, client state lives in React Context + browser storage, and contact form messages are dispatched client-side to Web3Forms.
+The portfolio is a **static, build-time prerendered React 19 Single-Page Application** hosted on Vercel with a single stateless Vercel Serverless Function (`/api/validate-referral`). There is no database; content is served from typed static TypeScript modules, client state lives in React Context + browser storage, and contact form messages are dispatched client-side to Web3Forms.
 
 ```mermaid
 flowchart TD
@@ -19,9 +19,10 @@ flowchart TD
         TC --> V1 --> V2 --> PR
     end
 
-    subgraph Hosting["Vercel Static Hosting"]
+    subgraph Hosting["Vercel Hosting"]
         HTML["Prerendered HTML + Static Assets (dist/)"]
-        RW["vercel.json SPA Rewrite /(.*) -> /index.html"]
+        API["Serverless Function /api/validate-referral"]
+        RW["vercel.json SPA Rewrite /((?!api/).*) -> /index.html"]
     end
 
     subgraph Runtime["Browser Runtime (src/main.tsx)"]
@@ -52,7 +53,9 @@ flowchart TD
 ```text
 ├── .agents/skills/                  # Workspace AI agent skills (plan-task, groom-task, implement-task, commit-push)
 ├── AGENTS.md                        # Mandatory AI agent governance rules
-├── .env.example                     # Public client env var template (VITE_WEB3FORMS_ACCESS_KEY, VITE_SITE_URL)
+├── .env.example                     # Env var template (VITE_WEB3FORMS_ACCESS_KEY, VITE_SITE_URL, server-only REFERRAL_CODES_JSON)
+├── api/
+│   └── validate-referral.ts         # Stateless Vercel Serverless Function validating referral codes (P008, TA044)
 ├── docs/                            # PRDs, TDRs, Engineering, Design System & Tasks (TAXXX)
 ├── index.html                       # HTML shell, favicon, base OG metadata (route SEO & JSON-LD injected at build time)
 ├── vercel.json                      # Trailing slash config + SPA fallback rewrite
@@ -76,8 +79,7 @@ flowchart TD
     │   ├── uiCopy.ts                # Bilingual EN/AR UI chrome copy for Homepage, Intro, Nav & Footer
     │   ├── portfolioData.ts         # Primary typed content source (bilingual EN/AR via getPortfolioData)
     │   ├── caseStudies.ts           # Case study articles (portfolio & grabit slugs grounded in confirmed docs/repos)
-    │   ├── navigation.ts            # Persona-aware navbar/footer links
-    │   └── referrals.ts             # Static map of active client referral codes & discount % (P008)
+    │   └── navigation.ts            # Persona-aware navbar/footer links
     ├── pages/
     │   ├── PortfolioHome.tsx        # Main portfolio page (Hero + 4 sections)
     │   ├── LinksPage.tsx            # Standalone /links promo reel & bio page
@@ -87,13 +89,13 @@ flowchart TD
     │   ├── intro/IntroOverlay.tsx   # Fullscreen theatrical persona gate
     │   ├── navigation/Navbar.tsx    # Sticky nav, scroll-spy, persona switcher, theme toggle
     │   ├── hero/                    # ClientHero.tsx (VIEW_SHOWCASE), RecruiterHero.tsx (VIEW_TECHNICAL)
-    │   ├── sections/                # ProjectsSection, ExperienceTimeline, TechStackBento, ContactSection
+    │   ├── sections/                # ProjectsSection, ClientServicesSection, ClientProcessSection, ExperienceTimeline, TechStackBento, ContactSection
     │   ├── footer/Footer.tsx        # Multi-column footer + colophon + copy email
     │   ├── ui/                      # Logo, WatermarkMonogram, DepthSeparator, HamburgerButton, LanguageToggle, ProjectGalleryModal, ReferralBanner, SectionEyebrow, SocialIcons
     │   └── ScrollToTop.tsx          # Route change scroll reset
     └── utils/
         ├── motion.ts                # Shared Framer Motion spring transition
-        ├── referral.ts              # Referral code sanitization, 30d localStorage & WhatsApp helper
+        ├── referral.ts              # Referral format sanitization, /api/validate-referral remote check, 30d localStorage & WhatsApp helper
         ├── routes.ts                # Bilingual /ar route prefix & path-matching helpers
         ├── scroll.ts                # Navbar-offset smooth scrolling helper
         └── seo.ts                   # Build-time + client-side SEO meta & JSON-LD manager
@@ -127,13 +129,16 @@ Managed inside `SiteShell` (`src/App.tsx`):
    - Persisted in `sessionStorage["user_persona"]`.
    - `IntroOverlay` separately stores `sessionStorage["has_seen_theatrical_intro"]`.
 4. **Client Referral State (`ReferralContext`)**:
-   - Captures and sanitizes `?ref=<CODE>` (`2–20` alphanumeric/`-`/`_` chars, uppercased) on any route, strips `?ref=` from the URL bar, and persists `{ code, savedAt }` in `localStorage["portfolio-referral"]` with a 30-day TTL.
+   - Captures `?ref=<CODE>` (`2–20` alphanumeric/`-`/`_` chars, uppercased) on any route, strips `?ref=` from the URL bar, validates asynchronously via `/api/validate-referral`, and persists `{ code, discount, savedAt }` in `localStorage["portfolio-referral"]` with a 30-day TTL.
    - Tracks top-banner dismissal in `sessionStorage["portfolio-referral-banner-dismissed"]` without clearing the stored code.
    - Landing on `/` with a valid `?ref=` auto-selects `"client"` persona (`VIEW_SHOWCASE`), bypassing `IntroOverlay`.
 5. **Hero-to-Project Jump (`CustomEvent`)**:
    - `ClientHero` dispatches `window.dispatchEvent(new CustomEvent("focus-project", { detail: { projectId } }))`.
    - `ProjectsSection` listens, resets filter to `"All"` if needed, scrolls to `#project-<id>`, and triggers a 750ms wiggle highlight when intersecting.
-6. **Cross-Route Section Scrolling (`location.state`)**:
+6. **Service-to-Contact Intent (`CustomEvent`)**:
+   - `ClientServicesSection` dispatches `window.dispatchEvent(new CustomEvent("select-contact-intent", { detail: { intent } }))` and smooth-scrolls to `#contact`.
+   - `ContactSection` listens and pre-selects the matching intent chip.
+7. **Cross-Route Section Scrolling (`location.state`)**:
    - Navigating from `/case-study/:slug` back to a homepage section passes `navigate("/", { state: { scrollTo: "#projects" } })`, consumed by `PortfolioHome` on mount.
 
 ---

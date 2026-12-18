@@ -28,9 +28,10 @@ Offering a dual-view experience is a signature differentiator that gives each au
    - Both heroes must remain concise so visitors immediately transition into viewing projects.
 4. **Navbar Persona Switcher**:
    - Visitors can see their active mode (`Recruiter`, `Client`, `Curious`) and switch views at any time from the Navbar (desktop pill and mobile drawer). When `persona === null` on direct sub-route visits, display the neutral fallback label `"Switch View"`.
-5. **Confirmed Expansion Scope (Cleanup/Future Phase)**:
-   - Extend persona-aware copy and defaults to `ContactSection` (client-friendly headline/subcopy + tailored intent chips & default selection vs recruiter defaults) and `ProjectsSection` (optional custom technical description in `VIEW_TECHNICAL` that falls back to the client description whenever omitted; section eyebrow `"Selected Work"` and heading `"Projects with a point of view."` stay shared across both views).
-   - Keep `ExperienceTimeline` and `TechStackBento` shared across views.
+5. **Full-Page Persona Separation (Updated)**:
+   - `ContactSection` adapts headline/subcopy, WhatsApp vs Copy Email primary CTA, intent chips, and default selection between `VIEW_SHOWCASE` and `VIEW_TECHNICAL`.
+   - `ProjectsSection` adapts project visibility, card metadata, action links, and filters between `VIEW_SHOWCASE` (client-friendly build-platform badges, visual client projects only, no GitHub/raw stack pills) and `VIEW_TECHNICAL` (all projects including backend-only and `Personal Portfolio`, technical stack pills, `All / Full-Stack / Backend / Frontend` filters, and GitHub source links) per [P004](./P004-projects-showcase-and-interactive-gallery.md).
+   - Scope `ExperienceTimeline` and `TechStackBento` strictly to `VIEW_TECHNICAL` (Recruiter view). In `VIEW_SHOWCASE` (Client / Curious view), replace them with a concise, price-free 6-service **Services** (`#services`) grid in both EN and AR (with per-card quote CTAs that smooth-scroll to `#contact` and pre-select the matching intent — keeping pricing off public cards to protect international, Gulf, and high-budget client negotiations) and a 4-step **How We Work** (`#process`) section weaving in fixed scope, 2 revision rounds, live preview, full client ownership, 30-day bug support, and a subtle milestone/add-ons footnote (updating `showcaseLinks` in `src/data/navigation.ts` to match).
    - Keep `client` and `curious` identical in `VIEW_SHOWCASE` (differing only in the Navbar active mode label).
 6. **No URL Query-Param View Overrides**:
    - Do **not** add `?view=recruiter|client` query parameters; visitors should experience the portfolio through the standard Intro flow (or via `/links` for social media client traffic).
@@ -39,13 +40,15 @@ Offering a dual-view experience is a signature differentiator that gives each au
 
 ## 3. Current Implementation & Observed Drift
 
-- **Implemented in**: `src/context/PersonaContext.tsx`, `src/pages/PortfolioHome.tsx`, `src/components/hero/ClientHero.tsx`, `src/components/hero/RecruiterHero.tsx`, `src/components/sections/ProjectsSection.tsx`, `src/components/sections/ContactSection.tsx`, `src/data/navigation.ts`.
+- **Implemented in**: `src/context/PersonaContext.tsx`, `src/pages/PortfolioHome.tsx`, `src/components/hero/ClientHero.tsx`, `src/components/hero/RecruiterHero.tsx`, `src/components/sections/ProjectsSection.tsx`, `src/components/sections/ClientServicesSection.tsx`, `src/components/sections/ClientProcessSection.tsx`, `src/components/sections/ContactSection.tsx`, `src/data/navigation.ts`.
 - **Observed drift (do not edit yet)**:
   - ~~`portfolioData.ts` defines `showcase.title` and `showcase.description` with technical language (*"Architecting Scalable Backend Systems..."*), which `ClientHero.tsx` ignores in favor of hardcoded client-friendly copy.~~ — **Resolved by `TA003`**.
   - ~~`portfolioData.ts` defines `recruiter.metrics[]`, which is currently unused in `RecruiterHero.tsx`.~~ — **Resolved by `TA003`**.
   - ~~`ProjectsSection.tsx` ignores persona view for project descriptions.~~ — **Resolved by `TA006`**: `Project.technicalImpact` is now supported in `VIEW_TECHNICAL` with automatic fallback to `project.impact` when omitted, while keeping the section eyebrow and heading shared.
   - ~~`ContactSection.tsx` currently uses recruiter-oriented copy and defaults to `"Full-Time Role"` regardless of persona.~~ — **Resolved by `TA007`**.
   - When `persona === null` (e.g., SSR/prerender or direct load before selection), `PortfolioHome` defaults to `<RecruiterHero />` because `view !== "VIEW_SHOWCASE"`.
+  - ~~`ProjectsSection` shows all projects, dev filters, raw stack pills, and GitHub links in `VIEW_SHOWCASE`.~~ — **Resolved by `TA047`**.
+  - ~~`ExperienceTimeline` and `TechStackBento` are still rendered in `VIEW_SHOWCASE`, and client **Services** and **How We Work** sections do not exist yet.~~ — **Resolved by `TA048`**.
 
 ---
 

@@ -19,8 +19,8 @@ As a personal portfolio with low update frequency and zero multi-user write work
    - `src/data/uiCopy.ts` — Bilingual English & Egyptian Arabic UI chrome copy for Homepage, Intro, Navbar, ReferralBanner, Gallery Modal, Contact, Footer, `/links`, and `/case-study/:slug`.
    - `src/data/caseStudies.ts` — Structured bilingual (`en` & `ar`) case study documents keyed by slug (`getCaseStudy(slug, language?)`, `getAllCaseStudies(language?)`, `getCaseStudySlugs()`). Currently contains `portfolio` (`TA016`) and `grabit` (`TA017`) in both English and Egyptian Arabic (`TA037`).
    - `src/data/navigation.ts` — Persona-dependent navigation link arrays (`recruiterLinks` vs `showcaseLinks`).
-   - `src/data/referrals.ts` — Static typed map of active client referral codes to discount percentages (`REFERRAL_DISCOUNTS`, e.g. 10% standard / 20% for `VIP20`).
    - `src/data/i18n.ts` — Shared localization type (`Localized<T>`) and resolver (`pickLocalized`) for bilingual English/Arabic static data (`P009`).
+   - `api/validate-referral.ts` — Stateless Vercel Serverless Function validating referral codes against server-only `REFERRAL_CODES_JSON` (`P008`, `TA044`).
 2. **Client State Contexts (`src/context/`)**:
    - `LanguageContext.tsx`:
      - Holds `language: "en" | "ar"`, `dir: "ltr" | "rtl"`, `isArabic`, `setLanguage`, and `toggleLanguage`.
@@ -31,7 +31,7 @@ As a personal portfolio with low update frequency and zero multi-user write work
    - `ThemeContext.tsx`:
      - Holds `theme: "dark" | "light"`, persisted in `localStorage` (`portfolio-theme`).
    - `ReferralContext.tsx`:
-     - Captures and sanitizes `?ref=<CODE>` across routes, strips `?ref=` from the URL bar, persists `{ code, savedAt }` in `localStorage` (`portfolio-referral`, 30-day TTL), and tracks banner dismissal in `sessionStorage` (`portfolio-referral-banner-dismissed`).
+     - Captures `?ref=<CODE>` across routes, strips `?ref=` from the URL bar, validates asynchronously via `/api/validate-referral`, persists `{ code, discount, savedAt }` in `localStorage` (`portfolio-referral`, 30-day TTL), and tracks banner dismissal in `sessionStorage` (`portfolio-referral-banner-dismissed`).
 3. **Cross-Component Events**:
    - `ClientHero.tsx` dispatches `window.dispatchEvent(new CustomEvent("focus-project", { detail: { projectId } }))`, listened to by `ProjectsSection.tsx`.
 
@@ -54,8 +54,9 @@ As a personal portfolio with low update frequency and zero multi-user write work
    - Move all editable copy — hero headlines/descriptions, persona-specific contact copy and intent chips, `/links` tagline, and availability status — into `src/data/portfolioData.ts` so UI components remain purely presentational and content never drifts across files.
 2. **Static TypeScript Data Without a Database**:
    - Continue using static typed TypeScript modules under `src/data/` with no CMS or database for the foreseeable future. If a database is ever added later, document its engine and ERD in `docs/engineering/database.md` first.
-3. **Client-Only Referral State & Discount Map (`P008`)**:
-   - Manage referral state via `ReferralContext` (`src/context/ReferralContext.tsx`), static discount map `src/data/referrals.ts` (`REFERRAL_DISCOUNTS`), and helpers (`src/utils/referral.ts`), persisting `{ code, savedAt }` in `localStorage` (`portfolio-referral`) with a 30-day TTL and tracking top-banner dismissal in `sessionStorage` (`portfolio-referral-banner-dismissed`). Unknown codes not in `REFERRAL_DISCOUNTS` are rejected client-side without a backend.
+3. **Referral State & Serverless Validation (`P008`, `TA044`)**:
+   - Manage client referral state via `ReferralContext` (`src/context/ReferralContext.tsx`) and helpers (`src/utils/referral.ts`), persisting `{ code, discount, savedAt }` in `localStorage` (`portfolio-referral`) with a 30-day TTL and tracking top-banner dismissal in `sessionStorage` (`portfolio-referral-banner-dismissed`).
+   - Validate referral codes and resolve discount percentages server-side via a stateless Vercel Serverless Function (`api/validate-referral.ts`) reading a server-only environment variable (`REFERRAL_CODES_JSON`) so plaintext codes (`VIP20` and friend codes) never ship in the client JS bundle or appear in DevTools (superseding the static client map `src/data/referrals.ts` from `TA026`/`TA031`).
 
 ---
 

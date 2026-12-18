@@ -25,9 +25,9 @@ Standard UI/UX heuristics advise against placing an extra gate or splash screen 
 3. **Zero-Pressure Highlighted Default ("Just curious")**:
    - Visually highlight `Just curious` as the primary accented pill button so visitors feel zero pressure or hesitation.
    - Validated in informal testing with friends: all chose `Just curious` effortlessly.
-4. **Subtle Power-User Escape Hatch ("Skip →")**:
+4. **Subtle Escape Hatch ("Skip →")**:
    - Place a low-emphasis `Skip →` button in the top-right corner.
-   - Because detail-oriented or technical visitors are the ones most likely to notice and click it, `Skip →` routes directly to the `recruiter` (`VIEW_TECHNICAL`) view.
+   - `Skip →` routes directly to `curious` (`VIEW_SHOWCASE`) so impatient prospective clients or casual visitors land in the client-facing Showcase view rather than the technical resume, while Recruiters explicitly select the `Recruiter` option.
 5. **Bypass on Direct Sub-Routes & Referral Links**:
    - Direct navigation to `/links` or `/case-study/:slug` bypasses the intro overlay (`showIntro = !isIntroComplete && !isCaseStudy && !isLinks`).
    - Landing on `/` with a valid `?ref=<CODE>` referral link bypasses the intro overlay and automatically selects `persona = "client"` (`VIEW_SHOWCASE`) per [P008](./P008-client-referral-system.md).
@@ -48,6 +48,7 @@ Standard UI/UX heuristics advise against placing an extra gate or splash screen 
   - Reopening the intro from the Navbar (`Mode: <Persona>`) skips the 1.5s theatrical delay (`isReopening = true`) and shows choices immediately.
   - Shared-element Framer Motion transition (`layoutId="brand-monogram"`) morphs the `YA` monogram from the intro into the Navbar.
   - Background page is marked `inert={showIntro}` and body scroll is locked while the overlay is open.
+  - `Skip →` routes to `curious` (`VIEW_SHOWCASE`) per `TA046`.
 
 ---
 
