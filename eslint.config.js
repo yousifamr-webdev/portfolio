@@ -80,4 +80,10 @@ export default defineConfig([
       ],
     },
   },
+  {
+    files: ['api/**/*.ts', 'vite.config.js'],
+    languageOptions: {
+      globals: globals.node,
+    },
+  },
 ])

@@ -1,5 +1,4 @@
 import type { Language } from "../context/LanguageContext";
-import { REFERRAL_DISCOUNTS } from "../data/referrals";
 
 export const REFERRAL_STORAGE_KEY = "portfolio-referral";
 export const REFERRAL_DISMISSED_KEY = "portfolio-referral-banner-dismissed";
@@ -7,39 +6,89 @@ export const REFERRAL_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
 const REFERRAL_CODE_PATTERN = /^[A-Z0-9_-]{2,20}$/;
 
-const VALID_REFERRAL_DISCOUNT_MAP = new Map<string, number>(
-  Object.entries(REFERRAL_DISCOUNTS)
-    .map(([code, discount]) => [code.trim().toUpperCase(), discount] as const)
-    .filter(
-      ([code, discount]) =>
-        REFERRAL_CODE_PATTERN.test(code) &&
-        Number.isFinite(discount) &&
-        discount > 0 &&
-        discount <= 100,
-    ),
-);
-
-interface StoredReferral {
+export interface StoredReferral {
   code: string;
+  discount: number;
   savedAt: number;
 }
 
-export function sanitizeReferralCode(raw: string | null | undefined): string | null {
+export type ReferralValidationOutcome =
+  | { status: "valid"; code: string; discount: number }
+  | { status: "invalid" }
+  | { status: "error" };
+
+function isValidDiscount(discount: unknown): discount is number {
+  return (
+    typeof discount === "number" &&
+    Number.isFinite(discount) &&
+    discount > 0 &&
+    discount <= 100
+  );
+}
+
+export function sanitizeReferralCodeFormat(
+  raw: string | null | undefined,
+): string | null {
   if (!raw) return null;
   const normalized = raw.trim().toUpperCase();
-  if (!REFERRAL_CODE_PATTERN.test(normalized)) return null;
-  return VALID_REFERRAL_DISCOUNT_MAP.has(normalized) ? normalized : null;
+  return REFERRAL_CODE_PATTERN.test(normalized) ? normalized : null;
 }
 
-export function getReferralDiscountPercent(
-  code: string | null | undefined,
-): number | null {
-  const sanitized = sanitizeReferralCode(code);
-  if (!sanitized) return null;
-  return VALID_REFERRAL_DISCOUNT_MAP.get(sanitized) ?? null;
+export async function validateReferralCodeRemote(
+  rawCode: string,
+  signal?: AbortSignal,
+): Promise<ReferralValidationOutcome> {
+  const formatted = sanitizeReferralCodeFormat(rawCode);
+  if (!formatted) return { status: "invalid" };
+
+  try {
+    const response = await fetch(
+      `/api/validate-referral?code=${encodeURIComponent(formatted)}`,
+      {
+        method: "GET",
+        headers: { Accept: "application/json" },
+        cache: "no-store",
+        signal,
+      },
+    );
+
+    if (!response.ok) {
+      return { status: "error" };
+    }
+
+    const data = (await response.json()) as {
+      valid?: unknown;
+      code?: unknown;
+      discount?: unknown;
+    } | null;
+
+    if (
+      data?.valid === true &&
+      typeof data.code === "string" &&
+      isValidDiscount(data.discount)
+    ) {
+      const sanitizedCode = sanitizeReferralCodeFormat(data.code);
+      if (sanitizedCode) {
+        return { status: "valid", code: sanitizedCode, discount: data.discount };
+      }
+    }
+
+    if (data?.valid === false) {
+      return { status: "invalid" };
+    }
+
+    return { status: "error" };
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") {
+      return { status: "error" };
+    }
+    return { status: "error" };
+  }
 }
 
-export function readStoredReferral(now: number = Date.now()): string | null {
+export function readStoredReferral(
+  now: number = Date.now(),
+): { code: string; discount: number } | null {
   if (typeof window === "undefined") return null;
 
   try {
@@ -50,6 +99,7 @@ export function readStoredReferral(now: number = Date.now()): string | null {
     if (
       !parsed ||
       typeof parsed.code !== "string" ||
+      !isValidDiscount(parsed.discount) ||
       typeof parsed.savedAt !== "number" ||
       !Number.isFinite(parsed.savedAt)
     ) {
@@ -62,13 +112,13 @@ export function readStoredReferral(now: number = Date.now()): string | null {
       return null;
     }
 
-    const sanitized = sanitizeReferralCode(parsed.code);
+    const sanitized = sanitizeReferralCodeFormat(parsed.code);
     if (!sanitized) {
       window.localStorage.removeItem(REFERRAL_STORAGE_KEY);
       return null;
     }
 
-    return sanitized;
+    return { code: sanitized, discount: parsed.discount };
   } catch {
     return null;
   }
@@ -76,21 +126,26 @@ export function readStoredReferral(now: number = Date.now()): string | null {
 
 export function writeStoredReferral(
   code: string,
+  discount: number,
   now: number = Date.now(),
-): string | null {
-  const sanitized = sanitizeReferralCode(code);
-  if (!sanitized) return null;
+): { code: string; discount: number } | null {
+  const sanitized = sanitizeReferralCodeFormat(code);
+  if (!sanitized || !isValidDiscount(discount)) return null;
 
   if (typeof window !== "undefined") {
     try {
-      const payload: StoredReferral = { code: sanitized, savedAt: now };
+      const payload: StoredReferral = {
+        code: sanitized,
+        discount,
+        savedAt: now,
+      };
       window.localStorage.setItem(REFERRAL_STORAGE_KEY, JSON.stringify(payload));
     } catch {
       // Ignore storage quota / privacy mode errors
     }
   }
 
-  return sanitized;
+  return { code: sanitized, discount };
 }
 
 export function clearStoredReferral(): void {
@@ -129,7 +184,7 @@ export function appendReferralToWhatsApp(
   code: string | null,
   language: Language = "en",
 ): string {
-  const sanitized = sanitizeReferralCode(code);
+  const sanitized = sanitizeReferralCodeFormat(code);
   if (!sanitized) return baseGreeting;
   return language === "ar"
     ? `${baseGreeting} (كود الخصم: ${sanitized})`

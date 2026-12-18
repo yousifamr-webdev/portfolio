@@ -5,6 +5,7 @@ import {
   useEffect,
   useLayoutEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -12,20 +13,24 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { usePersona } from "./PersonaContext";
 import {
   clearStoredReferral,
-  getReferralDiscountPercent,
   readBannerDismissed,
   readStoredReferral,
-  sanitizeReferralCode,
+  sanitizeReferralCodeFormat,
+  validateReferralCodeRemote,
   writeBannerDismissed,
   writeStoredReferral,
 } from "../utils/referral";
 import { isHomeRoute } from "../utils/routes";
 
+export type ApplyReferralResult =
+  | { ok: true; code: string }
+  | { ok: false; reason: "invalid" | "network" };
+
 interface ReferralContextValue {
   referralCode: string | null;
   referralDiscountPercent: number | null;
   isBannerDismissed: boolean;
-  applyReferralCode: (rawCode: string) => string | null;
+  applyReferralCode: (rawCode: string) => Promise<ApplyReferralResult>;
   clearReferralCode: () => void;
   dismissBanner: () => void;
 }
@@ -39,16 +44,29 @@ const useIsomorphicLayoutEffect =
 
 export function ReferralProvider({ children }: { children: ReactNode }) {
   const [referralCode, setReferralCode] = useState<string | null>(null);
+  const [referralDiscountPercent, setReferralDiscountPercent] = useState<
+    number | null
+  >(null);
   const [isBannerDismissed, setIsBannerDismissed] = useState<boolean>(false);
   const location = useLocation();
   const navigate = useNavigate();
   const { persona, selectPersona } = usePersona();
+  const pendingUrlValidationRef = useRef<string | null>(null);
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   // Hydrate persisted referral state on mount (after SSR hydration pass)
   useIsomorphicLayoutEffect(() => {
-    const storedCode = readStoredReferral();
-    if (storedCode) {
-      setReferralCode(storedCode);
+    const stored = readStoredReferral();
+    if (stored) {
+      setReferralCode(stored.code);
+      setReferralDiscountPercent(stored.discount);
     }
     if (readBannerDismissed()) {
       setIsBannerDismissed(true);
@@ -62,30 +80,29 @@ export function ReferralProvider({ children }: { children: ReactNode }) {
     const params = new URLSearchParams(location.search);
     if (!params.has("ref")) return;
 
-    const sanitized = sanitizeReferralCode(params.get("ref"));
-    if (!sanitized) return;
+    const formatted = sanitizeReferralCodeFormat(params.get("ref"));
+    if (!formatted) return;
 
-    writeStoredReferral(sanitized);
-    setReferralCode(sanitized);
-    writeBannerDismissed(false);
-    setIsBannerDismissed(false);
+    pendingUrlValidationRef.current = formatted;
 
-    // Landing on / or /ar with a valid referral link skips IntroOverlay into Client view
+    // Landing on / or /ar with a format-valid referral link skips IntroOverlay into Client view
     if (isHomeRoute(location.pathname) && persona === null) {
       selectPersona("client");
     }
   }, [location.pathname, location.search, persona, selectPersona]);
 
   // Strip ?ref= in useEffect (after BrowserRouter's useLayoutEffect attaches history.listen)
-  // and exclude persona from deps so persona selection on /links never cancels Link navigation.
+  // and validate the captured code asynchronously against /api/validate-referral.
   useEffect(() => {
     if (!location.search) return;
 
     const params = new URLSearchParams(location.search);
     if (!params.has("ref")) return;
 
-    const sanitized = sanitizeReferralCode(params.get("ref"));
-    if (!sanitized) return;
+    const formatted = sanitizeReferralCodeFormat(params.get("ref"));
+    if (formatted) {
+      pendingUrlValidationRef.current = formatted;
+    }
 
     params.delete("ref");
     const nextSearch = params.toString();
@@ -105,19 +122,55 @@ export function ReferralProvider({ children }: { children: ReactNode }) {
     navigate,
   ]);
 
-  const applyReferralCode = useCallback((rawCode: string): string | null => {
-    const saved = writeStoredReferral(rawCode);
-    if (!saved) return null;
+  useEffect(() => {
+    const candidate = pendingUrlValidationRef.current;
+    if (!candidate) return;
+    pendingUrlValidationRef.current = null;
 
-    setReferralCode(saved);
-    writeBannerDismissed(false);
-    setIsBannerDismissed(false);
-    return saved;
-  }, []);
+    // Do not tie an AbortController to location.search — stripping ?ref= via navigate({ replace: true })
+    // immediately changes location.search and would abort the in-flight validation request.
+    void validateReferralCodeRemote(candidate).then((outcome) => {
+      if (!isMountedRef.current) return;
+      if (outcome.status === "valid") {
+        const saved = writeStoredReferral(outcome.code, outcome.discount);
+        if (saved) {
+          setReferralCode(saved.code);
+          setReferralDiscountPercent(saved.discount);
+          writeBannerDismissed(false);
+          setIsBannerDismissed(false);
+        }
+      }
+    });
+  }, [location.pathname, location.search]);
+
+  const applyReferralCode = useCallback(
+    async (rawCode: string): Promise<ApplyReferralResult> => {
+      const outcome = await validateReferralCodeRemote(rawCode);
+      if (outcome.status === "valid") {
+        const saved = writeStoredReferral(outcome.code, outcome.discount);
+        if (!saved) {
+          return { ok: false, reason: "invalid" };
+        }
+        setReferralCode(saved.code);
+        setReferralDiscountPercent(saved.discount);
+        writeBannerDismissed(false);
+        setIsBannerDismissed(false);
+        return { ok: true, code: saved.code };
+      }
+
+      if (outcome.status === "invalid") {
+        return { ok: false, reason: "invalid" };
+      }
+
+      return { ok: false, reason: "network" };
+    },
+    [],
+  );
 
   const clearReferralCode = useCallback(() => {
     clearStoredReferral();
     setReferralCode(null);
+    setReferralDiscountPercent(null);
     writeBannerDismissed(false);
     setIsBannerDismissed(false);
   }, []);
@@ -126,11 +179,6 @@ export function ReferralProvider({ children }: { children: ReactNode }) {
     writeBannerDismissed(true);
     setIsBannerDismissed(true);
   }, []);
-
-  const referralDiscountPercent = useMemo(
-    () => getReferralDiscountPercent(referralCode),
-    [referralCode],
-  );
 
   const value = useMemo(
     () => ({
