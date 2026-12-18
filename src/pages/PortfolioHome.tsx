@@ -6,6 +6,8 @@ import { usePersona } from "../context/PersonaContext";
 import ClientHero from "../components/hero/ClientHero";
 import RecruiterHero from "../components/hero/RecruiterHero";
 import ProjectsSection from "../components/sections/ProjectsSection";
+import ClientServicesSection from "../components/sections/ClientServicesSection";
+import ClientProcessSection from "../components/sections/ClientProcessSection";
 import ExperienceTimeline from "../components/sections/ExperienceTimeline";
 import TechStackBento from "../components/sections/TechStackBento";
 import ContactSection from "../components/sections/ContactSection";
@@ -66,18 +68,28 @@ export default function PortfolioHome() {
         </div>
         <DepthSeparator variant="sink" />
 
-        {/* 3. EXPERIENCE: Left edge watermark */}
-        <div className="relative z-10 w-full overflow-hidden">
-          <WatermarkMonogram
-            variant="ghost"
-            className="sm:w-[150%] lg:w-[100%] min-w-[560px]  top-[35%] -left-[15%] sm:top-[5%] sm:-left-[20%] lg:-top-[5%] lg:left-[20%]"
-          />
-          <ExperienceTimeline />
-        </div>
+        {/* 3. SERVICES (VIEW_SHOWCASE) or EXPERIENCE (VIEW_TECHNICAL) */}
+        {view === "VIEW_SHOWCASE" ? (
+          <div className="relative z-10 w-full">
+            <ClientServicesSection />
+          </div>
+        ) : (
+          <div className="relative z-10 w-full overflow-hidden">
+            <WatermarkMonogram
+              variant="ghost"
+              className="sm:w-[150%] lg:w-[100%] min-w-[560px]  top-[35%] -left-[15%] sm:top-[5%] sm:-left-[20%] lg:-top-[5%] lg:left-[20%]"
+            />
+            <ExperienceTimeline />
+          </div>
+        )}
         <DepthSeparator variant="lift" />
-        {/* 4. TECH STACK */}
+        {/* 4. PROCESS (VIEW_SHOWCASE) or TECH STACK (VIEW_TECHNICAL) */}
         <div className="relative z-10 w-full">
-          <TechStackBento />
+          {view === "VIEW_SHOWCASE" ? (
+            <ClientProcessSection />
+          ) : (
+            <TechStackBento />
+          )}
         </div>
         <DepthSeparator variant="sink" />
         {/* 5. CONTACT */}

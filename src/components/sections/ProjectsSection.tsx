@@ -6,6 +6,7 @@ import { useLanguage } from "../../context/LanguageContext";
 import { usePersona } from "../../context/PersonaContext";
 import {
   getPortfolioData,
+  type BuildPlatform,
   type Project,
   type ProjectCategory,
 } from "../../data/portfolioData";
@@ -17,8 +18,13 @@ import { GitHubIcon } from "../ui/SocialIcons";
 import { ProjectGalleryModal } from "../ui/ProjectGalleryModal";
 import { SectionEyebrow } from "../ui/SectionEyebrow";
 
-type ProjectFilter = "All" | ProjectCategory;
-const filters: ProjectFilter[] = ["All", "Full-Stack", "Backend", "Frontend"];
+type ProjectFilter = "All" | ProjectCategory | BuildPlatform;
+const technicalFilters: ("All" | ProjectCategory)[] = [
+  "All",
+  "Full-Stack",
+  "Backend",
+  "Frontend",
+];
 
 export default function ProjectsSection() {
   const { language } = useLanguage();
@@ -26,7 +32,15 @@ export default function ProjectsSection() {
   const data = getPortfolioData(language);
   const copy = getHomepageUiCopy(language).projects;
   const shouldReduceMotion = Boolean(useReducedMotion());
-  const [filter, setFilter] = useState<ProjectFilter>("All");
+  const isTechnical = view !== "VIEW_SHOWCASE";
+  const [filterState, setFilterState] = useState<{
+    isTechnical: boolean;
+    value: ProjectFilter;
+  }>({ isTechnical, value: "All" });
+  const filter: ProjectFilter =
+    filterState.isTechnical === isTechnical ? filterState.value : "All";
+  const setFilter = (value: ProjectFilter) =>
+    setFilterState({ isTechnical, value });
   const [wigglingProjectId, setWigglingProjectId] = useState<string | null>(
     null,
   );
@@ -35,8 +49,25 @@ export default function ProjectsSection() {
   const [activeGalleryProject, setActiveGalleryProject] =
     useState<Project | null>(null);
 
-  const projects = data.projects.filter(
-    (project) => filter === "All" || project.category === filter,
+  const baseProjects = isTechnical
+    ? data.projects
+    : data.projects.filter((project) => project.showInShowcase);
+
+  const distinctPlatforms = Array.from(
+    new Set(baseProjects.map((project) => project.buildPlatform)),
+  );
+  const activeFilterOptions: readonly ProjectFilter[] = isTechnical
+    ? technicalFilters
+    : distinctPlatforms.length >= 2
+      ? ["All", ...distinctPlatforms]
+      : [];
+
+  const projects = baseProjects.filter(
+    (project) =>
+      filter === "All" ||
+      (isTechnical
+        ? project.category === filter
+        : project.buildPlatform === filter),
   );
   const horizontalProjectIds = new Set<string>();
   const featuredProjectId = data.showcase.featuredProject.projectId;
@@ -96,9 +127,14 @@ export default function ProjectsSection() {
       const targetId = customEvent.detail?.projectId;
       if (!targetId) return;
 
-      const targetProj = data.projects.find((p) => p.id === targetId);
-      if (targetProj && filter !== "All" && targetProj.category !== filter) {
-        setFilter("All");
+      const targetProj = baseProjects.find((p) => p.id === targetId);
+      const matchesActiveFilter =
+        filter === "All" ||
+        (isTechnical
+          ? targetProj?.category === filter
+          : targetProj?.buildPlatform === filter);
+      if (targetProj && !matchesActiveFilter) {
+        setFilterState({ isTechnical, value: "All" });
       }
 
       setTimeout(() => {
@@ -129,7 +165,7 @@ export default function ProjectsSection() {
     window.addEventListener("focus-project", handleFocusProject);
     return () =>
       window.removeEventListener("focus-project", handleFocusProject);
-  }, [data.projects, filter]);
+  }, [baseProjects, filter, isTechnical]);
 
   return (
     <section
@@ -147,36 +183,44 @@ export default function ProjectsSection() {
         </div>
 
         {/* Sliding Filter Bar */}
-        <div
-          className="flex w-fit items-center gap-1 rounded-full border border-border/70 bg-surface/60 p-1 sm:backdrop-blur-md"
-          role="group"
-          aria-label={copy.filterAriaLabel}
-        >
-          {filters.map((item) => {
-            const isActive = filter === item;
-            return (
-              <button
-                key={item}
-                type="button"
-                onClick={() => setFilter(item)}
-                className={`relative rounded-full px-3 py-1.5 text-xs font-medium transition-colors sm:px-4 sm:py-2 sm:text-sm ${
-                  isActive
-                    ? "font-semibold text-text-base"
-                    : "text-text-muted hover:text-text-base"
-                }`}
-              >
-                {isActive && (
-                  <motion.div
-                    layoutId="active-project-filter"
-                    transition={snappyPillSpring}
-                    className="absolute inset-0 rounded-full border border-border bg-surface-elevated shadow-sm"
-                  />
-                )}
-                <span className="relative z-10">{copy.filterLabels[item]}</span>
-              </button>
-            );
-          })}
-        </div>
+        {activeFilterOptions.length > 0 && (
+          <div
+            className="flex w-fit items-center gap-1 rounded-full border border-border/70 bg-surface/60 p-1 sm:backdrop-blur-md"
+            role="group"
+            aria-label={copy.filterAriaLabel}
+          >
+            {activeFilterOptions.map((item) => {
+              const isActive = filter === item;
+              const label =
+                item === "All"
+                  ? copy.filterLabels.All
+                  : isTechnical
+                    ? copy.filterLabels[item as ProjectCategory]
+                    : copy.buildPlatformLabels[item as BuildPlatform];
+              return (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => setFilter(item)}
+                  className={`relative rounded-full px-3 py-1.5 text-xs font-medium transition-colors sm:px-4 sm:py-2 sm:text-sm ${
+                    isActive
+                      ? "font-semibold text-text-base"
+                      : "text-text-muted hover:text-text-base"
+                  }`}
+                >
+                  {isActive && (
+                    <motion.div
+                      layoutId="active-project-filter"
+                      transition={snappyPillSpring}
+                      className="absolute inset-0 rounded-full border border-border bg-surface-elevated shadow-sm"
+                    />
+                  )}
+                  <span className="relative z-10">{label}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
       {/* Projects Grid */}
       <div className="mt-10 grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2 lg:grid-cols-12">
@@ -277,7 +321,9 @@ export default function ProjectsSection() {
                     <div>
                       <div className="flex items-center gap-2">
                         <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent sm:text-xs">
-                          {copy.filterLabels[project.category]}
+                          {isTechnical
+                            ? copy.filterLabels[project.category]
+                            : copy.buildPlatformLabels[project.buildPlatform]}
                         </span>
                         {isFeatured && (
                           <span className="rounded-full border border-accent/30 bg-accent/10 px-2 py-0.5 text-[9px] font-mono uppercase tracking-wider text-accent">
@@ -308,23 +354,25 @@ export default function ProjectsSection() {
                 </div>
 
                 <div className="mt-6 pt-2">
-                  <div className="flex flex-wrap gap-1.5 sm:gap-2">
-                    {visibleStack.map((tech) => (
-                      <span
-                        key={tech}
-                        className="inline-flex items-center rounded-lg border border-border/70 bg-canvas/60 px-2.5 py-1 text-[11px] font-medium text-text-base sm:backdrop-blur-sm sm:rounded-xl sm:px-3 sm:py-1 sm:text-xs"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                    {hiddenStackCount > 0 && (
-                      <span className="inline-flex items-center rounded-lg border border-border/70 bg-canvas/60 px-2.5 py-1 text-[11px] font-medium text-text-muted sm:rounded-xl sm:px-3 sm:py-1 sm:text-xs">
-                        +{hiddenStackCount}
-                      </span>
-                    )}
-                  </div>
+                  {isTechnical && (
+                    <div className="mb-5 flex flex-wrap gap-1.5 sm:gap-2">
+                      {visibleStack.map((tech) => (
+                        <span
+                          key={tech}
+                          className="inline-flex items-center rounded-lg border border-border/70 bg-canvas/60 px-2.5 py-1 text-[11px] font-medium text-text-base sm:backdrop-blur-sm sm:rounded-xl sm:px-3 sm:py-1 sm:text-xs"
+                        >
+                          {tech}
+                        </span>
+                      ))}
+                      {hiddenStackCount > 0 && (
+                        <span className="inline-flex items-center rounded-lg border border-border/70 bg-canvas/60 px-2.5 py-1 text-[11px] font-medium text-text-muted sm:rounded-xl sm:px-3 sm:py-1 sm:text-xs">
+                          +{hiddenStackCount}
+                        </span>
+                      )}
+                    </div>
+                  )}
 
-                  <div className="mt-5 flex flex-wrap items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-3">
                     {project.caseStudySlug && (
                       <Link
                         to={localizePath(
@@ -352,15 +400,17 @@ export default function ProjectsSection() {
                       </a>
                     )}
 
-                    <a
-                      href={project.githubUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="group/btn inline-flex items-center justify-center gap-2 rounded-xl border border-border/80 bg-surface-elevated/70 px-3.5 py-2 text-xs font-semibold text-text-base transition-colors hover:border-accent hover:text-accent sm:px-4 sm:py-2.5 sm:text-sm"
-                    >
-                      <GitHubIcon className="h-4 w-4 shrink-0" />
-                      <span>{copy.sourceCta}</span>
-                    </a>
+                    {isTechnical && (
+                      <a
+                        href={project.githubUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="group/btn inline-flex items-center justify-center gap-2 rounded-xl border border-border/80 bg-surface-elevated/70 px-3.5 py-2 text-xs font-semibold text-text-base transition-colors hover:border-accent hover:text-accent sm:px-4 sm:py-2.5 sm:text-sm"
+                      >
+                        <GitHubIcon className="h-4 w-4 shrink-0" />
+                        <span>{copy.sourceCta}</span>
+                      </a>
+                    )}
                   </div>
                 </div>
               </div>

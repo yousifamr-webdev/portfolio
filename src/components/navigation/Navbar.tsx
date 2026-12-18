@@ -33,6 +33,7 @@ export default function Navbar() {
   const {
     isIntroComplete,
     persona,
+    view,
     reopenIntro,
     shouldAnimateIntroExit,
   } = usePersona();
@@ -49,10 +50,10 @@ export default function Navbar() {
   const scrollFrame = useRef<number | null>(null);
   const scrolledState = useRef(false);
 
-  const isRecruiter = persona === "recruiter";
+  const isTechnical = view !== "VIEW_SHOWCASE";
   const links = useMemo(
-    () => getNavigationLinks(isRecruiter, language),
-    [isRecruiter, language],
+    () => getNavigationLinks(isTechnical, language),
+    [isTechnical, language],
   );
 
   useEffect(() => {

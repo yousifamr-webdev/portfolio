@@ -66,7 +66,7 @@ export default function IntroOverlay() {
 
   const handleSkip = () => {
     window.scrollTo({ top: 0, behavior: "instant" });
-    selectPersona("recruiter");
+    selectPersona("curious");
   };
 
   return (

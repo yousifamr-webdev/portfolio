@@ -1,6 +1,6 @@
 import type { Language } from "../context/LanguageContext";
 import type { Localized } from "./i18n";
-import type { ProjectCategory } from "./portfolioData";
+import type { BuildPlatform, ProjectCategory } from "./portfolioData";
 
 /* eslint-disable no-unused-vars */
 export interface HomepageUiCopy {
@@ -54,6 +54,7 @@ export interface HomepageUiCopy {
     heading: string;
     filterAriaLabel: string;
     filterLabels: Record<"All" | ProjectCategory, string>;
+    buildPlatformLabels: Record<BuildPlatform, string>;
     openGalleryAriaLabel: (title: string) => string;
     imageSingular: string;
     imagePlural: string;
@@ -88,6 +89,17 @@ export interface HomepageUiCopy {
       string
     >;
   };
+  clientServices: {
+    eyebrow: string;
+    heading: string;
+    subtitle: string;
+    quoteCta: string;
+  };
+  clientProcess: {
+    eyebrow: string;
+    heading: string;
+    footnote: string;
+  };
   contact: {
     eyebrow: string;
     responseTimeLabel: string;
@@ -114,6 +126,7 @@ export interface HomepageUiCopy {
     closeReferralAriaLabel: string;
     haveReferralCta: string;
     invalidReferralError: string;
+    referralNetworkError: string;
     errorHeading: string;
     errorUnavailable: string;
     errorDeliveryFailed: string;
@@ -200,6 +213,12 @@ export const homepageUiCopy: Localized<HomepageUiCopy> = {
         Databases: "Databases",
         "Dev Tools/Cloud": "Dev Tools/Cloud",
       },
+      buildPlatformLabels: {
+        "Custom Code": "Custom Code",
+        Shopify: "Shopify",
+        WordPress: "WordPress",
+        Salla: "Salla",
+      },
       openGalleryAriaLabel: (title) => `Open ${title} image gallery`,
       imageSingular: "Image",
       imagePlural: "Images",
@@ -238,10 +257,24 @@ export const homepageUiCopy: Localized<HomepageUiCopy> = {
         "Dev Tools/Cloud": "Dev Tools/Cloud",
       },
     },
+    clientServices: {
+      eyebrow: "What I Build",
+      heading: "Tailored for your business.",
+      subtitle:
+        "Clear scope, zero technical jargon, and built to grow with your customers.",
+      quoteCta: "Request a quote",
+    },
+    clientProcess: {
+      eyebrow: "How We Work",
+      heading: "Simple, transparent delivery.",
+      footnote:
+        "Flexible milestone payments (50/50 or 30/40/30) and optional add-ons—like bilingual EN/AR support or monthly care—are tailored to your project.",
+    },
     contact: {
       eyebrow: "Start a conversation",
-      responseTimeLabel: "Response time:",
-      responseTimeValue: "within 24 hours",
+      responseTimeLabel: "Availability:",
+      responseTimeValue:
+        "Currently unavailable for new projects — responses may be delayed",
       locationLine: "Cairo (UTC+2) · Remote worldwide",
       copyEmailCta: "Copy Email Address",
       emailCopiedCta: "Email Copied!",
@@ -250,7 +283,7 @@ export const homepageUiCopy: Localized<HomepageUiCopy> = {
       whatsappCta: "WhatsApp",
       successTitle: "Message Dispatched!",
       successBody:
-        "Thank you for reaching out. Your note has been delivered directly to my inbox and I will respond within 24 hours.",
+        "Thank you for reaching out. Your note has been delivered directly to my inbox — I'm currently unavailable for new projects, so responses may be delayed.",
       sendAnotherCta: "Send Another Note",
       inquiringAbout: "I'm inquiring about",
       nameLabel: "Your Name",
@@ -266,6 +299,8 @@ export const homepageUiCopy: Localized<HomepageUiCopy> = {
       haveReferralCta: "Have a referral code?",
       invalidReferralError:
         "That referral code isn't recognized. Double-check the code you received.",
+      referralNetworkError:
+        "Couldn't verify that code right now. Please check your connection and try again.",
       errorHeading: "Couldn't send message",
       errorUnavailable:
         "Direct form delivery is temporarily unavailable. You can retry or reach out directly using one of the options below.",
@@ -352,6 +387,12 @@ export const homepageUiCopy: Localized<HomepageUiCopy> = {
         Databases: "قواعد البيانات",
         "Dev Tools/Cloud": "أدوات و Cloud",
       },
+      buildPlatformLabels: {
+        "Custom Code": "برمجة خاصة",
+        Shopify: "Shopify",
+        WordPress: "WordPress",
+        Salla: "سلة",
+      },
       openGalleryAriaLabel: (title) => `افتح معرض صور ${title}`,
       imageSingular: "صورة",
       imagePlural: "صور",
@@ -390,10 +431,23 @@ export const homepageUiCopy: Localized<HomepageUiCopy> = {
         "Dev Tools/Cloud": "Dev Tools / Cloud",
       },
     },
+    clientServices: {
+      eyebrow: "الخدمات",
+      heading: "حلول متفصلة على شغلك.",
+      subtitle:
+        "نطاق شغل واضح، من غير مصطلحات معقدة، ومبني عشان يكبر مع عملاءك.",
+      quoteCta: "اطلب عرض سعر",
+    },
+    clientProcess: {
+      eyebrow: "إزاي بنشتغل",
+      heading: "خطوات واضحة من أول يوم.",
+      footnote:
+        "الدفع بيكون على مراحل مرنة (50/50 أو 30/40/30)، ومعاه إضافات اختيارية زي دعم اللغتين عربي وإنجليزي أو الصيانة الشهرية حسب احتياج مشروعك.",
+    },
     contact: {
       eyebrow: "ابدأ الكلام",
-      responseTimeLabel: "وقت الرد:",
-      responseTimeValue: "خلال 24 ساعة",
+      responseTimeLabel: "التفرغ:",
+      responseTimeValue: "غير متاح حالياً لمشاريع جديدة — الردود قد تتأخر",
       locationLine: "القاهرة (UTC+2) · شغل Remote لأي مكان",
       copyEmailCta: "انسخ الإيميل",
       emailCopiedCta: "الإيميل اتنسخ!",
@@ -402,7 +456,7 @@ export const homepageUiCopy: Localized<HomepageUiCopy> = {
       whatsappCta: "واتساب",
       successTitle: "رسالتك وصلت!",
       successBody:
-        "شكراً إنك تواصلت معايا. رسالتك وصلتني مباشرة وهرد عليك خلال 24 ساعة.",
+        "شكراً إنك تواصلت معايا. رسالتك وصلتني مباشرة — أنا حالياً مش متاح لمشاريع جديدة، فممكن الرد يتأخر شوية.",
       sendAnotherCta: "ابعت رسالة تانية",
       inquiringAbout: "حابب أتكلم بخصوص",
       nameLabel: "اسمك",
@@ -418,6 +472,8 @@ export const homepageUiCopy: Localized<HomepageUiCopy> = {
       haveReferralCta: "معاك كود خصم؟",
       invalidReferralError:
         "الكود ده مش متسجل عندنا. اتأكد من الكود اللي وصلك وجرب تاني.",
+      referralNetworkError:
+        "مش قادرين نتحقق من الكود دلوقتي. اتأكد من الاتصال وجرب تاني.",
       errorHeading: "الرسالة مبعتتش",
       errorUnavailable:
         "إرسال الفورم مش متاح دلوقتي مؤقتاً. تقدر تجرب تاني أو تتواصل معايا مباشرة من الاختيارات تحت.",

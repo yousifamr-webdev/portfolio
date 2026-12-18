@@ -85,7 +85,7 @@ const caseStudies: CaseStudy[] = [
         title: "A short theatrical intro with zero pressure",
         body: [
           "Opening with a full-screen persona gate is a deliberate trade-off: instead of dropping everyone onto the same generic landing page, a brief 1.5-second reveal introduces the YA monogram and asks who is visiting.",
-          "To keep friction low, 'Just curious' is highlighted as the zero-pressure default, a subtle 'Skip →' link in the corner routes technical visitors straight to the Recruiter view, and direct links to /links or /case-study/:slug bypass the gate completely.",
+          "To keep friction low, 'Just curious' is highlighted as the zero-pressure default, a subtle 'Skip →' link in the corner routes visitors straight to the Showcase ('Just curious') view, and direct links to /links, /case-study/:slug, or ?ref= referral URLs bypass the gate completely.",
         ],
         image: {
           src: "/projects/personal-portfolio/intro-dark.webp",
@@ -122,14 +122,14 @@ const caseStudies: CaseStudy[] = [
         },
         decisions: [
           {
-            decision: "Persona-aware Hero, Projects, and Contact",
-            why: "Tailors the highest-leverage touchpoints: ClientHero vs RecruiterHero, optional technical descriptions on project cards (falling back to plain-language impact when omitted), and persona-tailored contact copy, intent chips, and WhatsApp greetings.",
+            decision: "Full-page persona separation across Hero, Projects, Sections, and Contact",
+            why: "Tailors every touchpoint to the visitor: ClientHero vs RecruiterHero, client Services (#services) & How We Work (#process) replacing ExperienceTimeline & TechStackBento in VIEW_SHOWCASE, and persona-tailored contact copy, intent chips, and WhatsApp greetings.",
             tradeoff:
-              "ExperienceTimeline and TechStackBento stay shared across both views to avoid maintaining duplicate sections.",
+              "Maintaining distinct Services & Process sections for clients adds extra copy to localize, but keeps technical jargon completely out of the client journey.",
           },
           {
-            decision: "All projects visible and filterable in both views",
-            why: "Hiding projects per persona risks hiding relevant proof. Visual full-stack projects lead the grid, while category filters (All, Full-Stack, Backend, Frontend) and the zoomable lightbox gallery remain available to everyone.",
+            decision: "Curated visual projects in Client view, full catalog in Recruiter view",
+            why: "VIEW_TECHNICAL shows all 6 projects with discipline filters (All, Full-Stack, Backend, Frontend), tech stack pills, and GitHub links. VIEW_SHOWCASE hides backend-only and meta portfolio cards, replaces raw stack pills and GitHub links with build-platform badges (e.g. Custom Code), and only renders platform filters when 2+ platforms exist.",
           },
         ],
       },
@@ -400,14 +400,14 @@ const arabicCaseStudies: CaseStudy[] = [
         title: "مقدمة قصيرة ومن غير أي ضغط على الزائر",
         body: [
           "البداية بشاشة ترحيب كاملة (Persona Gate) قرار مقصود: بدل ما كل الناس تدخل على نفس الصفحة التقليدية، حركة سريعة مدتها 1.5 ثانية بتعرض شعار YA وتسأل مين بيزور الموقع.",
-          "عشان التجربة تفضل سلسة، اختيار \"بشوف بس\" واخد الأولوية كخيار مريح من غير ضغط، وفي زر \"تخطي ←\" في الزاوية بيودّي مسؤولي التوظيف لوضع الـ Recruiter فوراً، واللينكات المباشرة لـ /links أو /case-study/:slug بتفتح على طول من غير الشاشة دي.",
+          "عشان التجربة تفضل سلسة، اختيار \"عايز أتفرج\" واخد الأولوية كخيار مريح من غير ضغط، وفي زر \"تخطي ←\" في الزاوية بيدخّل الزوار على وضع العرض (\"عايز أتفرج\") فوراً، واللينكات المباشرة لـ /links أو /case-study/:slug أو روابط الخصم ?ref= بتفتح على طول من غير الشاشة دي.",
         ],
         image: caseStudies[0].sections[1].image
           ? {
               ...caseStudies[0].sections[1].image,
               alt: "شاشة الترحيب الداكنة بتعرض شعار YA وسؤال مين بيزورنا النهارده وتلات أزرار لاختيار الوضع",
               caption:
-                "شاشة الترحيب بعد ظهورها في 1.5 ثانية: اختيار \"بشوف بس\" مميز وزر \"تخطي ←\" متاح في الزاوية.",
+                "شاشة الترحيب بعد ظهورها في 1.5 ثانية: اختيار \"عايز أتفرج\" مميز وزر \"تخطي ←\" متاح في الزاوية.",
             }
           : undefined,
         decisions: [
@@ -429,26 +429,26 @@ const arabicCaseStudies: CaseStudy[] = [
         title: "صوتين مختلفين جوا بورتفوليو واحد متماسك",
         body: [
           "العميل المحتمل عايز يعرف النتيجة العملية والاطمئنان والخطوة الجاية من غير تعقيد تقني. مسؤول التوظيف عايز يشوف الجاهزية، التقنيات الأساسية، وزر تحميل الـ CV في ثانية.",
-          "تلات شخصيات (مسؤول توظيف، عميل محتمل، بشوف بس) بيتوزعوا بوضوح على وضعين عرض — VIEW_TECHNICAL و VIEW_SHOWCASE — وتقدر تبدّل بينهم في أي وقت من الـ Navbar. ولو دخلت على صفحة فرعية مباشرة من غير اختيار مسبق، الـ Navbar بيعرض زر محايد لتغيير الوضع.",
+          "تلات شخصيات (مسؤول توظيف، عميل محتمل، عايز أتفرج) بيتوزعوا بوضوح على وضعين عرض — VIEW_TECHNICAL و VIEW_SHOWCASE — وتقدر تبدّل بينهم في أي وقت من الـ Navbar. ولو دخلت على صفحة فرعية مباشرة من غير اختيار مسبق، الـ Navbar بيعرض زر محايد لتغيير الوضع.",
         ],
         image: caseStudies[0].sections[2].image
           ? {
               ...caseStudies[0].sections[2].image,
               alt: "واجهة العميل في الوضع الداكن مع عنوان واضح وصورة شخصية وكارت مشروع Grabit المميز",
               caption:
-                "وضع VIEW_SHOWCASE (العميل / بشوف بس): كلام بيركز على النتيجة، نقط ثقة، ونقلة مباشرة لمشروع Grabit المميز.",
+                "وضع VIEW_SHOWCASE (العميل / عايز أتفرج): كلام بيركز على النتيجة، نقط ثقة، ونقلة مباشرة لمشروع Grabit المميز.",
             }
           : undefined,
         decisions: [
           {
-            decision: "تكييف الـ Hero والمشاريع والتواصل حسب الوضع",
-            why: "بيخصص أهم نقط التفاعل: ClientHero قصاد RecruiterHero، وصف تقني اختياري لكروت المشاريع، ونص تواصل واختيارات نية ورسالة واتساب متفصلة لكل جمهور.",
+            decision: "فصل التجربة بالكامل في الـ Hero والمشاريع والأقسام والتواصل",
+            why: "بيخصص كل نقطة تفاعل: ClientHero قصاد RecruiterHero، أقسام الخدمات (#services) وطريقة الشغل (#process) بدل الخبرة والمهارات في وضع العميل، ونص تواصل واختيارات نية ورسالة واتساب متفصلة لكل جمهور.",
             tradeoff:
-              "الخبرة (ExperienceTimeline) والمهارات (TechStackBento) بيفضلوا مشتركين بين الوضعين عشان مفيش تكرار ملوش لازمة.",
+              "تخصيص أقسام مستقلة للعملاء بيحتاج ترجمة ومحتوى إضافي، بس بيمنع أي مصطلحات تقنية توصل للعميل.",
           },
           {
-            decision: "عرض كل المشاريع وإتاحة الفلترة في الوضعين",
-            why: "إخفاء مشاريع عن جمهور معين ممكن يضيع إثبات مهم. المشاريع الـ Full-Stack بتتصدر الشبكة، والفلاتر (الكل، Full-Stack، Backend، Frontend) ومعرض الصور شغالين للجميع.",
+            decision: "مشاريع بصرية مختارة للعملاء، والكتالوج الكامل لمسؤولي التوظيف",
+            why: "وضع VIEW_TECHNICAL بيعرض الـ 6 مشاريع كلهم بالفلاتر وتفاصيل الـ Stack ولينكات GitHub. أما وضع VIEW_SHOWCASE فبيخفي مشاريع الـ Backend والبورتفوليو، وبيبدل الـ Stack بشارة منصة التنفيذ (زي برمجة خاصة) عشان التركيز يفضل على النتيجة.",
           },
         ],
       },

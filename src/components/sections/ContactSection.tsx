@@ -15,7 +15,13 @@ import {
   Tag,
   X,
 } from "lucide-react";
-import { useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+} from "react";
 import { useLanguage, type Language } from "../../context/LanguageContext";
 import { usePersona } from "../../context/PersonaContext";
 import { useReferral } from "../../context/ReferralContext";
@@ -49,6 +55,7 @@ export default function ContactSection() {
   const [isReferralInputOpen, setIsReferralInputOpen] = useState(false);
   const [referralDraft, setReferralDraft] = useState("");
   const [referralInputError, setReferralInputError] = useState("");
+  const [isValidatingReferral, setIsValidatingReferral] = useState(false);
   const [selection, setSelection] = useState<{
     key: ContactViewKey;
     language: Language;
@@ -62,6 +69,24 @@ export default function ContactSection() {
     selection.key === contactKey && selection.language === language
       ? selection.intent
       : activeContact.defaultIntent;
+
+  useEffect(() => {
+    const handleSelectIntent = (event: Event) => {
+      const customEvent = event as CustomEvent<{ intent?: string }>;
+      const nextIntent = customEvent.detail?.intent;
+      if (!nextIntent) return;
+
+      setSelection({
+        key: contactKey,
+        language,
+        intent: nextIntent,
+      });
+    };
+
+    window.addEventListener("select-contact-intent", handleSelectIntent);
+    return () =>
+      window.removeEventListener("select-contact-intent", handleSelectIntent);
+  }, [contactKey, language]);
   const formRef = useRef<HTMLFormElement>(null);
   const [status, setStatus] = useState<FormStatus>("idle");
   const [errorMessage, setErrorMessage] = useState("");
@@ -77,21 +102,33 @@ export default function ContactSection() {
     ),
   )}`;
 
-  const handleApplyReferral = () => {
-    const saved = applyReferralCode(referralDraft);
-    if (!saved) {
-      setReferralInputError(copy.invalidReferralError);
-      return;
-    }
-    setReferralDraft("");
+  const handleApplyReferral = async () => {
+    if (isValidatingReferral) return;
+    setIsValidatingReferral(true);
     setReferralInputError("");
-    setIsReferralInputOpen(false);
+
+    try {
+      const result = await applyReferralCode(referralDraft);
+      if (!result.ok) {
+        setReferralInputError(
+          result.reason === "network"
+            ? copy.referralNetworkError
+            : copy.invalidReferralError,
+        );
+        return;
+      }
+      setReferralDraft("");
+      setReferralInputError("");
+      setIsReferralInputOpen(false);
+    } finally {
+      setIsValidatingReferral(false);
+    }
   };
 
   const handleReferralKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "Enter") {
       event.preventDefault();
-      handleApplyReferral();
+      void handleApplyReferral();
     } else if (event.key === "Escape") {
       event.preventDefault();
       setIsReferralInputOpen(false);
@@ -479,15 +516,17 @@ export default function ContactSection() {
                                 }
                               }}
                               onKeyDown={handleReferralKeyDown}
+                              disabled={isValidatingReferral}
                               maxLength={20}
                               placeholder={copy.referralPlaceholder}
                               aria-label={copy.referralAriaLabel}
-                              className="min-w-0 flex-1 rounded-xl border border-border/80 bg-canvas/80 px-3 py-2 font-mono text-xs uppercase text-text-base placeholder:font-sans placeholder:normal-case placeholder:text-text-muted/50 outline-none transition-colors focus:border-accent focus:bg-canvas focus:ring-1 focus:ring-accent/40"
+                              className="min-w-0 flex-1 rounded-xl border border-border/80 bg-canvas/80 px-3 py-2 font-mono text-xs uppercase text-text-base placeholder:font-sans placeholder:normal-case placeholder:text-text-muted/50 outline-none transition-colors focus:border-accent focus:bg-canvas focus:ring-1 focus:ring-accent/40 disabled:opacity-60"
                             />
                             <button
                               type="button"
-                              onClick={handleApplyReferral}
-                              className="rounded-xl border border-accent/40 bg-accent/10 px-3 py-2 text-xs font-semibold text-accent transition-colors hover:border-accent hover:bg-accent hover:text-accent-contrast focus:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer"
+                              onClick={() => void handleApplyReferral()}
+                              disabled={isValidatingReferral}
+                              className="rounded-xl border border-accent/40 bg-accent/10 px-3 py-2 text-xs font-semibold text-accent transition-colors hover:border-accent hover:bg-accent hover:text-accent-contrast focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-60 cursor-pointer"
                             >
                               {copy.applyReferralCta}
                             </button>

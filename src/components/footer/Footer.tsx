@@ -16,13 +16,13 @@ import { WatermarkMonogram } from "../ui/WatermarkMonogram";
 
 export default function Footer() {
   const { language } = useLanguage();
-  const { persona } = usePersona();
+  const { view } = usePersona();
   const location = useLocation();
   const navigate = useNavigate();
   const isHome = isHomeRoute(location.pathname);
   const homePath = localizePath("/", language);
   const [isCopied, setIsCopied] = useState(false);
-  const links = getNavigationLinks(persona === "recruiter", language);
+  const links = getNavigationLinks(view !== "VIEW_SHOWCASE", language);
   const data = getPortfolioData(language);
   const copy = getHomepageUiCopy(language).footer;
   const { footer, identity } = data;
