@@ -23,8 +23,8 @@ export interface RouteSeo {
 }
 
 const HOME_DESCRIPTION: Record<Language, string> = {
-  en: "Yousif Amr is a Full-Stack Software Engineer based in Cairo, Egypt, specializing in NestJS, Node.js, TypeScript, React, Next.js, Laravel, MongoDB, and MySQL.",
-  ar: "يوسف عمرو مهندس برمجيات Full-Stack في القاهرة، مصر — متخصص في NestJS، Node.js، TypeScript، React، Next.js، Laravel، MongoDB، و MySQL.",
+  en: "Yousif Amr is a web developer in Egypt building fast websites, landing pages, online stores, interactive menus, and booking systems that grow your business.",
+  ar: "يوسف عمرو مطور مواقع في مصر — تصميم وتطوير مواقع شركات، صفحات هبوط، متاجر إلكترونية، منيو تفاعلي، وأنظمة حجز سريعة بتجيبلك عملاء ومبيعات.",
 };
 
 function getSiteOrigin(): string {
